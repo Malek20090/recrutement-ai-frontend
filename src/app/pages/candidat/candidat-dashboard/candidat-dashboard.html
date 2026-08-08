@@ -1,0 +1,99 @@
+<div class="dashboard-header">
+  <div>
+    <h1>Bonjour {{ utilisateur()?.prenom ?? '' }} 👋</h1>
+
+    <p>
+      Voici un aperçu de votre parcours de candidature.
+    </p>
+  </div>
+
+  <a
+    routerLink="/candidat/offres"
+    class="btn btn-primary">
+    Parcourir les offres
+  </a>
+</div>
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <span>Mes candidatures</span>
+    <strong>{{ mesCandidatures.length }}</strong>
+    <small>{{ candidaturesEnCours }} en cours</small>
+  </article>
+
+  <article class="stat-card">
+    <span>En entretien</span>
+    <strong>{{ candidaturesEntretien }}</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>Acceptées</span>
+    <strong>{{ candidaturesAcceptees }}</strong>
+  </article>
+
+  <article class="stat-card">
+    <span>Offres disponibles</span>
+    <strong>{{ offresActives.length }}</strong>
+  </article>
+</section>
+
+<section class="dashboard-card">
+  <div class="card-heading">
+    <div>
+      <h2>Mes candidatures récentes</h2>
+      <p>Suivez l'avancement de vos dernières candidatures.</p>
+    </div>
+
+    <a
+      routerLink="/candidat/mes-candidatures"
+      class="btn btn-outline-primary btn-sm">
+      Voir tout
+    </a>
+  </div>
+
+  <div
+    *ngIf="chargement"
+    class="text-center py-5">
+    <div class="spinner-border" role="status"></div>
+    <p class="mt-2">Chargement...</p>
+  </div>
+
+  <div
+    *ngIf="!chargement && candidaturesRecentes.length === 0"
+    class="empty-message">
+    Vous n'avez encore postulé à aucune offre.
+    <a routerLink="/candidat/offres">Découvrez les offres disponibles</a>.
+  </div>
+
+  <div
+    *ngIf="!chargement && candidaturesRecentes.length > 0"
+    class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Offre</th>
+          <th>Statut</th>
+          <th>Score IA</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr
+          *ngFor="let candidature of candidaturesRecentes; trackBy: trackByCandidature">
+          <td>{{ candidature.offreTitre }}</td>
+          <td>
+            <span
+              class="status-chip"
+              [class.success]="candidature.statut === 'ACCEPTEE'"
+              [class.muted]="candidature.statut === 'REFUSEE'">
+              {{ statutLabel(candidature.statut) }}
+            </span>
+          </td>
+          <td>{{ candidature.score === null ? 'N/A' : candidature.score + '%' }}</td>
+          <td>{{ candidature.date ?? '-' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

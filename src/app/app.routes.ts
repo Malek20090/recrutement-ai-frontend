@@ -243,23 +243,15 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Mon espace candidat',
-          description: 'Suivez votre profil, vos candidatures et vos offres.'
-        }
+            './pages/candidat/candidat-dashboard/candidat-dashboard'
+          ).then(component => component.CandidatDashboard)
       },
       {
         path: 'profil',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Mon profil',
-          description: 'Mettez à jour vos informations, votre CV et vos compétences.'
-        }
+            './pages/candidat/candidat-profil/candidat-profil'
+          ).then(component => component.CandidatProfil)
       },
       {
         path: 'mes-candidatures',

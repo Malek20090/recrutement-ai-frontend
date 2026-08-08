@@ -1,0 +1,84 @@
+<div class="page-header">
+  <div>
+    <h1>Mon profil</h1>
+    <p>Gérez vos informations personnelles.</p>
+  </div>
+</div>
+
+<div class="profile-card">
+  <div class="profile-avatar">{{ initiales }}</div>
+
+  <form
+    class="profile-form"
+    (ngSubmit)="enregistrer()">
+
+    <div
+      *ngIf="message"
+      class="alert"
+      [class.alert-success]="message.type === 'success'"
+      [class.alert-danger]="message.type === 'error'">
+      {{ message.text }}
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="prenom" class="form-label">Prénom</label>
+        <input
+          id="prenom"
+          class="form-control"
+          type="text"
+          name="prenom"
+          [(ngModel)]="profil.prenom"
+          required>
+      </div>
+
+      <div class="col-md-6">
+        <label for="nom" class="form-label">Nom</label>
+        <input
+          id="nom"
+          class="form-control"
+          type="text"
+          name="nom"
+          [(ngModel)]="profil.nom"
+          required>
+      </div>
+
+      <div class="col-md-6">
+        <label for="email" class="form-label">Email</label>
+        <input
+          id="email"
+          class="form-control"
+          type="email"
+          name="email"
+          [ngModel]="profil.email"
+          disabled>
+        <small class="form-text">
+          L'email de connexion ne peut pas être modifié ici.
+        </small>
+      </div>
+
+      <div class="col-md-6">
+        <label for="telephone" class="form-label">Téléphone</label>
+        <input
+          id="telephone"
+          class="form-control"
+          type="text"
+          name="telephone"
+          [(ngModel)]="profil.telephone">
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="enregistrement">
+        <span
+          *ngIf="enregistrement"
+          class="spinner-border spinner-border-sm me-2">
+        </span>
+        Enregistrer les modifications
+      </button>
+    </div>
+  </form>
+</div>

@@ -215,6 +215,19 @@ export class AuthService {
     void this.router.navigate(['/login']);
   }
 
+  mettreAJourUtilisateur(utilisateur: Utilisateur): void {
+    const session = this.session();
+
+    if (!session) {
+      return;
+    }
+
+    this.saveSession({
+      ...session,
+      utilisateur: this.normaliserUtilisateur(utilisateur)
+    });
+  }
+
   routeParDefaut(role: RoleUtilisateur | null = this.role()): string {
     switch (role) {
       case 'ADMIN':
