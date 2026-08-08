@@ -1,99 +1,162 @@
-<div class="dashboard-header">
-  <div>
+<section class="hero-banner">
+  <div class="hero-content">
+    <span class="hero-eyebrow">Espace candidat</span>
     <h1>Bonjour {{ utilisateur()?.prenom ?? '' }} 👋</h1>
+    <p>Voici un aperçu de votre parcours de candidature.</p>
 
-    <p>
-      Voici un aperçu de votre parcours de candidature.
-    </p>
+    <div class="hero-actions">
+      <a routerLink="/candidat/offres" class="btn btn-light">
+        Parcourir les offres
+      </a>
+      <a routerLink="/candidat/mes-candidatures" class="btn btn-outline-light">
+        Mes candidatures
+      </a>
+    </div>
   </div>
 
-  <a
-    routerLink="/candidat/offres"
-    class="btn btn-primary">
-    Parcourir les offres
-  </a>
-</div>
-
-<section class="stats-grid">
-  <article class="stat-card">
-    <span>Mes candidatures</span>
-    <strong>{{ mesCandidatures.length }}</strong>
-    <small>{{ candidaturesEnCours }} en cours</small>
-  </article>
-
-  <article class="stat-card">
-    <span>En entretien</span>
-    <strong>{{ candidaturesEntretien }}</strong>
-  </article>
-
-  <article class="stat-card">
-    <span>Acceptées</span>
-    <strong>{{ candidaturesAcceptees }}</strong>
-  </article>
-
-  <article class="stat-card">
-    <span>Offres disponibles</span>
-    <strong>{{ offresActives.length }}</strong>
-  </article>
+  <div class="hero-avatar" aria-hidden="true">{{ initiales }}</div>
 </section>
 
-<section class="dashboard-card">
-  <div class="card-heading">
-    <div>
-      <h2>Mes candidatures récentes</h2>
-      <p>Suivez l'avancement de vos dernières candidatures.</p>
+<section class="stats-grid" aria-label="Mes statistiques">
+  <app-stat-card
+    label="Mes candidatures"
+    [value]="mesCandidatures.length.toString()"
+    [variation]="candidaturesEnCours + ' en cours'"
+    icon="badge">
+  </app-stat-card>
+
+  <app-stat-card
+    label="En entretien"
+    [value]="candidaturesEntretien.toString()"
+    icon="calendar"
+    tone="warning">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Acceptées"
+    [value]="candidaturesAcceptees.toString()"
+    icon="user-plus"
+    tone="success">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Offres disponibles"
+    [value]="offresActives.length.toString()"
+    icon="users"
+    tone="info">
+  </app-stat-card>
+</section>
+
+<div class="dashboard-grid">
+  <section class="dashboard-card">
+    <div class="card-heading">
+      <div>
+        <h2>Mes candidatures récentes</h2>
+        <p>Suivez l'avancement de vos dernières candidatures.</p>
+      </div>
+
+      <a
+        routerLink="/candidat/mes-candidatures"
+        class="btn btn-outline-primary btn-sm">
+        Voir tout
+      </a>
     </div>
 
-    <a
-      routerLink="/candidat/mes-candidatures"
-      class="btn btn-outline-primary btn-sm">
-      Voir tout
-    </a>
-  </div>
+    <div
+      *ngIf="chargement"
+      class="text-center py-5">
+      <div class="spinner-border" role="status"></div>
+      <p class="mt-2">Chargement...</p>
+    </div>
 
-  <div
-    *ngIf="chargement"
-    class="text-center py-5">
-    <div class="spinner-border" role="status"></div>
-    <p class="mt-2">Chargement...</p>
-  </div>
+    <div
+      *ngIf="!chargement && candidaturesRecentes.length === 0"
+      class="empty-message">
+      Vous n'avez encore postulé à aucune offre.
+      <a routerLink="/candidat/offres">Découvrez les offres disponibles</a>.
+    </div>
 
-  <div
-    *ngIf="!chargement && candidaturesRecentes.length === 0"
-    class="empty-message">
-    Vous n'avez encore postulé à aucune offre.
-    <a routerLink="/candidat/offres">Découvrez les offres disponibles</a>.
-  </div>
+    <div
+      *ngIf="!chargement && candidaturesRecentes.length > 0"
+      class="table-responsive">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Offre</th>
+            <th>Statut</th>
+            <th>Score IA</th>
+            <th>Date</th>
+          </tr>
+        </thead>
 
-  <div
-    *ngIf="!chargement && candidaturesRecentes.length > 0"
-    class="table-responsive">
-    <table class="table align-middle">
-      <thead class="table-light">
-        <tr>
-          <th>Offre</th>
-          <th>Statut</th>
-          <th>Score IA</th>
-          <th>Date</th>
-        </tr>
-      </thead>
+        <tbody>
+          <tr
+            *ngFor="let candidature of candidaturesRecentes; trackBy: trackByCandidature">
+            <td>{{ candidature.offreTitre }}</td>
+            <td>
+              <span
+                class="status-chip"
+                [class.success]="candidature.statut === 'ACCEPTEE'"
+                [class.muted]="candidature.statut === 'REFUSEE'">
+                {{ statutLabel(candidature.statut) }}
+              </span>
+            </td>
+            <td>{{ candidature.score === null ? 'N/A' : candidature.score + '%' }}</td>
+            <td>{{ candidature.date ?? '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      <tbody>
-        <tr
-          *ngFor="let candidature of candidaturesRecentes; trackBy: trackByCandidature">
-          <td>{{ candidature.offreTitre }}</td>
-          <td>
-            <span
-              class="status-chip"
-              [class.success]="candidature.statut === 'ACCEPTEE'"
-              [class.muted]="candidature.statut === 'REFUSEE'">
-              {{ statutLabel(candidature.statut) }}
-            </span>
-          </td>
-          <td>{{ candidature.score === null ? 'N/A' : candidature.score + '%' }}</td>
-          <td>{{ candidature.date ?? '-' }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+  <aside class="dashboard-side">
+    <section
+      *ngIf="!profilComplet"
+      class="side-card profile-progress">
+      <div class="card-heading">
+        <h2>Complétez votre profil</h2>
+      </div>
+
+      <div class="progress" role="progressbar" [attr.aria-valuenow]="profilCompletion">
+        <div
+          class="progress-bar"
+          [style.width.%]="profilCompletion">
+        </div>
+      </div>
+
+      <p>{{ profilCompletion }}% complété</p>
+
+      <a routerLink="/candidat/profil" class="btn btn-outline-primary btn-sm">
+        Compléter mon profil
+      </a>
+    </section>
+
+    <section class="side-card">
+      <div class="card-heading">
+        <h2>Offres recommandées</h2>
+      </div>
+
+      <div
+        *ngIf="offresRecommandees.length === 0"
+        class="empty-message small">
+        Aucune nouvelle offre pour le moment.
+      </div>
+
+      <ul class="offer-list">
+        <li
+          *ngFor="let offre of offresRecommandees; trackBy: trackByOffre">
+          <div>
+            <strong>{{ offre.titre }}</strong>
+            <small>{{ offre.entreprise }} · {{ offre.lieu }}</small>
+          </div>
+
+          <a
+            routerLink="/candidat/offres"
+            class="btn btn-outline-primary btn-sm">
+            Voir
+          </a>
+        </li>
+      </ul>
+    </section>
+  </aside>
+</div>

@@ -18,6 +18,7 @@ import { CandidatureService } from '../../../core/services/candidature.service';
 import { OffreService } from '../../../core/services/offre.service';
 import { Candidature, StatutCandidature } from '../../../shared/models/candidature.model';
 import { Offre } from '../../../shared/components/models/offre.model';
+import { StatCard } from '../../../shared/components/stat-card/stat-card';
 
 const STATUT_LABELS: Record<StatutCandidature, string> = {
   NOUVELLE: 'Nouvelle',
@@ -30,7 +31,7 @@ const STATUT_LABELS: Record<StatutCandidature, string> = {
 @Component({
   selector: 'app-candidat-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, StatCard],
   templateUrl: './candidat-dashboard.html',
   styleUrl: './candidat-dashboard.css'
 })
@@ -110,6 +111,46 @@ export class CandidatDashboard implements OnInit {
       .slice(0, 5);
   }
 
+  get offresRecommandees(): Offre[] {
+    const postulees = new Set(
+      this.mesCandidatures.map(candidature => candidature.offreTitre)
+    );
+
+    return this.offresActives
+      .filter(offre => !postulees.has(offre.titre))
+      .slice(0, 4);
+  }
+
+  get profilCompletion(): number {
+    const utilisateur = this.utilisateur();
+
+    if (!utilisateur) {
+      return 0;
+    }
+
+    const champs = [
+      Boolean(utilisateur.prenom?.trim()),
+      Boolean(utilisateur.nom?.trim()),
+      Boolean(utilisateur.telephone?.trim())
+    ];
+
+    const remplis = champs.filter(Boolean).length;
+
+    return Math.round((remplis / champs.length) * 100);
+  }
+
+  get profilComplet(): boolean {
+    return this.profilCompletion === 100;
+  }
+
+  get initiales(): string {
+    const utilisateur = this.utilisateur();
+
+    return utilisateur
+      ? `${utilisateur.prenom[0] ?? ''}${utilisateur.nom[0] ?? ''}`.toLocaleUpperCase('fr-FR')
+      : 'CD';
+  }
+
   statutLabel(statut: StatutCandidature): string {
     return STATUT_LABELS[statut] ?? statut;
   }
@@ -122,6 +163,11 @@ export class CandidatDashboard implements OnInit {
     _index: number,
     candidature: Candidature
   ): number | string => candidature.id ?? candidature.offreTitre;
+
+  readonly trackByOffre = (
+    _index: number,
+    offre: Offre
+  ): number | string => offre.id ?? offre.titre;
 
   private dateTime(date: string | null): number {
     return date ? new Date(date).getTime() : 0;
