@@ -1,0 +1,178 @@
+<div class="page-header">
+
+  <div>
+    <h1>
+      {{
+        modeModification
+          ? "Modifier l'offre"
+          : 'Ajouter une offre'
+      }}
+    </h1>
+
+    <p>
+      Renseignez les informations de l'offre.
+    </p>
+  </div>
+
+  <a
+    routerLink="/offres"
+    class="btn btn-outline-secondary">
+    Retour
+  </a>
+
+</div>
+
+<div
+  *ngIf="message"
+  class="alert alert-danger">
+  {{ message }}
+</div>
+
+<div
+  *ngIf="chargement"
+  class="text-center py-5">
+
+  <div
+    class="spinner-border"
+    role="status">
+  </div>
+
+  <p class="mt-2">
+    Chargement de l'offre...
+  </p>
+
+</div>
+
+<form
+  *ngIf="!chargement"
+  class="card shadow-sm"
+  (ngSubmit)="enregistrer()">
+
+  <div class="card-body">
+
+    <div class="row g-3">
+
+      <div class="col-md-6">
+
+        <label
+          for="titre"
+          class="form-label">
+          Titre
+        </label>
+
+        <input
+          id="titre"
+          class="form-control"
+          type="text"
+          name="titre"
+          [(ngModel)]="offre.titre"
+          required>
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="entreprise"
+          class="form-label">
+          Entreprise
+        </label>
+
+        <input
+          id="entreprise"
+          class="form-control"
+          type="text"
+          name="entreprise"
+          [(ngModel)]="offre.entreprise"
+          required>
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="lieu"
+          class="form-label">
+          Lieu
+        </label>
+
+        <input
+          id="lieu"
+          class="form-control"
+          type="text"
+          name="lieu"
+          [(ngModel)]="offre.lieu"
+          required>
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="salaire"
+          class="form-label">
+          Salaire
+        </label>
+
+        <input
+          id="salaire"
+          class="form-control"
+          type="text"
+          name="salaire"
+          [(ngModel)]="offre.salaire"
+          required>
+
+      </div>
+
+      <div class="col-12">
+
+        <label
+          for="description"
+          class="form-label">
+          Description
+        </label>
+
+        <textarea
+          id="description"
+          class="form-control"
+          name="description"
+          rows="6"
+          [(ngModel)]="offre.description"
+          required>
+        </textarea>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="card-footer bg-white">
+
+    <button
+      class="btn btn-primary"
+      type="submit"
+      [disabled]="enregistrement">
+
+      <span
+        *ngIf="enregistrement"
+        class="spinner-border spinner-border-sm me-2">
+      </span>
+
+      {{
+        modeModification
+          ? 'Enregistrer les modifications'
+          : "Ajouter l'offre"
+      }}
+
+    </button>
+
+    <a
+      routerLink="/offres"
+      class="btn btn-outline-secondary ms-2">
+      Annuler
+    </a>
+
+  </div>
+
+</form>

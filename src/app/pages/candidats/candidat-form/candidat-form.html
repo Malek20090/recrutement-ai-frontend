@@ -1,0 +1,159 @@
+<div class="page-header">
+
+  <div>
+    <h1>
+      {{
+        modeModification
+          ? 'Modifier le candidat'
+          : 'Ajouter un candidat'
+      }}
+    </h1>
+
+    <p>
+      Renseignez les informations du candidat.
+    </p>
+  </div>
+
+  <a
+    routerLink="/candidats"
+    class="btn btn-outline-secondary">
+    Retour
+  </a>
+
+</div>
+
+<div
+  *ngIf="message"
+  class="alert alert-danger">
+  {{ message }}
+</div>
+
+<div
+  *ngIf="chargement"
+  class="text-center py-5">
+
+  <div
+    class="spinner-border"
+    role="status">
+  </div>
+
+  <p class="mt-2">
+    Chargement du candidat...
+  </p>
+
+</div>
+
+<form
+  *ngIf="!chargement"
+  class="card shadow-sm"
+  (ngSubmit)="enregistrer()">
+
+  <div class="card-body">
+
+    <div class="row g-3">
+
+      <div class="col-md-6">
+
+        <label
+          for="nom"
+          class="form-label">
+          Nom
+        </label>
+
+        <input
+          id="nom"
+          class="form-control"
+          type="text"
+          name="nom"
+          [(ngModel)]="candidat.nom"
+          required>
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="prenom"
+          class="form-label">
+          Prénom
+        </label>
+
+        <input
+          id="prenom"
+          class="form-control"
+          type="text"
+          name="prenom"
+          [(ngModel)]="candidat.prenom"
+          required>
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="email"
+          class="form-label">
+          Email
+        </label>
+
+        <input
+          id="email"
+          class="form-control"
+          type="email"
+          name="email"
+          [(ngModel)]="candidat.email"
+          required>
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="telephone"
+          class="form-label">
+          Téléphone
+        </label>
+
+        <input
+          id="telephone"
+          class="form-control"
+          type="text"
+          name="telephone"
+          [(ngModel)]="candidat.telephone"
+          required>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="card-footer bg-white">
+
+    <button
+      class="btn btn-primary"
+      type="submit"
+      [disabled]="enregistrement">
+
+      <span
+        *ngIf="enregistrement"
+        class="spinner-border spinner-border-sm me-2">
+      </span>
+
+      {{
+        modeModification
+          ? 'Enregistrer les modifications'
+          : 'Ajouter le candidat'
+      }}
+
+    </button>
+
+    <a
+      routerLink="/candidats"
+      class="btn btn-outline-secondary ms-2">
+      Annuler
+    </a>
+
+  </div>
+
+</form>

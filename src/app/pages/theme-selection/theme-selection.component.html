@@ -1,0 +1,149 @@
+<section
+  class="theme-selection-page"
+  [class.theme-selection-page--leaving]="pageLeaving">
+  <header class="theme-header">
+    <div class="brand">
+      <span class="brand-mark">RI</span>
+      <span>Recrutement IA</span>
+    </div>
+
+    <h1>Choisissez votre thème</h1>
+
+    <p>
+      Personnalisez l'apparence de votre espace de recrutement
+    </p>
+
+    <button
+      type="button"
+      class="continue-link"
+      [disabled]="selectionBloquee()"
+      (click)="continuerVersApplication()">
+      Continuer vers l'application
+    </button>
+  </header>
+
+  <div class="theme-grid">
+    <article
+      *ngFor="
+        let theme of themes;
+        let themeIndex = index;
+        trackBy: identifierTheme
+      "
+      class="theme-card"
+      [class.current]="themeActuel(theme)"
+      [class.applying]="selectionEnCours(theme)"
+      [class.applied]="selectionReussie(theme)"
+      [style.--stagger-delay]="delaiCarte(themeIndex)"
+      [ngStyle]="stylesTheme(theme)">
+      <span
+        *ngIf="themeActuel(theme)"
+        class="current-indicator"
+        aria-hidden="true">
+      </span>
+
+      <div class="theme-card-header">
+        <div class="theme-title">
+          <span class="theme-dot"></span>
+
+          <div>
+            <h2>{{ theme.name }}</h2>
+            <p>{{ theme.description }}</p>
+          </div>
+        </div>
+
+        <span
+          *ngIf="themeActuel(theme)"
+          class="current-badge">
+          Thème actuel
+        </span>
+      </div>
+
+      <div class="dashboard-preview">
+        <div class="preview-sidebar">
+          <div class="preview-logo"></div>
+          <span></span>
+          <span class="active"></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div class="preview-content">
+          <div class="preview-topbar">
+            <span></span>
+            <span></span>
+          </div>
+
+          <div class="preview-title"></div>
+
+          <div class="preview-stats">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+
+          <div class="preview-table">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="palette">
+        <span
+          *ngFor="
+            let color of palette(theme);
+            let colorIndex = index
+          "
+          [style.--swatch-delay]="delaiPastille(colorIndex)"
+          [style.background]="color">
+        </span>
+      </div>
+
+      <ul class="theme-points">
+        <li *ngFor="let highlight of theme.highlights">
+          {{ highlight }}
+        </li>
+      </ul>
+
+      <button
+        type="button"
+        class="theme-button"
+        [class.loading]="selectionEnCours(theme)"
+        [class.success]="selectionReussie(theme)"
+        [disabled]="selectionBloquee()"
+        (click)="choisirTheme(theme.id)">
+        <span
+          *ngIf="selectionEnCours(theme)"
+          class="button-loader"
+          aria-hidden="true">
+        </span>
+
+        <span
+          *ngIf="selectionReussie(theme)"
+          class="button-check"
+          aria-hidden="true">
+        </span>
+
+        <span class="button-label">
+          {{
+            selectionEnCours(theme)
+              ? 'Application du thème...'
+              : 'Choisir ce thème'
+          }}
+        </span>
+      </button>
+    </article>
+  </div>
+
+  <aside class="theme-note">
+    <div class="note-icon">Aa</div>
+
+    <div>
+      <h2>Vous pourrez changer de thème à tout moment</h2>
+      <p>
+        Rendez-vous dans Paramètres &gt; Apparence pour modifier votre thème.
+      </p>
+    </div>
+  </aside>
+</section>

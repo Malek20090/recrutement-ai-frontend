@@ -1,0 +1,114 @@
+<div class="page-header">
+
+  <div>
+    <h1>Détails de l'offre</h1>
+
+    <p>
+      Consultez les informations de l'offre.
+    </p>
+  </div>
+
+  <a
+    routerLink="/offres"
+    class="btn btn-outline-secondary">
+    Retour
+  </a>
+
+</div>
+
+<div
+  *ngIf="message"
+  class="alert alert-danger">
+  {{ message }}
+</div>
+
+<div
+  *ngIf="chargement"
+  class="text-center py-5">
+
+  <div
+    class="spinner-border"
+    role="status">
+  </div>
+
+  <p class="mt-2">
+    Chargement de l'offre...
+  </p>
+
+</div>
+
+<div
+  *ngIf="!chargement && offre"
+  class="card shadow-sm">
+
+  <div class="card-body">
+
+    <div class="details-header">
+
+      <div>
+        <p class="details-label">
+          Offre
+        </p>
+
+        <h2>
+          {{ offre.titre }}
+        </h2>
+      </div>
+
+      <span class="badge text-bg-light">
+        #{{ offre.id }}
+      </span>
+
+    </div>
+
+    <div class="details-grid">
+
+      <div class="details-item">
+        <span>Entreprise</span>
+        <strong>{{ offre.entreprise }}</strong>
+      </div>
+
+      <div class="details-item">
+        <span>Lieu</span>
+        <strong>{{ offre.lieu }}</strong>
+      </div>
+
+      <div class="details-item">
+        <span>Salaire</span>
+        <strong>{{ offre.salaire }}</strong>
+      </div>
+
+    </div>
+
+    <div class="description-block">
+      <span>Description</span>
+
+      <p>
+        {{ offre.description }}
+      </p>
+    </div>
+
+  </div>
+
+  <div class="card-footer bg-white">
+
+    <a
+      class="btn btn-primary"
+      [routerLink]="[
+        '/offres',
+        offre.id,
+        'modifier'
+      ]">
+      Modifier
+    </a>
+
+    <button
+      class="btn btn-outline-danger ms-2"
+      type="button"
+      (click)="supprimer()">
+      Supprimer
+    </button>
+
+  </div>
+
+</div>

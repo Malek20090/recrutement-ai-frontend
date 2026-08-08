@@ -1,1 +1,274 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+:root {
+  --primary: #4F46E5;
+  --primary-light: #818CF8;
+  --primary-dark: #4338CA;
+  --primary-rgb: 79, 70, 229;
+  --primary-gradient: linear-gradient(135deg, #4F46E5, #7C3AED);
+  --primary-hover: #4338CA;
+  --primary-soft: #EEF2FF;
+  --secondary: #7C3AED;
+  --background: #F8FAFC;
+  --background-secondary: #F1F5F9;
+  --surface: #FFFFFF;
+  --surface-transparent: rgba(255, 255, 255, 0.72);
+  --surface-secondary: #F1F5F9;
+  --sidebar-bg: #111827;
+  --sidebar-background: #111827;
+  --sidebar-text: #CBD5E1;
+  --sidebar-active-bg: #4F46E5;
+  --sidebar-active: #4F46E5;
+  --sidebar-active-text: #FFFFFF;
+  --page-bg: #F8FAFC;
+  --card-bg: #FFFFFF;
+  --input-bg: #FFFFFF;
+  --input-background: #FFFFFF;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --border-color: #E2E8F0;
+  --table-header-bg: #F8FAFC;
+  --hover-bg: #F1F5F9;
+  --success: #16A34A;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --info: #0EA5E9;
+  --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --glow-color: rgba(79, 70, 229, 0.3);
+  --energy-line: rgba(124, 58, 237, 0.72);
+  --particle-color: #4F46E5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background:
+    radial-gradient(
+      circle at 50% 0,
+      color-mix(in srgb, var(--primary) 8%, transparent),
+      transparent 46%
+    );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.theme-transitioning::before {
+  animation: themeVeil 420ms ease both;
+}
+
+body.theme-transitioning button {
+  pointer-events: none;
+}
+
+body,
+.sidebar,
+.card,
+button,
+input,
+select,
+textarea,
+table,
+svg,
+path {
+  transition:
+    background-color 0.32s ease,
+    color 0.32s ease,
+    border-color 0.32s ease,
+    box-shadow 0.32s ease,
+    fill 0.32s ease,
+    stroke 0.32s ease;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+a,
+input,
+select {
+  outline-offset: 3px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.card {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.shadow-sm {
+  box-shadow: var(--shadow-card) !important;
+}
+
+.bg-white {
+  background: var(--card-bg) !important;
+}
+
+.text-muted {
+  color: var(--text-secondary) !important;
+}
+
+.btn {
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: var(--primary-hover);
+  --bs-btn-hover-border-color: var(--primary-hover);
+  --bs-btn-active-bg: var(--primary-hover);
+  --bs-btn-active-border-color: var(--primary-hover);
+  --bs-btn-disabled-bg: var(--primary);
+  --bs-btn-disabled-border-color: var(--primary);
+  color: var(--sidebar-active-text);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-bg: var(--primary-hover);
+  --bs-btn-active-border-color: var(--primary-hover);
+  --bs-btn-hover-color: var(--sidebar-active-text);
+}
+
+.btn-outline-secondary,
+.btn-outline-info,
+.btn-outline-warning,
+.btn-outline-danger {
+  --bs-btn-color: var(--text-secondary);
+  --bs-btn-border-color: var(--border-color);
+  --bs-btn-hover-bg: var(--hover-bg);
+  --bs-btn-hover-border-color: var(--border-color);
+  --bs-btn-hover-color: var(--text-primary);
+  --bs-btn-active-bg: var(--hover-bg);
+  --bs-btn-active-border-color: var(--border-color);
+  --bs-btn-active-color: var(--text-primary);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--danger);
+}
+
+.btn-outline-warning {
+  --bs-btn-color: var(--warning);
+}
+
+.form-control,
+.form-select {
+  border-color: var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.form-control::placeholder {
+  color: var(--text-secondary);
+}
+
+.table {
+  --bs-table-bg: var(--card-bg);
+  --bs-table-color: var(--text-primary);
+  --bs-table-border-color: var(--border-color);
+  --bs-table-hover-bg: var(--hover-bg);
+  --bs-table-hover-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.table-light {
+  --bs-table-bg: var(--table-header-bg);
+  --bs-table-color: var(--text-secondary);
+  --bs-table-border-color: var(--border-color);
+}
+
+.alert-info {
+  border-color: var(--border-color);
+  background: var(--primary-soft);
+  color: var(--text-primary);
+}
+
+.alert-danger {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--card-bg));
+  color: var(--text-primary);
+}
+
+.spinner-border {
+  color: var(--primary);
+}
+
+.page-header h1 {
+  color: var(--text-primary);
+}
+
+@keyframes themeVeil {
+  0% {
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+

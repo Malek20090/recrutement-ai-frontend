@@ -1,0 +1,251 @@
+<section class="offres-page">
+  <header class="page-heading">
+    <div>
+      <h1>Offres d'emploi</h1>
+      <p>Gérez et suivez toutes vos offres d'emploi</p>
+    </div>
+
+    <a
+      routerLink="/offres/nouvelle"
+      class="primary-action"
+      aria-label="Créer une nouvelle offre">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </svg>
+      <span>Nouvelle offre</span>
+    </a>
+  </header>
+
+  <section class="filters-row" aria-label="Filtres des offres">
+    <label class="search-field">
+      <span class="sr-only">Rechercher une offre</span>
+      <input
+        type="text"
+        name="texte"
+        placeholder="Rechercher une offre..."
+        [(ngModel)]="filtres.texte"
+        (keyup.enter)="rechercher()">
+    </label>
+
+    <label>
+      <span class="sr-only">Statut</span>
+      <select
+        name="statut"
+        [(ngModel)]="filtres.statut"
+        (change)="rechercher()">
+        <option value="">Statut</option>
+        <option
+          *ngFor="let statut of statuts"
+          [ngValue]="statut.value">
+          {{ statut.label }}
+        </option>
+      </select>
+    </label>
+
+    <label>
+      <span class="sr-only">Département</span>
+      <select
+        name="departement"
+        [(ngModel)]="filtres.departement"
+        (change)="rechercher()">
+        <option value="">Département</option>
+        <option
+          *ngFor="let departement of departementsDisponibles"
+          [ngValue]="departement">
+          {{ departement }}
+        </option>
+      </select>
+    </label>
+
+    <label>
+      <span class="sr-only">Lieu</span>
+      <select
+        name="lieu"
+        [(ngModel)]="filtres.lieu"
+        (change)="rechercher()">
+        <option value="">Lieu</option>
+        <option
+          *ngFor="let lieu of lieuxDisponibles"
+          [ngValue]="lieu">
+          {{ lieu }}
+        </option>
+      </select>
+    </label>
+
+    <button
+      class="filter-button"
+      type="button"
+      (click)="rechercher()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16" />
+        <path d="M7 12h10" />
+        <path d="M10 18h4" />
+      </svg>
+      <span>Filtres</span>
+    </button>
+  </section>
+
+  <div
+    *ngIf="message"
+    class="state-message">
+    {{ message }}
+  </div>
+
+  <section class="offers-table-card" aria-label="Liste des offres">
+    <div
+      *ngIf="chargement && offres.length === 0"
+      class="loading-state">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Chargement des offres...</p>
+    </div>
+
+    <ng-container *ngIf="!(chargement && offres.length === 0)">
+      <div
+        *ngIf="chargement && offres.length > 0"
+        class="updating-state">
+        Mise à jour des offres...
+      </div>
+
+      <div
+        *ngIf="!chargement && offresFiltrees.length === 0"
+        class="empty-state">
+        Aucune offre enregistrée.
+      </div>
+
+      <div
+        *ngIf="tableVisible"
+        class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Titre de l'offre</th>
+              <th>Département</th>
+              <th>Lieu</th>
+              <th>Type de contrat</th>
+              <th>Candidatures</th>
+              <th>Statut</th>
+              <th>Publié le</th>
+              <th class="actions-column">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngFor="let offre of offresAffichees; let index = index; trackBy: trackByOffre">
+              <td>
+                <strong>{{ offre.titre || 'Sans titre' }}</strong>
+              </td>
+              <td>{{ offre.departement || 'Général' }}</td>
+              <td>{{ offre.lieu || 'Non renseigné' }}</td>
+              <td>{{ offre.typeContrat || 'CDI' }}</td>
+              <td>{{ offre.candidatures ?? 0 }}</td>
+              <td>
+                <span
+                  class="status-badge"
+                  [class]="'status-badge status-' + statutClass(offre.statut)">
+                  {{ statutLabel(offre.statut) }}
+                </span>
+              </td>
+              <td>
+                <span *ngIf="offre.datePublication; else noDate">
+                  {{ offre.datePublication | date: 'dd/MM/yyyy' }}
+                </span>
+                <ng-template #noDate>
+                  <span class="muted">Non disponible</span>
+                </ng-template>
+              </td>
+              <td class="actions-column">
+                <div class="more-actions">
+                  <button
+                    class="icon-action"
+                    type="button"
+                    aria-label="Actions"
+                    title="Actions"
+                    [attr.aria-expanded]="isActionMenuOpen(offre, index)"
+                    (click)="toggleActions(offre, index)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="5" r="1" />
+                      <circle cx="12" cy="12" r="1" />
+                      <circle cx="12" cy="19" r="1" />
+                    </svg>
+                  </button>
+
+                  <div
+                    *ngIf="isActionMenuOpen(offre, index)"
+                    class="action-menu">
+                    <a [routerLink]="['/offres', offre.id]">
+                      Détails
+                    </a>
+                    <a [routerLink]="['/offres', offre.id, 'modifier']">
+                      Modifier
+                    </a>
+                    <button
+                      type="button"
+                      (click)="supprimer(offre)">
+                      Supprimer
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer
+        *ngIf="tableVisible"
+        class="pagination-bar">
+        <p>
+          Affichage de {{ startIndex }} à {{ endIndex }} sur
+          {{ totalItems }} offres
+        </p>
+
+        <div class="pagination-controls">
+          <label>
+            <span>Par page</span>
+            <select
+              name="pageSize"
+              [(ngModel)]="pageSize"
+              (change)="changerPageSize()">
+              <option
+                *ngFor="let size of pageSizes"
+                [ngValue]="size">
+                {{ size }}
+              </option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            aria-label="Page précédente"
+            [disabled]="page === 1"
+            (click)="changerPage(page - 1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+
+          <button
+            *ngFor="let pageNumber of pages"
+            type="button"
+            [class.active]="pageNumber === page"
+            [attr.aria-current]="pageNumber === page ? 'page' : null"
+            (click)="changerPage(pageNumber)">
+            {{ pageNumber }}
+          </button>
+
+          <button
+            type="button"
+            aria-label="Page suivante"
+            [disabled]="page === totalPages"
+            (click)="changerPage(page + 1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </ng-container>
+  </section>
+</section>

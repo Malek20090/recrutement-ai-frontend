@@ -1,0 +1,243 @@
+.sidebar {
+  position: sticky;
+  top: 72px;
+  z-index: 40;
+  display: flex;
+  width: 264px;
+  height: calc(100vh - 72px);
+  flex: 0 0 264px;
+  flex-direction: column;
+  padding: 18px 14px;
+  background: var(--sidebar-background);
+  color: var(--sidebar-text);
+  transition:
+    width 0.24s ease,
+    flex-basis 0.24s ease,
+    transform 0.24s ease;
+}
+
+.brand-block {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 16px;
+}
+
+.brand-icon {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--sidebar-active);
+  color: var(--sidebar-active-text);
+}
+
+.brand-icon svg,
+.nav-icon svg,
+.chevron {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.brand-name {
+  color: var(--sidebar-active-text);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+nav {
+  display: grid;
+  gap: 6px;
+}
+
+a,
+.theme-toggle {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sidebar-text);
+  font-size: 0.88rem;
+  font-weight: 750;
+  text-align: left;
+  text-decoration: none;
+}
+
+a:hover,
+.theme-toggle:hover {
+  background: color-mix(in srgb, var(--sidebar-active) 16%, transparent);
+  color: var(--sidebar-active-text);
+}
+
+a.active {
+  background: var(--sidebar-active);
+  color: var(--sidebar-active-text);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--sidebar-active) 28%, transparent);
+}
+
+.nav-icon {
+  display: inline-grid;
+  width: 22px;
+  flex: 0 0 22px;
+  place-items: center;
+}
+
+.nav-label,
+.brand-name,
+.user-meta,
+.chevron {
+  overflow: hidden;
+  transition: opacity 0.18s ease;
+}
+
+.nav-badge {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  margin-left: auto;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--sidebar-active);
+  color: var(--sidebar-active-text);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+a.active .nav-badge {
+  background: color-mix(in srgb, var(--sidebar-active-text) 22%, transparent);
+}
+
+.sidebar-footer {
+  display: grid;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--sidebar-text) 18%, transparent);
+}
+
+.theme-toggle {
+  width: 100%;
+  cursor: pointer;
+}
+
+.user-card {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sidebar-active) 8%, transparent);
+}
+
+.avatar {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.user-meta {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.user-meta strong,
+.user-meta small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-meta strong {
+  color: var(--sidebar-active-text);
+  font-size: 0.78rem;
+}
+
+.user-meta small {
+  color: var(--sidebar-text);
+  font-size: 0.68rem;
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+}
+
+.sidebar-collapsed {
+  width: 82px;
+  flex-basis: 82px;
+}
+
+.sidebar-collapsed .brand-name,
+.sidebar-collapsed .nav-label,
+.sidebar-collapsed .user-meta,
+.sidebar-collapsed .chevron {
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar-collapsed .nav-badge {
+  position: absolute;
+  margin: -24px 0 0 22px;
+}
+
+.sidebar-collapsed a,
+.sidebar-collapsed .theme-toggle {
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    height: calc(100vh - 68px);
+    transform: translateX(-104%);
+    box-shadow: 24px 0 48px rgba(15, 23, 42, 0.22);
+  }
+
+  .sidebar-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-collapsed {
+    width: 264px;
+    flex-basis: 264px;
+  }
+
+  .sidebar-collapsed .brand-name,
+  .sidebar-collapsed .nav-label,
+  .sidebar-collapsed .user-meta,
+  .sidebar-collapsed .chevron {
+    width: auto;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sidebar-collapsed a,
+  .sidebar-collapsed .theme-toggle {
+    justify-content: flex-start;
+  }
+}

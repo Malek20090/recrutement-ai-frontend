@@ -1,0 +1,284 @@
+<main class="login-page">
+  <div class="animated-background" aria-hidden="true">
+    <div class="ambient-glow ambient-glow--one"></div>
+    <div class="ambient-glow ambient-glow--two"></div>
+
+    <div class="energy-circle energy-circle--one"></div>
+    <div class="energy-circle energy-circle--two"></div>
+    <div class="light-line light-line--one"></div>
+    <div class="light-line light-line--two"></div>
+    <div class="light-line light-line--three"></div>
+
+    <div class="particles">
+      <span class="particle particle--1"></span>
+      <span class="particle particle--2"></span>
+      <span class="particle particle--3"></span>
+      <span class="particle particle--4"></span>
+      <span class="particle particle--5"></span>
+    </div>
+  </div>
+  <div class="theme-switcher" aria-label="Changer le thème">
+    <button
+      *ngFor="let theme of themes; trackBy: identifierTheme"
+      type="button"
+      [title]="theme.name"
+      [attr.aria-label]="'Changer vers le thème ' + theme.name"
+      [attr.aria-pressed]="themeActif(theme)"
+      [class.active]="themeActif(theme)"
+      [style]="paletteTheme(theme)"
+      (click)="choisirTheme(theme.id)">
+      <span class="swatch-main"></span>
+      <span class="swatch-secondary"></span>
+      <span class="swatch-surface"></span>
+    </button>
+  </div>
+
+  <section class="login-presentation">
+    <div class="brand-line">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3v18" />
+          <path d="M5 8h14" />
+          <path d="M5 16h14" />
+          <path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" />
+        </svg>
+      </div>
+      <strong>RECRUTEMENT IA</strong>
+    </div>
+
+    <div class="presentation-copy">
+      <p class="eyebrow">Plateforme de recrutement intelligente</p>
+      <h1>
+        Un espace pour
+        <span>chaque acteur du</span>
+        <em>recrutement</em>
+      </h1>
+      <p>
+        Admin, recruteur, candidat et manager disposent chacun d'un tableau
+        de bord adapté à leur rôle pour
+        <strong>collaborer efficacement.</strong>
+      </p>
+    </div>
+
+    <div class="roles-grid" aria-label="Espaces disponibles">
+      <article>
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+            <path d="m9 12 2 2 4-5" />
+          </svg>
+        </span>
+        <strong>Admin</strong>
+        <p>Gestion des comptes et de la plateforme</p>
+      </article>
+
+      <article>
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="9" cy="7" r="4" />
+            <path d="M2 21a7 7 0 0 1 14 0" />
+            <path d="M16 11a4 4 0 0 0 0-8" />
+            <path d="M22 21a7 7 0 0 0-5-6.7" />
+          </svg>
+        </span>
+        <strong>Recruteur</strong>
+        <p>Offres, candidats et entretiens</p>
+      </article>
+
+      <article>
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+            <path d="M14 2v6h6" />
+            <path d="M9 15h6" />
+            <path d="M9 18h3" />
+          </svg>
+        </span>
+        <strong>Candidat</strong>
+        <p>Profil, CV et suivi des candidatures</p>
+      </article>
+
+      <article>
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 3v18h18" />
+            <path d="M7 16v-5" />
+            <path d="M12 16V8" />
+            <path d="M17 16v-9" />
+          </svg>
+        </span>
+        <strong>Manager</strong>
+        <p>Validation finale et analyse des résultats</p>
+      </article>
+    </div>
+
+    <div class="ai-callout">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3 9.6 9.6 3 12l6.6 2.4L12 21l2.4-6.6L21 12l-6.6-2.4Z" />
+        <path d="M19 3v4" />
+        <path d="M21 5h-4" />
+      </svg>
+      <p>
+        <strong>Réinventons le recrutement</strong>
+        avec l'intelligence artificielle
+      </p>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="security-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+          <path d="m9 12 2 2 4-5" />
+        </svg>
+      </div>
+
+      <div class="card-heading">
+        <h2>Connexion sécurisée</h2>
+        <p>Accédez à votre espace et continuez là où vous vous étiez arrêté.</p>
+      </div>
+
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="connecter()">
+        <label for="login-email">Email</label>
+        <div
+          class="input-shell"
+          [class.invalid]="champInvalide('email')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m3 7 9 6 9-6" />
+          </svg>
+          <input
+            id="login-email"
+            type="email"
+            formControlName="email"
+            placeholder="votre@email.com"
+            autocomplete="email">
+        </div>
+        <p
+          *ngIf="champInvalide('email')"
+          class="field-error"
+          role="alert">
+          Email obligatoire et valide.
+        </p>
+
+        <label for="login-password">Mot de passe</label>
+        <div
+          class="input-shell"
+          [class.invalid]="champInvalide('motDePasse')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <input
+            id="login-password"
+            [type]="afficherMotDePasse ? 'text' : 'password'"
+            formControlName="motDePasse"
+            placeholder="Votre mot de passe"
+            autocomplete="current-password">
+          <button
+            class="password-toggle"
+            type="button"
+            [attr.aria-label]="afficherMotDePasse ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            (click)="basculerMotDePasse()">
+            <svg
+              *ngIf="!afficherMotDePasse; else eyeOff"
+              viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <ng-template #eyeOff>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 3 18 18" />
+                <path d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 2.4-4.8" />
+                <path d="M9.9 4.4A10.3 10.3 0 0 1 12 4c6.5 0 10 8 10 8a17.8 17.8 0 0 1-3.1 4.4" />
+                <path d="M6.6 6.6C3.8 8.5 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 4.7-1.2" />
+              </svg>
+            </ng-template>
+          </button>
+        </div>
+        <p
+          *ngIf="champInvalide('motDePasse')"
+          class="field-error"
+          role="alert">
+          Mot de passe obligatoire.
+        </p>
+
+        <div class="options-row">
+          <label class="remember-option">
+            <input
+              type="checkbox"
+              formControlName="rememberMe">
+            <span></span>
+            Se souvenir de moi
+          </label>
+
+          <a href="#" aria-label="Réinitialiser le mot de passe">
+            Mot de passe oublié ?
+          </a>
+        </div>
+
+        <p
+          *ngIf="message"
+          class="error-message"
+          role="alert">
+          {{ message }}
+        </p>
+
+        <button
+          class="login-button"
+          type="submit"
+          [disabled]="chargement || loginForm.invalid">
+          <span *ngIf="chargement" class="spinner" aria-hidden="true"></span>
+          <svg
+            *ngIf="!chargement"
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
+          {{ chargement ? 'Connexion...' : 'Se connecter' }}
+        </button>
+
+        <p class="register-link">
+          Pas encore de compte ? <a routerLink="/register">Creer un compte</a>
+        </p>
+      </form>
+
+      <div class="separator">
+        <span></span>
+        <strong>OU</strong>
+        <span></span>
+      </div>
+
+      <button class="sso-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+          <path d="m9 12 2 2 4-5" />
+        </svg>
+        Se connecter avec SSO
+      </button>
+
+      <div class="secure-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        Vos données sont protégées et sécurisées.
+      </div>
+
+      <div class="demo-access">
+        <button
+          *ngFor="let access of demoAccess"
+          type="button"
+          (click)="connecterDemo(access.role)">
+          {{ access.label }}
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+

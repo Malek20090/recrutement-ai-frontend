@@ -39,6 +39,11 @@ testem.log
 /typings
 __screenshots__/
 
+# Dev server logs
+ng-*.log
+ng-*.err
+.angular/*.log
+
 # System files
 .DS_Store
 Thumbs.db

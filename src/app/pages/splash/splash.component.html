@@ -1,0 +1,46 @@
+<section
+  class="splash-screen"
+  [class.splash-screen--leaving]="isLeaving"
+  aria-label="Chargement de Recrutement IA">
+  <div class="ambient-blob blob-blue"></div>
+  <div class="ambient-blob blob-violet"></div>
+  <div class="ambient-blob blob-orange"></div>
+
+  <div class="particles" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="splash-content">
+    <div class="brand-lockup">
+      <div class="brand-icon">
+        <span>RI</span>
+      </div>
+
+      <div>
+        <h1>Recrutement IA</h1>
+        <p>
+          L'intelligence artificielle au service du recrutement
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="progress-track"
+      aria-hidden="true">
+      <span class="progress-fill"></span>
+    </div>
+
+    <ul class="loading-steps">
+      <li
+        *ngFor="let step of steps"
+        [style.--step-delay]="step.delay">
+        <span class="checkmark"></span>
+        <span>{{ step.label }}</span>
+      </li>
+    </ul>
+  </div>
+</section>

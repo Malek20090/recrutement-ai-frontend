@@ -1,0 +1,520 @@
+<section class="candidats-page">
+  <app-page-header
+    title="Candidats"
+    subtitle="Gérez les profils des candidats"
+    actionLabel="Nouveau candidat"
+    actionLink="/candidats/nouveau">
+  </app-page-header>
+
+  <section class="stats-grid" aria-label="Statistiques des candidats">
+    <app-stat-card
+      label="Total candidats"
+      [value]="totalCandidats"
+      variation="Données chargées depuis l'API"
+      icon="users">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Nouveaux ce mois"
+      [value]="nouveauxCeMois.toString()"
+      variation="Selon dateAjout disponible"
+      icon="user-plus"
+      tone="success">
+    </app-stat-card>
+
+    <app-stat-card
+      label="En entretien"
+      [value]="candidatsEnEntretien.toString()"
+      variation="Selon statut disponible"
+      icon="calendar"
+      tone="warning">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Taux d'acceptation"
+      [value]="tauxAcceptation + '%'"
+      variation="Selon statut disponible"
+      icon="badge"
+      tone="info">
+    </app-stat-card>
+  </section>
+
+  <div
+    *ngIf="notification"
+    class="feedback"
+    [class.feedback-success]="notification.type === 'success'"
+    [class.feedback-error]="notification.type === 'error'"
+    role="status">
+    {{ notification.text }}
+  </div>
+
+  <section class="filters-card" aria-label="Filtres candidats">
+    <div class="filters-grid">
+      <label class="field field-search">
+        <span>Rechercher un candidat</span>
+        <span class="field-control">
+          <input
+            type="search"
+            name="rechercheCandidat"
+            placeholder="Nom, prénom ou email"
+            [(ngModel)]="filtres.texte"
+            (keyup.enter)="rechercher()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+      </label>
+
+      <label class="field">
+        <span>Statut</span>
+        <select
+          name="statut"
+          [(ngModel)]="filtres.statut"
+          (change)="appliquerFiltres()">
+          <option value="">Tous les statuts</option>
+          <option
+            *ngFor="let statut of statuts"
+            [value]="statut.value">
+            {{ statut.label }}
+          </option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Offre / Poste</span>
+        <select
+          name="poste"
+          [(ngModel)]="filtres.poste"
+          (change)="appliquerFiltres()">
+          <option value="">Tous les postes</option>
+          <option
+            *ngFor="let poste of postesDisponibles"
+            [value]="poste">
+            {{ poste }}
+          </option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Source</span>
+        <select
+          name="source"
+          [(ngModel)]="filtres.source"
+          (change)="appliquerFiltres()">
+          <option value="">Toutes les sources</option>
+          <option
+            *ngFor="let source of sourcesDisponibles"
+            [value]="source">
+            {{ source }}
+          </option>
+        </select>
+      </label>
+
+      <button
+        class="soft-button"
+        type="button"
+        [attr.aria-expanded]="plusFiltresOuverts"
+        (click)="togglePlusFiltres()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16" />
+          <path d="M7 12h10" />
+          <path d="M10 18h4" />
+        </svg>
+        <span>Plus de filtres</span>
+      </button>
+    </div>
+
+    <div
+      *ngIf="plusFiltresOuverts"
+      class="advanced-note">
+      Les filtres avancés sont prêts côté interface et pourront être reliés
+      aux critères backend quand ils seront disponibles.
+    </div>
+
+    <div class="filters-actions">
+      <button
+        class="ghost-button"
+        type="button"
+        (click)="reinitialiserFiltres()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7" />
+          <path d="M3 3v6h6" />
+        </svg>
+        <span>Réinitialiser</span>
+      </button>
+
+      <button
+        class="search-button"
+        type="button"
+        (click)="rechercher()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <span>Rechercher</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="table-card" aria-label="Liste des candidats">
+    <div class="debug-state" *ngIf="notification?.type === 'error'">
+      {{ notification?.text }}
+    </div>
+
+    <app-loading-spinner
+      *ngIf="chargement && candidats.length === 0"
+      label="Chargement des candidats...">
+    </app-loading-spinner>
+
+    <ng-container *ngIf="!(chargement && candidats.length === 0)">
+      <div
+        *ngIf="chargement && candidats.length > 0"
+        class="updating-state">
+        Mise à jour des candidats...
+      </div>
+
+      <app-empty-state
+        *ngIf="!chargement && candidatsFiltres.length === 0"
+        title="Aucun candidat trouvé"
+        description="Ajustez les filtres ou ajoutez un nouveau candidat pour alimenter cette liste.">
+      </app-empty-state>
+
+      <div
+        *ngIf="tableVisible"
+        class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidat</th>
+              <th>Poste souhaité</th>
+              <th>Statut</th>
+              <th>Score</th>
+              <th>Source</th>
+              <th>Ajouté le</th>
+              <th class="actions-column">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+            *ngFor="let candidat of candidatsAffiches; let index = index; trackBy: trackByCandidat">
+              <td>
+                <div class="candidate-cell">
+                  <img
+                    *ngIf="candidat.avatarUrl; else initialsAvatar"
+                    [src]="candidat.avatarUrl"
+                    [alt]="'Avatar de ' + nomComplet(candidat)">
+                  <ng-template #initialsAvatar>
+                    <span class="candidate-avatar" aria-hidden="true">
+                      {{ initiales(candidat) }}
+                    </span>
+                  </ng-template>
+                  <div>
+                    <strong>{{ nomComplet(candidat) }}</strong>
+                    <small>{{ candidat.email }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                {{ candidat.posteSouhaite || 'Non renseigné' }}
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class]="'status-badge status-' + statutClass(candidat.statut)">
+                  {{ statutLabel(candidat.statut) }}
+                </span>
+              </td>
+
+              <td>
+                <span class="score-cell">
+                  {{ scoreLabel(candidat) }}
+                  <svg
+                    [class.score-star-filled]="scoreEleve(candidat)"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path d="m12 2 3.1 6.3 6.9 1-5 4.8 1.2 6.8-6.2-3.2-6.2 3.2L7 14.1 2 9.3l6.9-1L12 2Z" />
+                  </svg>
+                </span>
+              </td>
+
+              <td>
+                {{ candidat.source || 'Non renseignée' }}
+              </td>
+
+              <td>
+                <span *ngIf="candidat.dateAjout; else noDate">
+                  {{ candidat.dateAjout | date: 'dd/MM/yyyy' }}
+                </span>
+                <ng-template #noDate>
+                  <span class="muted">Non disponible</span>
+                </ng-template>
+              </td>
+
+              <td class="actions-column">
+                <div class="row-actions">
+                  <a
+                    class="icon-action"
+                    [routerLink]="['/candidats', candidat.id]"
+                    aria-label="Voir les détails"
+                    title="Voir les détails">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </a>
+
+                  <a
+                    class="icon-action"
+                    [routerLink]="['/candidats', candidat.id, 'modifier']"
+                    aria-label="Modifier"
+                    title="Modifier">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  </a>
+
+                  <a
+                    *ngIf="candidat.cvUrl; else cvUnavailable"
+                    class="icon-action"
+                    [href]="candidat.cvUrl"
+                    download
+                    aria-label="Télécharger le CV"
+                    title="Télécharger le CV">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <path d="M7 10l5 5 5-5" />
+                      <path d="M12 15V3" />
+                    </svg>
+                  </a>
+                  <ng-template #cvUnavailable>
+                    <button
+                      class="icon-action"
+                      type="button"
+                      disabled
+                      aria-label="CV non disponible"
+                      title="CV non disponible">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="M7 10l5 5 5-5" />
+                        <path d="M12 15V3" />
+                      </svg>
+                    </button>
+                  </ng-template>
+
+                  <div class="more-actions">
+                    <button
+                      class="icon-action"
+                      type="button"
+                      aria-label="Actions supplémentaires"
+                      title="Actions supplémentaires"
+                      [attr.aria-expanded]="isActionMenuOpen(candidat, index)"
+                      (click)="toggleActions(candidat, index)">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="5" r="1" />
+                        <circle cx="12" cy="12" r="1" />
+                        <circle cx="12" cy="19" r="1" />
+                      </svg>
+                    </button>
+
+                    <div
+                      *ngIf="isActionMenuOpen(candidat, index)"
+                      class="action-menu">
+                      <button
+                        type="button"
+                        (click)="ouvrirConfirmationSuppression(candidat)">
+                        Supprimer
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="candidate-grid-rows" role="rowgroup">
+          <div
+            *ngFor="let candidat of candidatsAffiches; let index = index; trackBy: trackByCandidat"
+            class="candidate-grid-row"
+            role="row">
+            <div class="candidate-cell" role="cell">
+              <img
+                *ngIf="candidat.avatarUrl; else gridInitialsAvatar"
+                [src]="candidat.avatarUrl"
+                [alt]="'Avatar de ' + nomComplet(candidat)">
+              <ng-template #gridInitialsAvatar>
+                <span class="candidate-avatar" aria-hidden="true">
+                  {{ initiales(candidat) }}
+                </span>
+              </ng-template>
+              <div>
+                <strong>{{ nomComplet(candidat) }}</strong>
+                <small>{{ candidat.email }}</small>
+              </div>
+            </div>
+
+            <div role="cell">
+              {{ candidat.posteSouhaite || 'Non renseigné' }}
+            </div>
+
+            <div role="cell">
+              <span
+                class="status-badge"
+                [class]="'status-badge status-' + statutClass(candidat.statut)">
+                {{ statutLabel(candidat.statut) }}
+              </span>
+            </div>
+
+            <div role="cell">
+              <span class="score-cell">
+                {{ scoreLabel(candidat) }}
+                <svg
+                  [class.score-star-filled]="scoreEleve(candidat)"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true">
+                  <path d="m12 2 3.1 6.3 6.9 1-5 4.8 1.2 6.8-6.2-3.2-6.2 3.2L7 14.1 2 9.3l6.9-1L12 2Z" />
+                </svg>
+              </span>
+            </div>
+
+            <div role="cell">
+              {{ candidat.source || 'Non renseignée' }}
+            </div>
+
+            <div role="cell">
+              <span *ngIf="candidat.dateAjout; else gridNoDate">
+                {{ candidat.dateAjout | date: 'dd/MM/yyyy' }}
+              </span>
+              <ng-template #gridNoDate>
+                <span class="muted">Non disponible</span>
+              </ng-template>
+            </div>
+
+            <div class="actions-column" role="cell">
+              <div class="row-actions">
+                <a
+                  class="icon-action"
+                  [routerLink]="['/candidats', candidat.id]"
+                  aria-label="Voir les détails"
+                  title="Voir les détails">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </a>
+
+                <a
+                  class="icon-action"
+                  [routerLink]="['/candidats', candidat.id, 'modifier']"
+                  aria-label="Modifier"
+                  title="Modifier">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </a>
+
+                <button
+                  class="icon-action"
+                  type="button"
+                  disabled
+                  aria-label="CV non disponible"
+                  title="CV non disponible">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <path d="M7 10l5 5 5-5" />
+                    <path d="M12 15V3" />
+                  </svg>
+                </button>
+
+                <button
+                  class="icon-action danger-action"
+                  type="button"
+                  aria-label="Supprimer"
+                  title="Supprimer"
+                  (click)="ouvrirConfirmationSuppression(candidat)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="M19 6l-1 14H6L5 6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer
+        *ngIf="tableVisible"
+        class="pagination-bar">
+        <p>
+          Affichage de {{ startIndex }} à {{ endIndex }} sur
+          {{ totalItems }} candidats
+        </p>
+
+        <div class="pagination-controls">
+          <label>
+            <span>Par page</span>
+            <select
+              name="pageSize"
+              [(ngModel)]="pageSize"
+              (change)="changerPageSize()">
+              <option
+                *ngFor="let size of pageSizes"
+                [ngValue]="size">
+                {{ size }}
+              </option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            aria-label="Page précédente"
+            [disabled]="page === 1"
+            (click)="changerPage(page - 1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+
+          <button
+            *ngFor="let pageNumber of pages"
+            type="button"
+            [class.active]="pageNumber === page"
+            [attr.aria-current]="pageNumber === page ? 'page' : null"
+            (click)="changerPage(pageNumber)">
+            {{ pageNumber }}
+          </button>
+
+          <span *ngIf="totalPages > pages[pages.length - 1]">...</span>
+
+          <button
+            type="button"
+            aria-label="Page suivante"
+            [disabled]="page === totalPages"
+            (click)="changerPage(page + 1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </ng-container>
+  </section>
+</section>
+
+<app-confirmation-modal
+  [open]="!!candidatASupprimer"
+  title="Supprimer ce candidat ?"
+  [message]="'Cette action supprimera ' + (candidatASupprimer ? nomComplet(candidatASupprimer) : 'ce candidat') + '.'"
+  [confirmLabel]="suppressionEnCours ? 'Suppression...' : 'Supprimer'"
+  cancelLabel="Annuler"
+  (cancelled)="annulerSuppression()"
+  (confirmed)="confirmerSuppression()">
+</app-confirmation-modal>

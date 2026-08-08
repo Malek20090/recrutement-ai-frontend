@@ -1,0 +1,657 @@
+.candidatures-page {
+  display: grid;
+  gap: 22px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.eyebrow {
+  margin: -12px 0 16px;
+  color: var(--primary);
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.page-heading h1 {
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.page-heading p:not(.eyebrow) {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.header-actions,
+.filters-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.export-button,
+.ghost-button,
+.filter-button,
+.reset-button,
+.insight-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border-radius: 8px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.export-button {
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 44%, var(--border-color));
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.ghost-button,
+.reset-button {
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.filter-button,
+.insight-link {
+  padding: 0 16px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.export-button:hover:not(:disabled),
+.ghost-button:hover:not(:disabled),
+.reset-button:hover,
+.filter-button:hover,
+.insight-link:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.export-button:disabled,
+.ghost-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 94px;
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card p {
+  margin: 0 0 5px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.stat-card strong {
+  color: var(--text-primary);
+  font-size: 1.8rem;
+  font-weight: 900;
+}
+
+.stat-icon {
+  display: inline-grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.stat-icon.total {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.stat-icon.interview {
+  background: color-mix(in srgb, var(--info) 15%, var(--surface));
+  color: var(--info);
+}
+
+.stat-icon.priority {
+  background: color-mix(in srgb, var(--warning) 18%, var(--surface));
+  color: var(--warning);
+}
+
+.stat-icon.score {
+  background: color-mix(in srgb, var(--success) 15%, var(--surface));
+  color: var(--success);
+}
+
+.insight-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border-color));
+  border-radius: 8px;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--primary) 9%, var(--surface)),
+      var(--surface)
+    );
+}
+
+.insight-strip span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.insight-strip strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.insight-strip p {
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.filters-panel {
+  display: grid;
+  grid-template-columns:
+    minmax(250px, 1.35fr)
+    minmax(180px, 0.9fr)
+    minmax(170px, 0.8fr)
+    minmax(160px, 0.75fr)
+    minmax(150px, 0.75fr)
+    auto;
+  gap: 14px;
+  align-items: end;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.filters-panel label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.filters-panel label span {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.filters-panel input,
+.filters-panel select,
+.pagination-controls select,
+.status-control select,
+.offer-control select {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-weight: 800;
+  outline: none;
+}
+
+.filters-panel input {
+  padding: 0 13px;
+}
+
+.filters-panel select,
+.pagination-controls select,
+.status-control select,
+.offer-control select {
+  padding: 0 12px;
+}
+
+.filters-panel input::placeholder {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.filters-panel input:focus,
+.filters-panel select:focus,
+.pagination-controls select:focus,
+.status-control select:focus,
+.offer-control select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.state-message,
+.loading-state,
+.empty-state,
+.updating-state {
+  color: var(--text-secondary);
+  font-weight: 800;
+}
+
+.state-message {
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.state-message.success {
+  border-color: color-mix(in srgb, var(--success) 32%, var(--border-color));
+  color: var(--success);
+}
+
+.state-message.error {
+  border-color: color-mix(in srgb, var(--danger) 32%, var(--border-color));
+  color: var(--danger);
+}
+
+.candidatures-table-card {
+  overflow: visible;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 1060px;
+  border-collapse: collapse;
+  color: var(--text-primary);
+}
+
+th,
+td {
+  padding: 17px 18px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+th {
+  background: var(--table-header-bg);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-align: left;
+}
+
+tbody tr:hover {
+  background: var(--surface-secondary);
+}
+
+td {
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.candidate-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 230px;
+}
+
+.candidate-cell img,
+.candidate-avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 999px;
+}
+
+.candidate-cell img {
+  object-fit: cover;
+}
+
+.candidate-avatar {
+  display: inline-grid;
+  place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.candidate-cell strong,
+.candidate-cell small {
+  display: block;
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.candidate-cell strong {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.candidate-cell small,
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.status-control {
+  display: grid;
+  gap: 8px;
+  max-width: 170px;
+}
+
+.offer-control {
+  display: grid;
+  gap: 8px;
+  min-width: 190px;
+  max-width: 230px;
+}
+
+.offer-control > span {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-badge {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 25px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.status-control select,
+.offer-control select {
+  min-height: 32px;
+  font-size: 0.78rem;
+}
+
+.status-entretien {
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface));
+  color: var(--primary);
+}
+
+.status-preselectionnee,
+.status-acceptee {
+  background: color-mix(in srgb, var(--success) 16%, var(--surface));
+  color: var(--success);
+}
+
+.status-nouvelle {
+  background: color-mix(in srgb, var(--info) 16%, var(--surface));
+  color: var(--info);
+}
+
+.status-refusee {
+  background: color-mix(in srgb, var(--danger) 15%, var(--surface));
+  color: var(--danger);
+}
+
+.score-block {
+  display: grid;
+  gap: 7px;
+  width: 110px;
+}
+
+.score-track {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border-color) 70%, var(--surface));
+}
+
+.score-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.source-chip {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+.actions-column {
+  text-align: right;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.icon-action {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.icon-action:hover,
+.primary-icon {
+  color: var(--primary);
+}
+
+.icon-action:hover {
+  border-color: var(--border-color);
+  background: var(--surface);
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  color: var(--text-secondary);
+}
+
+.pagination-bar p {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.pagination-controls,
+.pagination-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pagination-controls label span {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.pagination-controls select {
+  width: 72px;
+  min-height: 34px;
+}
+
+.pagination-controls button {
+  display: inline-grid;
+  min-width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 900;
+}
+
+.pagination-controls button:hover:not(:disabled),
+.pagination-controls button.active {
+  border-color: var(--border-color);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.pagination-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.loading-state,
+.empty-state,
+.updating-state {
+  padding: 24px 18px;
+}
+
+.loading-state {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+}
+
+.loading-state p {
+  margin: 0;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-top-color: var(--primary);
+  border-radius: 999px;
+  animation: spin 800ms linear infinite;
+}
+
+.export-button svg,
+.ghost-button svg,
+.filter-button svg,
+.stat-icon svg,
+.icon-action svg,
+.pagination-controls svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1240px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .page-heading,
+  .header-actions,
+  .insight-strip,
+  .pagination-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .stats-grid,
+  .filters-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .export-button,
+  .ghost-button,
+  .filter-button,
+  .reset-button,
+  .insight-link,
+  .pagination-controls {
+    width: 100%;
+  }
+
+  .filters-actions,
+  .pagination-controls {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}

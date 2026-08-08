@@ -1,0 +1,23 @@
+<app-navbar (toggleSidebar)="toggleSidebar()"></app-navbar>
+
+<div
+  class="layout"
+  [class.layout-collapsed]="sidebarCollapsed">
+  <app-sidebar
+    [collapsed]="sidebarCollapsed"
+    [mobileOpen]="sidebarMobileOpen"
+    (closeMobile)="closeMobileSidebar()">
+  </app-sidebar>
+
+  <button
+    *ngIf="sidebarMobileOpen"
+    class="drawer-overlay"
+    type="button"
+    aria-label="Fermer la navigation"
+    (click)="closeMobileSidebar()">
+  </button>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

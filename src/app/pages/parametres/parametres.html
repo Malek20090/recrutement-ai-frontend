@@ -1,0 +1,71 @@
+<div class="page-header">
+  <div>
+    <h1>Paramètres</h1>
+
+    <p>
+      Configurez votre espace de recrutement.
+    </p>
+  </div>
+
+  <a
+    routerLink="/dashboard"
+    class="btn btn-outline-secondary">
+    Retour au dashboard
+  </a>
+</div>
+
+<section class="settings-section">
+  <div class="section-heading">
+    <div>
+      <h2>Apparence</h2>
+
+      <p>
+        Changez le thème de l'application sans recharger la page.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      (click)="restaurerThemeDefaut()">
+      Restaurer le thème par défaut
+    </button>
+  </div>
+
+  <div class="current-theme">
+    <span>Thème actif</span>
+    <strong>{{ currentTheme().name }}</strong>
+  </div>
+
+  <div class="theme-options">
+    <button
+      *ngFor="
+        let theme of themes;
+        trackBy: identifierTheme
+      "
+      type="button"
+      class="theme-option"
+      [class.active]="themeActuel(theme)"
+      [ngStyle]="stylesTheme(theme)"
+      (click)="choisirTheme(theme.id)">
+      <span class="option-preview">
+        <span class="option-sidebar"></span>
+        <span class="option-page">
+          <span></span>
+          <span></span>
+        </span>
+      </span>
+
+      <span class="option-content">
+        <strong>{{ theme.name }}</strong>
+        <small>{{ theme.description }}</small>
+      </span>
+
+      <span
+        *ngIf="themeActuel(theme)"
+        class="option-badge">
+        Actif
+      </span>
+    </button>
+  </div>
+</section>

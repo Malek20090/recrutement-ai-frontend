@@ -1,0 +1,232 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.64);
+  backdrop-filter: blur(14px);
+}
+
+.qr-modal {
+  position: relative;
+  display: grid;
+  width: min(100%, 520px);
+  max-height: min(760px, calc(100vh - 36px));
+  overflow: auto;
+  gap: 24px;
+  padding: clamp(22px, 4vw, 34px);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border-color));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card-bg) 84%, transparent);
+  color: var(--text-primary);
+  box-shadow: 0 30px 90px color-mix(in srgb, var(--primary) 28%, transparent);
+  outline: 0;
+  backdrop-filter: blur(24px);
+  animation: modalIn 220ms ease both;
+}
+
+.qr-header,
+.qr-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.eyebrow,
+h2,
+p {
+  margin: 0;
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin-top: 8px;
+  font-size: clamp(1.28rem, 3vw, 1.7rem);
+  font-weight: 950;
+  line-height: 1.2;
+}
+
+.icon-button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.icon-button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.qr-body {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+
+.qr-frame {
+  display: grid;
+  width: min(72vw, 260px);
+  aspect-ratio: 1;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border-color));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--input-bg) 76%, transparent);
+  box-shadow: inset 0 0 36px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.qr-frame span {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
+}
+
+.qr-frame span.active {
+  background: var(--text-primary);
+}
+
+.qr-frame.loading {
+  display: grid;
+  place-items: center;
+}
+
+.qr-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border-color));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+  font-weight: 900;
+}
+
+.qr-status.success {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.qr-status.expired,
+.error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.qr-hint,
+.payload {
+  max-width: 420px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.payload {
+  width: 100%;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.error {
+  margin: 0;
+  font-weight: 850;
+  text-align: center;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-weight: 950;
+}
+
+.primary-button {
+  border: 0;
+  background: var(--primary-gradient);
+  color: var(--sidebar-active-text);
+}
+
+.secondary-button {
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.secondary-button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 520px) {
+  .qr-header,
+  .qr-actions {
+    align-items: stretch;
+  }
+
+  .qr-actions {
+    flex-direction: column;
+  }
+
+  .primary-button,
+  .secondary-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,92 @@
+<div class="dashboard-header">
+  <div>
+    <h1>Dashboard</h1>
+
+    <p>
+      Bienvenue dans l'application de recrutement.
+    </p>
+  </div>
+
+  <a
+    [routerLink]="actionPrincipaleRoute"
+    class="btn btn-primary">
+    {{ actionPrincipaleLabel }}
+  </a>
+</div>
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <span>Total candidats</span>
+    <strong>342</strong>
+    <small>+12 ce mois</small>
+  </article>
+
+  <article class="stat-card">
+    <span>En entretien</span>
+    <strong>57</strong>
+    <small>16,7% du total</small>
+  </article>
+
+  <article class="stat-card">
+    <span>Présélectionnés</span>
+    <strong>86</strong>
+    <small>25,1% du total</small>
+  </article>
+
+  <article class="stat-card">
+    <span>Offres actives</span>
+    <strong>23</strong>
+    <small>6,7% du total</small>
+  </article>
+</section>
+
+<section class="dashboard-card">
+  <div class="card-heading">
+    <div>
+      <h2>Candidatures récentes</h2>
+      <p>Suivez les derniers profils ajoutés.</p>
+    </div>
+
+    <a
+      [routerLink]="actionPrincipaleRoute"
+      class="btn btn-outline-primary btn-sm">
+      {{ actionPrincipaleLabel }}
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Candidat</th>
+          <th>Poste souhaité</th>
+          <th>Statut</th>
+          <th>Score IA</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>Rahma Finance</td>
+          <td>Comptable</td>
+          <td><span class="status-chip">Entretien</span></td>
+          <td>87%</td>
+        </tr>
+
+        <tr>
+          <td>Malek Tebbini</td>
+          <td>Développeur Angular</td>
+          <td><span class="status-chip success">Présélectionné</span></td>
+          <td>78%</td>
+        </tr>
+
+        <tr>
+          <td>Sarah Ben Ali</td>
+          <td>Designer UI/UX</td>
+          <td><span class="status-chip muted">Nouvelle</span></td>
+          <td>65%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

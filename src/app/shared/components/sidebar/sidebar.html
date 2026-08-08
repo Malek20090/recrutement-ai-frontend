@@ -1,0 +1,119 @@
+<aside
+  class="sidebar"
+  [class.sidebar-collapsed]="collapsed"
+  [class.sidebar-open]="mobileOpen"
+  aria-label="Navigation principale">
+  <div class="brand-block">
+    <span class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 3v18" />
+        <path d="M5 8h14" />
+        <path d="M5 16h14" />
+        <path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" />
+      </svg>
+    </span>
+    <strong class="brand-name">Recrutement IA</strong>
+  </div>
+
+  <nav>
+    <a
+      *ngFor="let item of items"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      [title]="collapsed ? item.label : ''"
+      (click)="closeOnNavigation()">
+      <span class="nav-icon" aria-hidden="true">
+        <svg *ngIf="item.icon === 'home'" viewBox="0 0 24 24">
+          <path d="m3 11 9-8 9 8" />
+          <path d="M5 10v10h14V10" />
+          <path d="M10 20v-6h4v6" />
+        </svg>
+        <svg *ngIf="item.icon === 'users'" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+          <circle cx="9.5" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        </svg>
+        <svg *ngIf="item.icon === 'briefcase'" viewBox="0 0 24 24">
+          <rect x="3" y="7" width="18" height="13" rx="2" />
+          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <path d="M3 13h18" />
+        </svg>
+        <svg *ngIf="item.icon === 'clipboard'" viewBox="0 0 24 24">
+          <path d="M9 5h6" />
+          <path d="M9 3h6v4H9z" />
+          <path d="M6 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1" />
+        </svg>
+        <svg *ngIf="item.icon === 'calendar'" viewBox="0 0 24 24">
+          <path d="M8 2v4" />
+          <path d="M16 2v4" />
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M3 10h18" />
+        </svg>
+        <svg *ngIf="item.icon === 'chart'" viewBox="0 0 24 24">
+          <path d="M3 3v18h18" />
+          <path d="m7 14 3-3 4 4 5-8" />
+        </svg>
+        <svg *ngIf="item.icon === 'team'" viewBox="0 0 24 24">
+          <circle cx="9" cy="7" r="4" />
+          <path d="M2 21a7 7 0 0 1 14 0" />
+          <path d="M16 11a4 4 0 0 0 0-8" />
+          <path d="M22 21a7 7 0 0 0-5-6.7" />
+        </svg>
+        <svg *ngIf="item.icon === 'shield'" viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+          <path d="m9 12 2 2 4-5" />
+        </svg>
+        <svg *ngIf="item.icon === 'bell'" viewBox="0 0 24 24">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
+        <svg *ngIf="item.icon === 'settings'" viewBox="0 0 24 24">
+          <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8.92 4a1.65 1.65 0 0 0 1-1.51V2a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 3.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.31.45.5.78.5H21a2 2 0 0 1 0 4h-.09c-.33 0-.64.19-.78.5Z" />
+        </svg>
+      </span>
+
+      <span class="nav-label">{{ item.label }}</span>
+      <span *ngIf="item.badge" class="nav-badge">{{ item.badge }}</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button
+      class="theme-toggle"
+      type="button"
+      [attr.aria-pressed]="darkModeActive"
+      (click)="toggleDarkMode()">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <ng-container *ngIf="!darkModeActive; else moonIcon">
+            <path d="M12 3v2" />
+            <path d="M12 19v2" />
+            <path d="M4.22 4.22l1.42 1.42" />
+            <path d="M18.36 18.36l1.42 1.42" />
+            <path d="M3 12h2" />
+            <path d="M19 12h2" />
+            <path d="M4.22 19.78l1.42-1.42" />
+            <path d="M18.36 5.64l1.42-1.42" />
+            <circle cx="12" cy="12" r="4" />
+          </ng-container>
+          <ng-template #moonIcon>
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z" />
+          </ng-template>
+        </svg>
+      </span>
+      <span class="nav-label">{{ darkModeActive ? 'Mode clair' : 'Mode sombre' }}</span>
+    </button>
+
+    <div class="user-card">
+      <span class="avatar" aria-hidden="true">{{ utilisateurInitiales }}</span>
+      <div class="user-meta">
+        <strong>{{ utilisateurNom }}</strong>
+        <small>{{ utilisateurEmail }}</small>
+      </div>
+      <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </div>
+  </div>
+</aside>

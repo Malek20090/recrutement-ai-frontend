@@ -1,0 +1,63 @@
+<div class="modal-backdrop" (click)="fermer()" aria-hidden="true"></div>
+<section
+  #modalPanel
+  class="qr-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="qr-title"
+  tabindex="-1"
+  (click)="$event.stopPropagation()">
+  <header class="qr-header">
+    <div>
+      <p class="eyebrow">Authentification QR Code</p>
+      <h2 id="qr-title">Scannez ce QR Code depuis votre appareil securise.</h2>
+    </div>
+    <button
+      class="icon-button"
+      type="button"
+      aria-label="Fermer la fenetre QR Code"
+      (click)="fermer()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  </header>
+
+  <div class="qr-body">
+    <div
+      class="qr-frame"
+      [class.loading]="chargement"
+      [attr.aria-label]="session ? 'QR Code session ' + session.id : 'QR Code en chargement'">
+      <span
+        *ngFor="let cell of qrCells; trackBy: trackByIndex"
+        [class.active]="cell">
+      </span>
+      <strong *ngIf="chargement">Generation...</strong>
+    </div>
+
+    <div class="qr-status" [class.success]="session?.status === 'SUCCESS'" [class.expired]="session?.status === 'EXPIRED' || session?.status === 'FAILED'">
+      <span>{{ statutLibelle }}</span>
+      <strong *ngIf="session?.status === 'PENDING'">{{ remainingSeconds }}s restantes</strong>
+    </div>
+
+    <p class="qr-hint" *ngIf="session && !peutScanner">
+      Apercu de developpement non scannable : le backend doit fournir une URL courte signee ou un payload QR temporaire.
+    </p>
+
+    <p class="payload" *ngIf="session && qrPayloadCourt">
+      {{ qrPayloadCourt }}
+    </p>
+
+    <p class="error" *ngIf="erreur" role="alert">{{ erreur }}</p>
+  </div>
+
+  <footer class="qr-actions">
+    <button class="secondary-button" type="button" (click)="regenerer()" [disabled]="chargement">
+      Regenerer
+    </button>
+    <button class="primary-button" type="button" (click)="fermer()">
+      Fermer
+    </button>
+  </footer>
+</section>
