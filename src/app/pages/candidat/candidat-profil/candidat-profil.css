@@ -654,6 +654,244 @@
   line-height: 1.4;
 }
 
+/* Compétences step */
+.subsection-title {
+  margin: 24px 0 14px;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.subsection-title:first-of-type {
+  margin-top: 0;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 90px auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.skill-row:last-of-type {
+  margin-bottom: 0;
+}
+
+.skill-bar-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hover-bg);
+}
+
+.skill-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.2s ease;
+}
+
+.skill-select {
+  min-width: 80px;
+}
+
+.skill-percent {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.soft-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.soft-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.soft-skill-tag button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.niveaux-suggeres-list {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.niveaux-suggeres-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+}
+
+.niveaux-suggeres-row span {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.niveaux-suggeres-row small {
+  color: var(--text-secondary);
+}
+
+.niveaux-langue-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+/* Step 7 sidebar */
+.ready-text {
+  margin: 0 0 16px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.sections-checklist {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.sections-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.sections-checklist li.done {
+  color: var(--success);
+  font-weight: 700;
+}
+
+/* CV document (step 7 main preview) */
+.cv-preview-section {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.cv-doc-identity h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.cv-doc-title {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.cv-doc-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 20px;
+  padding: 16px 0;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.cv-doc-item-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.cv-doc-dates {
+  flex-shrink: 0;
+  color: var(--text-secondary) !important;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.cv-doc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.cv-doc-list li::before {
+  content: '• ';
+  color: var(--primary);
+}
+
+.cv-doc-soft-skills {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
+.cv-doc-link {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--primary);
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+@media print {
+  .stepper,
+  .cv-sidebar,
+  .step-actions,
+  .page-header {
+    display: none !important;
+  }
+
+  .cv-layout {
+    display: block;
+  }
+
+  .cv-main > .cv-section:not(.cv-preview-section) {
+    display: none !important;
+  }
+
+  .cv-document {
+    box-shadow: none;
+    border: none;
+  }
+}
+
 @media (max-width: 1000px) {
   .cv-layout {
     grid-template-columns: 1fr;
@@ -665,6 +903,14 @@
 
   .photo-drop {
     max-width: 220px;
+  }
+
+  .skill-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cv-doc-contact-grid {
+    grid-template-columns: 1fr;
   }
 }
 

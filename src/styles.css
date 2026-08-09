@@ -271,4 +271,11 @@ textarea:focus-visible {
   }
 }
 
+@media print {
+  app-navbar,
+  app-sidebar {
+    display: none !important;
+  }
+}
+
 

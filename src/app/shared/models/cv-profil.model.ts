@@ -21,11 +21,9 @@ export interface CvFormation {
   anneeFin: string;
 }
 
-export type NiveauCompetence = 'Débutant' | 'Intermédiaire' | 'Avancé' | 'Expert';
-
 export interface CvCompetence {
   nom: string;
-  niveau: NiveauCompetence;
+  niveau: number;
 }
 
 export interface CvProjet {
@@ -33,6 +31,8 @@ export interface CvProjet {
   description: string;
   lien: string;
   technologies: string;
+  dateMois: string;
+  dateAnnee: string;
 }
 
 export type NiveauLangue = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'Natif';
@@ -41,6 +41,26 @@ export interface CvLangue {
   langue: string;
   niveau: NiveauLangue;
 }
+
+export const LABELS_NIVEAU_LANGUE: Record<NiveauLangue, string> = {
+  A1: 'A1 - Débutant',
+  A2: 'A2 - Élémentaire',
+  B1: 'B1 - Intermédiaire',
+  B2: 'B2 - Intermédiaire avancé',
+  C1: 'C1 - Avancé',
+  C2: 'C2 - Maîtrise',
+  Natif: 'Langue maternelle'
+};
+
+export const POURCENTAGE_NIVEAU_LANGUE: Record<NiveauLangue, number> = {
+  A1: 15,
+  A2: 30,
+  B1: 50,
+  B2: 70,
+  C1: 85,
+  C2: 95,
+  Natif: 100
+};
 
 export interface CvProfil {
   id?: number;
@@ -58,6 +78,7 @@ export interface CvProfil {
   experiences: CvExperience[];
   formations: CvFormation[];
   competences: CvCompetence[];
+  competencesHumaines: string[];
   projets: CvProjet[];
   langues: CvLangue[];
 }
@@ -74,6 +95,7 @@ export function creerCvVide(): CvProfil {
     experiences: [],
     formations: [],
     competences: [],
+    competencesHumaines: [],
     projets: [],
     langues: []
   };

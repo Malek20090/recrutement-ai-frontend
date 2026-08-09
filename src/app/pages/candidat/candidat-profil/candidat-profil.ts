@@ -13,8 +13,9 @@ import { CvProfilService } from '../../../core/services/cv-profil.service';
 import {
   CvExperience,
   CvProfil,
-  NiveauCompetence,
+  LABELS_NIVEAU_LANGUE,
   NiveauLangue,
+  POURCENTAGE_NIVEAU_LANGUE,
   TypeContrat,
   creerCvVide
 } from '../../../shared/models/cv-profil.model';
@@ -80,26 +81,28 @@ const CONSEILS_PAR_ETAPE: Record<number, { titre: string; points: string[] }> = 
     ]
   },
   4: {
-    titre: 'Pour des compétences utiles aux recruteurs :',
+    titre: '',
     points: [
-      "Restez honnête sur votre niveau",
-      'Priorisez les compétences liées au poste visé',
-      "N'hésitez pas à inclure des outils et méthodes"
+      'Soyez honnête sur votre niveau.',
+      'Mentionnez vos compétences les plus pertinentes pour le poste.',
+      'Mettez à jour régulièrement vos compétences.'
     ]
   },
   5: {
-    titre: 'Un bon projet met en valeur :',
+    titre: '',
     points: [
-      'Le problème résolu, pas seulement la techno',
-      'Un lien vers le code ou une démo',
-      'Les technologies utilisées'
+      'Décrivez le contexte et le but du projet.',
+      'Mettez en avant votre rôle et vos contributions.',
+      'Ajoutez les technologies utilisées.',
+      'Incluez les liens (Github, démo, site).'
     ]
   },
   6: {
-    titre: 'Pour vos langues :',
+    titre: '',
     points: [
-      'Utilisez le cadre européen (A1 à C2) si possible',
-      "N'exagérez pas votre niveau réel"
+      'Indiquez le niveau réel de chaque langue.',
+      'Utilisez les niveaux standards (A1, A2, B1, B2, C1, C2).',
+      "Mentionnez si c'est une langue maternelle."
     ]
   },
   7: {
@@ -111,6 +114,23 @@ const CONSEILS_PAR_ETAPE: Record<number, { titre: string; points: string[] }> = 
     ]
   }
 };
+
+const NIVEAUX_SUGGERES = [
+  { label: 'Débutant', plage: '0 - 25%', pourcentage: 20 },
+  { label: 'Intermédiaire', plage: '26 - 50%', pourcentage: 45 },
+  { label: 'Avancé', plage: '51 - 75%', pourcentage: 70 },
+  { label: 'Expert', plage: '76 - 100%', pourcentage: 95 }
+];
+
+function genererPourcentages(): number[] {
+  const valeurs: number[] = [];
+
+  for (let valeur = 100; valeur >= 0; valeur -= 5) {
+    valeurs.push(valeur);
+  }
+
+  return valeurs;
+}
 
 @Component({
   selector: 'app-candidat-profil',
@@ -134,17 +154,20 @@ export class CandidatProfil implements OnInit {
     { numero: 7, label: 'Aperçu' }
   ];
 
-  readonly niveauxCompetence: NiveauCompetence[] = ['Débutant', 'Intermédiaire', 'Avancé', 'Expert'];
   readonly niveauxLangue: NiveauLangue[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Natif'];
+  readonly labelsNiveauLangue = LABELS_NIVEAU_LANGUE;
   readonly typesContrat: TypeContrat[] = ['CDI', 'CDD', 'Stage', 'Alternance', 'Freelance', 'Bénévolat'];
   readonly moisOptions = MOIS;
   readonly anneeOptions = genererAnnees();
+  readonly pourcentageOptions = genererPourcentages();
+  readonly niveauxSuggeres = NIVEAUX_SUGGERES;
 
   stepActif = 1;
   cv: CvProfil = creerCvVide();
   chargement = false;
   enregistrement = false;
   message: { text: string; type: 'success' | 'error' } | null = null;
+  nouvelleCompetenceHumaine = '';
 
   ngOnInit(): void {
     this.charger();
@@ -199,8 +222,27 @@ export class CandidatProfil implements OnInit {
     return this.cv.experiences[0] ?? null;
   }
 
+  get sectionsCompletees(): Array<{ label: string; fait: boolean }> {
+    return [
+      { label: 'Informations personnelles', fait: Boolean(this.cv.titreProfessionnel && this.cv.localisation) },
+      { label: 'Expériences', fait: this.cv.experiences.length > 0 },
+      { label: 'Formation', fait: this.cv.formations.length > 0 },
+      { label: 'Compétences', fait: this.cv.competences.length > 0 || this.cv.competencesHumaines.length > 0 },
+      { label: 'Projets', fait: this.cv.projets.length > 0 },
+      { label: 'Langues', fait: this.cv.langues.length > 0 }
+    ];
+  }
+
   descriptionLongueur(experience: CvExperience): number {
     return experience.description?.length ?? 0;
+  }
+
+  pourcentageLangue(niveau: NiveauLangue): number {
+    return POURCENTAGE_NIVEAU_LANGUE[niveau] ?? 0;
+  }
+
+  imprimerCv(): void {
+    window.print();
   }
 
   allerAuStep(numero: number): void {
@@ -355,7 +397,7 @@ export class CandidatProfil implements OnInit {
   ajouterCompetence(): void {
     this.cv.competences = [
       ...this.cv.competences,
-      { nom: '', niveau: 'Intermédiaire' }
+      { nom: '', niveau: 50 }
     ];
   }
 
@@ -363,10 +405,26 @@ export class CandidatProfil implements OnInit {
     this.cv.competences = this.cv.competences.filter((_, i) => i !== index);
   }
 
+  ajouterCompetenceHumaine(): void {
+    const valeur = this.nouvelleCompetenceHumaine.trim();
+
+    if (!valeur || this.cv.competencesHumaines.includes(valeur)) {
+      this.nouvelleCompetenceHumaine = '';
+      return;
+    }
+
+    this.cv.competencesHumaines = [...this.cv.competencesHumaines, valeur];
+    this.nouvelleCompetenceHumaine = '';
+  }
+
+  supprimerCompetenceHumaine(index: number): void {
+    this.cv.competencesHumaines = this.cv.competencesHumaines.filter((_, i) => i !== index);
+  }
+
   ajouterProjet(): void {
     this.cv.projets = [
       ...this.cv.projets,
-      { titre: '', description: '', lien: '', technologies: '' }
+      { titre: '', description: '', lien: '', technologies: '', dateMois: '', dateAnnee: '' }
     ];
   }
 
