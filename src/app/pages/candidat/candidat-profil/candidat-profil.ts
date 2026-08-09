@@ -168,6 +168,7 @@ export class CandidatProfil implements OnInit {
   enregistrement = false;
   message: { text: string; type: 'success' | 'error' } | null = null;
   nouvelleCompetenceHumaine = '';
+  nouvelInteret = '';
 
   ngOnInit(): void {
     this.charger();
@@ -239,6 +240,67 @@ export class CandidatProfil implements OnInit {
 
   pourcentageLangue(niveau: NiveauLangue): number {
     return POURCENTAGE_NIVEAU_LANGUE[niveau] ?? 0;
+  }
+
+  labelMois(valeur: string): string {
+    return this.moisOptions.find(mois => mois.value === valeur)?.label ?? '';
+  }
+
+  formaterDateNaissance(date: string | null): string {
+    if (!date) {
+      return '';
+    }
+
+    const [annee, mois, jour] = date.split('-');
+
+    return `${Number(jour)} ${this.labelMois(mois)} ${annee}`;
+  }
+
+  pointsLangue(niveau: NiveauLangue): boolean[] {
+    const pointsRemplis = Math.round(this.pourcentageLangue(niveau) / 20);
+
+    return Array.from({ length: 5 }, (_, index) => index < pointsRemplis);
+  }
+
+  iconeInteret(label: string): string {
+    const cle = label.trim().toLocaleLowerCase('fr-FR');
+
+    if (/(techno|informati|program|dev)/.test(cle)) {
+      return '💻';
+    }
+
+    if (/(lecture|livre|lire)/.test(cle)) {
+      return '📖';
+    }
+
+    if (/(voyage|voyager)/.test(cle)) {
+      return '✈️';
+    }
+
+    if (/(musique|instrument|chant)/.test(cle)) {
+      return '🎵';
+    }
+
+    if (/(sport|foot|course|fitness|gym)/.test(cle)) {
+      return '⚽';
+    }
+
+    if (/(photo|image)/.test(cle)) {
+      return '📷';
+    }
+
+    if (/(jeu|jouer|gaming)/.test(cle)) {
+      return '🎮';
+    }
+
+    return '⭐';
+  }
+
+  lignesDescription(description: string): string[] {
+    return (description ?? '')
+      .split('\n')
+      .map(ligne => ligne.replace(/^[-*]\s*/, '').replace(/^\d+\.\s*/, '').trim())
+      .filter(ligne => ligne.length > 0);
   }
 
   imprimerCv(): void {
@@ -419,6 +481,22 @@ export class CandidatProfil implements OnInit {
 
   supprimerCompetenceHumaine(index: number): void {
     this.cv.competencesHumaines = this.cv.competencesHumaines.filter((_, i) => i !== index);
+  }
+
+  ajouterInteret(): void {
+    const valeur = this.nouvelInteret.trim();
+
+    if (!valeur || this.cv.interets.includes(valeur)) {
+      this.nouvelInteret = '';
+      return;
+    }
+
+    this.cv.interets = [...this.cv.interets, valeur];
+    this.nouvelInteret = '';
+  }
+
+  supprimerInteret(index: number): void {
+    this.cv.interets = this.cv.interets.filter((_, i) => i !== index);
   }
 
   ajouterProjet(): void {

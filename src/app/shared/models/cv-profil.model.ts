@@ -81,6 +81,9 @@ export interface CvProfil {
   competencesHumaines: string[];
   projets: CvProjet[];
   langues: CvLangue[];
+  interets: string[];
+  permisConduire: string;
+  disponibilite: string;
 }
 
 export function creerCvVide(): CvProfil {
@@ -97,6 +100,9 @@ export function creerCvVide(): CvProfil {
     competences: [],
     competencesHumaines: [],
     projets: [],
-    langues: []
+    langues: [],
+    interets: [],
+    permisConduire: '',
+    disponibilite: ''
   };
 }

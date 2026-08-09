@@ -137,6 +137,43 @@
                 </textarea>
                 <small class="char-count">{{ aProposLongueur }} / 500</small>
               </div>
+
+              <div class="col-md-6">
+                <label for="permisConduire">Permis de conduire</label>
+                <input
+                  id="permisConduire"
+                  class="form-control"
+                  name="permisConduire"
+                  [(ngModel)]="cv.permisConduire"
+                  placeholder="Ex: Catégorie B">
+              </div>
+
+              <div class="col-md-6">
+                <label for="disponibilite">Disponibilité</label>
+                <input
+                  id="disponibilite"
+                  class="form-control"
+                  name="disponibilite"
+                  [(ngModel)]="cv.disponibilite"
+                  placeholder="Ex: Immédiate">
+              </div>
+
+              <div class="col-12">
+                <label>Centres d'intérêt</label>
+                <div class="soft-skills">
+                  <span class="soft-skill-tag" *ngFor="let interet of cv.interets; let i = index">
+                    {{ iconeInteret(interet) }} {{ interet }}
+                    <button type="button" (click)="supprimerInteret(i)" aria-label="Retirer">✕</button>
+                  </span>
+                </div>
+                <input
+                  class="form-control"
+                  name="nouvelInteret"
+                  [(ngModel)]="nouvelInteret"
+                  (keydown.enter)="$event.preventDefault(); ajouterInteret()"
+                  (blur)="ajouterInteret()"
+                  placeholder="Ex: Voyages (Entrée pour ajouter)">
+              </div>
             </div>
           </div>
         </div>
@@ -449,84 +486,165 @@
       </section>
 
       <section *ngIf="stepActif === 7" class="cv-section cv-preview-section">
-        <div class="cv-document" id="cv-document-imprimable">
-          <div class="cv-doc-header">
-            <img *ngIf="cv.photoDataUrl" [src]="cv.photoDataUrl" alt="Photo de profil" class="cv-doc-photo">
-            <div *ngIf="!cv.photoDataUrl" class="cv-doc-photo placeholder">{{ initiales }}</div>
-
-            <div class="cv-doc-identity">
-              <h3>{{ utilisateur?.nom?.toLocaleUpperCase('fr-FR') }} {{ utilisateur?.prenom }}</h3>
-              <p class="cv-doc-title">{{ cv.titreProfessionnel || 'Titre professionnel non renseigné' }}</p>
+        <div class="cv-document cv-document-modern" id="cv-document-imprimable">
+          <aside class="cv-doc-sidebar">
+            <div class="cv-doc-photo-wrap">
+              <img *ngIf="cv.photoDataUrl" [src]="cv.photoDataUrl" alt="Photo de profil" class="cv-doc-photo-round">
+              <div *ngIf="!cv.photoDataUrl" class="cv-doc-photo-round placeholder">{{ initiales }}</div>
             </div>
-          </div>
 
-          <div class="cv-doc-contact-grid">
-            <span *ngIf="utilisateur?.telephone">📞 {{ utilisateur?.telephone }}</span>
-            <span *ngIf="utilisateur?.email">✉️ {{ utilisateur?.email }}</span>
-            <span *ngIf="cv.localisation">📍 {{ cv.localisation }}</span>
-            <span *ngIf="cv.linkedin">🔗 {{ cv.linkedin }}</span>
-            <span *ngIf="cv.github">💻 {{ cv.github }}</span>
-          </div>
-
-          <div *ngIf="cv.aPropos" class="cv-doc-block">
-            <h4>À propos de moi</h4>
-            <p class="cv-doc-about">{{ cv.aPropos }}</p>
-          </div>
-
-          <div *ngIf="cv.experiences.length > 0" class="cv-doc-block">
-            <h4>Expériences professionnelles</h4>
-            <div *ngFor="let experience of cv.experiences" class="cv-doc-item">
-              <div class="cv-doc-item-row">
-                <strong>{{ experience.poste }}</strong> - {{ experience.entreprise }}<ng-container *ngIf="experience.lieu">, {{ experience.lieu }}</ng-container>
-                <small class="cv-doc-dates">
-                  {{ experience.dateDebutMois }}/{{ experience.dateDebutAnnee }}
-                  -
-                  {{ experience.enCours ? "Présent" : experience.dateFinMois + '/' + experience.dateFinAnnee }}
-                </small>
-              </div>
-              <p>{{ experience.description }}</p>
+            <div class="cv-doc-side-block" *ngIf="cv.aPropos">
+              <h4>👤 À propos de moi</h4>
+              <p>{{ cv.aPropos }}</p>
             </div>
-          </div>
 
-          <div *ngIf="cv.competences.length > 0 || cv.competencesHumaines.length > 0" class="cv-doc-block">
-            <h4>Compétences</h4>
-            <ul class="cv-doc-list">
-              <li *ngFor="let competence of cv.competences">{{ competence.nom }}</li>
-            </ul>
-            <p *ngIf="cv.competencesHumaines.length > 0" class="cv-doc-soft-skills">
-              {{ cv.competencesHumaines.join(' · ') }}
-            </p>
-          </div>
+            <div class="cv-doc-side-block">
+              <h4>📞 Contact</h4>
+              <ul class="cv-doc-contact-list">
+                <li *ngIf="utilisateur?.telephone">📞 {{ utilisateur?.telephone }}</li>
+                <li *ngIf="utilisateur?.email">✉️ {{ utilisateur?.email }}</li>
+                <li *ngIf="cv.localisation">📍 {{ cv.localisation }}</li>
+                <li *ngIf="cv.linkedin">🔗 {{ cv.linkedin }}</li>
+                <li *ngIf="cv.github">💻 {{ cv.github }}</li>
+              </ul>
+            </div>
 
-          <div *ngIf="cv.formations.length > 0" class="cv-doc-block">
-            <h4>Formation</h4>
-            <div *ngFor="let formation of cv.formations" class="cv-doc-item">
-              <div class="cv-doc-item-row">
-                <strong>{{ formation.diplome }}</strong> - {{ formation.etablissement }}<ng-container *ngIf="formation.lieu">, {{ formation.lieu }}</ng-container>
-                <small class="cv-doc-dates">{{ formation.anneeDebut }} - {{ formation.anneeFin }}</small>
+            <div class="cv-doc-side-block" *ngIf="cv.competences.length > 0">
+              <h4>⚙️ Compétences</h4>
+              <div class="cv-doc-skill" *ngFor="let competence of cv.competences">
+                <div class="cv-doc-skill-label">
+                  <span>{{ competence.nom }}</span>
+                  <small>{{ competence.niveau }}%</small>
+                </div>
+                <div class="cv-doc-skill-track">
+                  <div class="cv-doc-skill-fill" [style.width.%]="competence.niveau"></div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div *ngIf="cv.projets.length > 0" class="cv-doc-block">
-            <h4>Projets</h4>
-            <div *ngFor="let projet of cv.projets" class="cv-doc-item">
-              <div class="cv-doc-item-row">
-                <strong>{{ projet.titre }}</strong>
-                <small class="cv-doc-dates" *ngIf="projet.dateMois || projet.dateAnnee">{{ projet.dateMois }}/{{ projet.dateAnnee }}</small>
+            <div class="cv-doc-side-block" *ngIf="cv.langues.length > 0">
+              <h4>🌐 Langues</h4>
+              <div class="cv-doc-langue" *ngFor="let langue of cv.langues">
+                <div class="cv-doc-langue-row">
+                  <span class="cv-doc-langue-nom">{{ langue.langue }}</span>
+                  <small class="cv-doc-langue-niveau">{{ labelsNiveauLangue[langue.niveau] }}</small>
+                </div>
+                <span class="cv-doc-dots">
+                  <i *ngFor="let rempli of pointsLangue(langue.niveau)" [class.filled]="rempli"></i>
+                </span>
               </div>
-              <p *ngIf="projet.description">{{ projet.description }}</p>
-              <small *ngIf="projet.technologies">Technologies : {{ projet.technologies }}</small>
-              <a *ngIf="projet.lien" [href]="projet.lien" target="_blank" rel="noopener" class="cv-doc-link">🔗 {{ projet.lien }}</a>
             </div>
-          </div>
 
-          <div *ngIf="cv.langues.length > 0" class="cv-doc-block">
-            <h4>Langues</h4>
-            <div class="cv-doc-tags">
-              <span *ngFor="let langue of cv.langues" class="cv-doc-tag">
-                {{ langue.langue }} · {{ labelsNiveauLangue[langue.niveau] }}
-              </span>
+            <div class="cv-doc-side-block" *ngIf="cv.interets.length > 0">
+              <h4>⭐ Intérêts</h4>
+              <div class="cv-doc-interets">
+                <div class="cv-doc-interet" *ngFor="let interet of cv.interets">
+                  <span>{{ iconeInteret(interet) }}</span>
+                  <small>{{ interet }}</small>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="cv-doc-main">
+            <header class="cv-doc-main-header">
+              <h2><strong>{{ utilisateur?.nom?.toLocaleUpperCase('fr-FR') }}</strong> <span>{{ utilisateur?.prenom }}</span></h2>
+              <p class="cv-doc-title" *ngIf="cv.titreProfessionnel">{{ cv.titreProfessionnel.toLocaleUpperCase('fr-FR') }}</p>
+
+              <div class="cv-doc-contact-row">
+                <span *ngIf="utilisateur?.telephone">📞 {{ utilisateur?.telephone }}</span>
+                <span *ngIf="utilisateur?.email">✉️ {{ utilisateur?.email }}</span>
+                <span *ngIf="cv.localisation">📍 {{ cv.localisation }}</span>
+              </div>
+              <div class="cv-doc-contact-row" *ngIf="cv.linkedin || cv.github">
+                <span *ngIf="cv.linkedin">🔗 {{ cv.linkedin }}</span>
+                <span *ngIf="cv.github">💻 {{ cv.github }}</span>
+              </div>
+            </header>
+
+            <div *ngIf="cv.experiences.length > 0" class="cv-doc-block">
+              <h4>💼 Expériences professionnelles</h4>
+              <div *ngFor="let experience of cv.experiences" class="cv-doc-item">
+                <span class="cv-doc-dot" aria-hidden="true"></span>
+                <div class="cv-doc-item-body">
+                  <div class="cv-doc-item-row">
+                    <span>
+                      <strong>{{ experience.poste }}</strong>
+                      <ng-container *ngIf="experience.entreprise"> | {{ experience.entreprise }}</ng-container>
+                      <ng-container *ngIf="experience.lieu"> | {{ experience.lieu }}</ng-container>
+                    </span>
+                    <small class="cv-doc-dates">
+                      {{ experience.dateDebutMois }}/{{ experience.dateDebutAnnee }}
+                      –
+                      {{ experience.enCours ? "Présent" : experience.dateFinMois + '/' + experience.dateFinAnnee }}
+                    </small>
+                  </div>
+                  <ul class="cv-doc-bullets" *ngIf="lignesDescription(experience.description).length > 0">
+                    <li *ngFor="let ligne of lignesDescription(experience.description)">{{ ligne }}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="cv.formations.length > 0" class="cv-doc-block">
+              <h4>🎓 Formation</h4>
+              <div *ngFor="let formation of cv.formations" class="cv-doc-item">
+                <div class="cv-doc-item-body">
+                  <div class="cv-doc-item-row">
+                    <span>
+                      <strong>{{ formation.diplome }}</strong>
+                      <ng-container *ngIf="formation.etablissement"> | {{ formation.etablissement }}</ng-container>
+                    </span>
+                    <small class="cv-doc-dates">{{ formation.anneeDebut }} – {{ formation.anneeFin }}</small>
+                  </div>
+                  <ul class="cv-doc-bullets" *ngIf="formation.lieu">
+                    <li>{{ formation.lieu }}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="cv.projets.length > 0" class="cv-doc-block">
+              <h4>📁 Projets</h4>
+              <div *ngFor="let projet of cv.projets" class="cv-doc-item">
+                <span class="cv-doc-dot" aria-hidden="true"></span>
+                <div class="cv-doc-item-body">
+                  <div class="cv-doc-item-row">
+                    <strong>{{ projet.titre }}</strong>
+                    <small class="cv-doc-dates" *ngIf="projet.dateMois || projet.dateAnnee">
+                      {{ labelMois(projet.dateMois) }} {{ projet.dateAnnee }}
+                    </small>
+                  </div>
+                  <p *ngIf="projet.description">{{ projet.description }}</p>
+                  <p *ngIf="projet.technologies" class="cv-doc-tech"><strong>Technologies :</strong> {{ projet.technologies }}</p>
+                  <a *ngIf="projet.lien" [href]="projet.lien" target="_blank" rel="noopener" class="cv-doc-link">{{ projet.lien }} ↗</a>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="cv.competences.length > 0" class="cv-doc-block">
+              <h4>&lt;/&gt; Compétences techniques</h4>
+              <div class="cv-doc-tags">
+                <span *ngFor="let competence of cv.competences" class="cv-doc-tag">{{ competence.nom }}</span>
+              </div>
+            </div>
+
+            <div *ngIf="cv.dateNaissance || cv.permisConduire || cv.disponibilite" class="cv-doc-block">
+              <h4>ℹ️ Autres informations</h4>
+              <div class="cv-doc-autres">
+                <div *ngIf="cv.dateNaissance">
+                  <strong>📅 Date de naissance</strong>
+                  <span>{{ formaterDateNaissance(cv.dateNaissance) }}</span>
+                </div>
+                <div *ngIf="cv.permisConduire">
+                  <strong>🪪 Permis de conduire</strong>
+                  <span>{{ cv.permisConduire }}</span>
+                </div>
+                <div *ngIf="cv.disponibilite">
+                  <strong>🌐 Disponibilité</strong>
+                  <span>{{ cv.disponibilite }}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
