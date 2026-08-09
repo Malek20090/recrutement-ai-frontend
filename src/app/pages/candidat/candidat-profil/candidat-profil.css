@@ -489,6 +489,171 @@
   font-weight: 700;
 }
 
+/* Section heading with icon (Expériences step) */
+.section-heading-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.section-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  font-size: 1.1rem;
+}
+
+.section-subtitle {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.required {
+  color: var(--danger);
+}
+
+/* Repeat card heading with delete icon */
+.repeat-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.repeat-card-heading strong {
+  color: var(--text-primary);
+}
+
+.delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border-color));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--danger) 10%, var(--card-bg));
+  color: var(--danger);
+  cursor: pointer;
+}
+
+/* Mois/Année dropdown rows */
+.date-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-select-row .form-select {
+  flex: 1;
+  min-width: 90px;
+}
+
+.checkbox-inline.nowrap {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+/* Rich text toolbar */
+.rich-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: var(--surface-secondary, var(--hover-bg));
+}
+
+.rich-toolbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.rich-toolbar button:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.rich-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--border-color);
+}
+
+.cv-section textarea.form-control {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.textarea-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.textarea-footer .char-count {
+  margin: 0;
+}
+
+.drag-hint {
+  color: var(--text-secondary);
+}
+
+/* Experience mini preview (sidebar, step 2) */
+.experience-preview {
+  display: flex;
+  gap: 10px;
+}
+
+.experience-preview-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.experience-preview strong {
+  display: block;
+  color: var(--text-primary);
+}
+
+.experience-preview small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.experience-preview-desc {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
 @media (max-width: 1000px) {
   .cv-layout {
     grid-template-columns: 1fr;

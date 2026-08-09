@@ -1,9 +1,14 @@
+export type TypeContrat = 'CDI' | 'CDD' | 'Stage' | 'Alternance' | 'Freelance' | 'Bénévolat';
+
 export interface CvExperience {
   poste: string;
   entreprise: string;
   lieu: string;
-  dateDebut: string;
-  dateFin: string;
+  typeContrat: TypeContrat | '';
+  dateDebutMois: string;
+  dateDebutAnnee: string;
+  dateFinMois: string;
+  dateFinAnnee: string;
   enCours: boolean;
   description: string;
 }
