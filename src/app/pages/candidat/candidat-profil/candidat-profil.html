@@ -1,84 +1,464 @@
 <div class="page-header">
-  <div>
-    <h1>Mon profil</h1>
-    <p>Gérez vos informations personnelles.</p>
+  <h1>Mon CV</h1>
+  <p>Complétez votre CV professionnel. Vos informations seront visibles par les recruteurs.</p>
+</div>
+
+<div *ngIf="chargement" class="text-center py-5">
+  <div class="spinner-border" role="status"></div>
+</div>
+
+<ng-container *ngIf="!chargement">
+  <div class="stepper">
+    <button
+      *ngFor="let step of steps"
+      type="button"
+      class="step"
+      [class.active]="step.numero === stepActif"
+      [class.done]="step.numero < stepActif"
+      (click)="allerAuStep(step.numero)">
+      <span class="step-circle">{{ step.numero < stepActif ? '✓' : step.numero }}</span>
+      <span class="step-label">{{ step.label }}</span>
+    </button>
   </div>
-</div>
 
-<div class="profile-card">
-  <div class="profile-avatar">{{ initiales }}</div>
+  <div
+    *ngIf="message"
+    class="alert"
+    [class.alert-success]="message.type === 'success'"
+    [class.alert-danger]="message.type === 'error'">
+    {{ message.text }}
+  </div>
 
-  <form
-    class="profile-form"
-    (ngSubmit)="enregistrer()">
+  <div class="cv-layout">
+    <div class="cv-main">
 
-    <div
-      *ngIf="message"
-      class="alert"
-      [class.alert-success]="message.type === 'success'"
-      [class.alert-danger]="message.type === 'error'">
-      {{ message.text }}
+      <section *ngIf="stepActif === 1" class="cv-section">
+        <h2>Informations personnelles</h2>
+
+        <div class="personal-grid">
+          <div class="photo-upload">
+            <label>Photo de profil</label>
+            <div class="photo-drop" [class.has-photo]="cv.photoDataUrl">
+              <img *ngIf="cv.photoDataUrl" [src]="cv.photoDataUrl" alt="Photo de profil">
+              <ng-container *ngIf="!cv.photoDataUrl">
+                <span class="photo-icon" aria-hidden="true">⬆</span>
+                <strong>Ajouter une photo</strong>
+                <small>PNG, JPG (max. 2Mo)</small>
+              </ng-container>
+              <input
+                type="file"
+                accept="image/png,image/jpeg"
+                (change)="onPhotoSelectionnee($event)">
+            </div>
+          </div>
+
+          <div class="personal-fields">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label>Prénom *</label>
+                <input class="form-control" [value]="utilisateur?.prenom" disabled>
+              </div>
+
+              <div class="col-md-6">
+                <label>Nom *</label>
+                <input class="form-control" [value]="utilisateur?.nom" disabled>
+              </div>
+
+              <div class="col-md-6">
+                <label for="titreProfessionnel">Titre professionnel</label>
+                <input
+                  id="titreProfessionnel"
+                  class="form-control"
+                  name="titreProfessionnel"
+                  [(ngModel)]="cv.titreProfessionnel"
+                  placeholder="Ex: Développeur Web Full Stack">
+              </div>
+
+              <div class="col-md-6">
+                <label>Email *</label>
+                <input class="form-control" [value]="utilisateur?.email" disabled>
+              </div>
+
+              <div class="col-md-6">
+                <label>Téléphone *</label>
+                <input class="form-control" [value]="utilisateur?.telephone" disabled>
+              </div>
+
+              <div class="col-md-6">
+                <label for="localisation">Localisation *</label>
+                <input
+                  id="localisation"
+                  class="form-control"
+                  name="localisation"
+                  [(ngModel)]="cv.localisation"
+                  placeholder="Ex: Tunis, Tunisie">
+              </div>
+
+              <div class="col-md-6">
+                <label for="dateNaissance">Date de naissance</label>
+                <input
+                  id="dateNaissance"
+                  class="form-control"
+                  type="date"
+                  name="dateNaissance"
+                  [(ngModel)]="cv.dateNaissance">
+              </div>
+
+              <div class="col-md-6">
+                <label for="linkedin">LinkedIn</label>
+                <input
+                  id="linkedin"
+                  class="form-control"
+                  name="linkedin"
+                  [(ngModel)]="cv.linkedin"
+                  placeholder="https://linkedin.com/in/votre-profil">
+              </div>
+
+              <div class="col-12">
+                <label for="github">GitHub</label>
+                <input
+                  id="github"
+                  class="form-control"
+                  name="github"
+                  [(ngModel)]="cv.github"
+                  placeholder="https://github.com/votre-profil">
+              </div>
+
+              <div class="col-12">
+                <label for="aPropos">À propos de vous</label>
+                <textarea
+                  id="aPropos"
+                  class="form-control"
+                  rows="4"
+                  maxlength="500"
+                  name="aPropos"
+                  [(ngModel)]="cv.aPropos"
+                  placeholder="Présentez-vous en quelques lignes, vos motivations, vos objectifs...">
+                </textarea>
+                <small class="char-count">{{ aProposLongueur }} / 500</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="stepActif === 2" class="cv-section">
+        <div class="section-heading">
+          <h2>Expériences professionnelles</h2>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="ajouterExperience()">
+            + Ajouter une expérience
+          </button>
+        </div>
+
+        <div *ngIf="cv.experiences.length === 0" class="empty-message">
+          Aucune expérience ajoutée pour le moment.
+        </div>
+
+        <div *ngFor="let experience of cv.experiences; let i = index" class="repeat-card">
+          <button type="button" class="remove-btn" (click)="supprimerExperience(i)" aria-label="Supprimer">✕</button>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label>Poste</label>
+              <input class="form-control" [name]="'poste' + i" [(ngModel)]="experience.poste">
+            </div>
+
+            <div class="col-md-6">
+              <label>Entreprise</label>
+              <input class="form-control" [name]="'entreprise' + i" [(ngModel)]="experience.entreprise">
+            </div>
+
+            <div class="col-md-4">
+              <label>Lieu</label>
+              <input class="form-control" [name]="'lieuExp' + i" [(ngModel)]="experience.lieu">
+            </div>
+
+            <div class="col-md-4">
+              <label>Date de début</label>
+              <input class="form-control" type="month" [name]="'dateDebutExp' + i" [(ngModel)]="experience.dateDebut">
+            </div>
+
+            <div class="col-md-4">
+              <label>Date de fin</label>
+              <input
+                class="form-control"
+                type="month"
+                [name]="'dateFinExp' + i"
+                [disabled]="experience.enCours"
+                [(ngModel)]="experience.dateFin">
+              <label class="checkbox-inline">
+                <input type="checkbox" [name]="'enCours' + i" [(ngModel)]="experience.enCours">
+                Poste actuel
+              </label>
+            </div>
+
+            <div class="col-12">
+              <label>Description</label>
+              <textarea class="form-control" rows="3" [name]="'descriptionExp' + i" [(ngModel)]="experience.description"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="stepActif === 3" class="cv-section">
+        <div class="section-heading">
+          <h2>Formation</h2>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="ajouterFormation()">
+            + Ajouter une formation
+          </button>
+        </div>
+
+        <div *ngIf="cv.formations.length === 0" class="empty-message">
+          Aucune formation ajoutée pour le moment.
+        </div>
+
+        <div *ngFor="let formation of cv.formations; let i = index" class="repeat-card">
+          <button type="button" class="remove-btn" (click)="supprimerFormation(i)" aria-label="Supprimer">✕</button>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label>Diplôme</label>
+              <input class="form-control" [name]="'diplome' + i" [(ngModel)]="formation.diplome">
+            </div>
+
+            <div class="col-md-6">
+              <label>Établissement</label>
+              <input class="form-control" [name]="'etablissement' + i" [(ngModel)]="formation.etablissement">
+            </div>
+
+            <div class="col-md-4">
+              <label>Lieu</label>
+              <input class="form-control" [name]="'lieuForm' + i" [(ngModel)]="formation.lieu">
+            </div>
+
+            <div class="col-md-4">
+              <label>Année de début</label>
+              <input class="form-control" [name]="'anneeDebut' + i" [(ngModel)]="formation.anneeDebut">
+            </div>
+
+            <div class="col-md-4">
+              <label>Année de fin</label>
+              <input class="form-control" [name]="'anneeFin' + i" [(ngModel)]="formation.anneeFin">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="stepActif === 4" class="cv-section">
+        <div class="section-heading">
+          <h2>Compétences</h2>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="ajouterCompetence()">
+            + Ajouter une compétence
+          </button>
+        </div>
+
+        <div *ngIf="cv.competences.length === 0" class="empty-message">
+          Aucune compétence ajoutée pour le moment.
+        </div>
+
+        <div *ngFor="let competence of cv.competences; let i = index" class="repeat-row">
+          <input
+            class="form-control"
+            [name]="'competenceNom' + i"
+            [(ngModel)]="competence.nom"
+            placeholder="Ex: Angular">
+          <select class="form-select" [name]="'competenceNiveau' + i" [(ngModel)]="competence.niveau">
+            <option *ngFor="let niveau of niveauxCompetence" [value]="niveau">{{ niveau }}</option>
+          </select>
+          <button type="button" class="remove-btn" (click)="supprimerCompetence(i)" aria-label="Supprimer">✕</button>
+        </div>
+      </section>
+
+      <section *ngIf="stepActif === 5" class="cv-section">
+        <div class="section-heading">
+          <h2>Projets</h2>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="ajouterProjet()">
+            + Ajouter un projet
+          </button>
+        </div>
+
+        <div *ngIf="cv.projets.length === 0" class="empty-message">
+          Aucun projet ajouté pour le moment.
+        </div>
+
+        <div *ngFor="let projet of cv.projets; let i = index" class="repeat-card">
+          <button type="button" class="remove-btn" (click)="supprimerProjet(i)" aria-label="Supprimer">✕</button>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label>Titre</label>
+              <input class="form-control" [name]="'titreProjet' + i" [(ngModel)]="projet.titre">
+            </div>
+
+            <div class="col-md-6">
+              <label>Lien</label>
+              <input class="form-control" [name]="'lienProjet' + i" [(ngModel)]="projet.lien" placeholder="https://...">
+            </div>
+
+            <div class="col-12">
+              <label>Technologies</label>
+              <input class="form-control" [name]="'techProjet' + i" [(ngModel)]="projet.technologies" placeholder="Angular, Spring Boot...">
+            </div>
+
+            <div class="col-12">
+              <label>Description</label>
+              <textarea class="form-control" rows="3" [name]="'descProjet' + i" [(ngModel)]="projet.description"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="stepActif === 6" class="cv-section">
+        <div class="section-heading">
+          <h2>Langues</h2>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="ajouterLangue()">
+            + Ajouter une langue
+          </button>
+        </div>
+
+        <div *ngIf="cv.langues.length === 0" class="empty-message">
+          Aucune langue ajoutée pour le moment.
+        </div>
+
+        <div *ngFor="let langue of cv.langues; let i = index" class="repeat-row">
+          <input
+            class="form-control"
+            [name]="'langueNom' + i"
+            [(ngModel)]="langue.langue"
+            placeholder="Ex: Anglais">
+          <select class="form-select" [name]="'langueNiveau' + i" [(ngModel)]="langue.niveau">
+            <option *ngFor="let niveau of niveauxLangue" [value]="niveau">{{ niveau }}</option>
+          </select>
+          <button type="button" class="remove-btn" (click)="supprimerLangue(i)" aria-label="Supprimer">✕</button>
+        </div>
+      </section>
+
+      <section *ngIf="stepActif === 7" class="cv-section">
+        <h2>Aperçu de votre CV</h2>
+
+        <div class="cv-document">
+          <div class="cv-doc-header">
+            <img *ngIf="cv.photoDataUrl" [src]="cv.photoDataUrl" alt="Photo de profil" class="cv-doc-photo">
+            <div *ngIf="!cv.photoDataUrl" class="cv-doc-photo placeholder">{{ initiales }}</div>
+
+            <div>
+              <h3>{{ utilisateur?.prenom }} {{ utilisateur?.nom }}</h3>
+              <p>{{ cv.titreProfessionnel || 'Titre professionnel non renseigné' }}</p>
+              <p class="cv-doc-contact">
+                {{ utilisateur?.email }} · {{ utilisateur?.telephone }}
+                <ng-container *ngIf="cv.localisation"> · {{ cv.localisation }}</ng-container>
+              </p>
+            </div>
+          </div>
+
+          <p *ngIf="cv.aPropos" class="cv-doc-about">{{ cv.aPropos }}</p>
+
+          <div *ngIf="cv.experiences.length > 0" class="cv-doc-block">
+            <h4>Expériences</h4>
+            <div *ngFor="let experience of cv.experiences" class="cv-doc-item">
+              <strong>{{ experience.poste }}</strong> — {{ experience.entreprise }}
+              <small>{{ experience.dateDebut }} - {{ experience.enCours ? "Aujourd'hui" : experience.dateFin }}</small>
+              <p>{{ experience.description }}</p>
+            </div>
+          </div>
+
+          <div *ngIf="cv.formations.length > 0" class="cv-doc-block">
+            <h4>Formation</h4>
+            <div *ngFor="let formation of cv.formations" class="cv-doc-item">
+              <strong>{{ formation.diplome }}</strong> — {{ formation.etablissement }}
+              <small>{{ formation.anneeDebut }} - {{ formation.anneeFin }}</small>
+            </div>
+          </div>
+
+          <div *ngIf="cv.competences.length > 0" class="cv-doc-block">
+            <h4>Compétences</h4>
+            <div class="cv-doc-tags">
+              <span *ngFor="let competence of cv.competences" class="cv-doc-tag">
+                {{ competence.nom }} · {{ competence.niveau }}
+              </span>
+            </div>
+          </div>
+
+          <div *ngIf="cv.projets.length > 0" class="cv-doc-block">
+            <h4>Projets</h4>
+            <div *ngFor="let projet of cv.projets" class="cv-doc-item">
+              <strong>{{ projet.titre }}</strong>
+              <small *ngIf="projet.technologies">{{ projet.technologies }}</small>
+              <p>{{ projet.description }}</p>
+            </div>
+          </div>
+
+          <div *ngIf="cv.langues.length > 0" class="cv-doc-block">
+            <h4>Langues</h4>
+            <div class="cv-doc-tags">
+              <span *ngFor="let langue of cv.langues" class="cv-doc-tag">
+                {{ langue.langue }} · {{ langue.niveau }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="step-actions">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          *ngIf="stepActif > 1"
+          (click)="stepPrecedent()">
+          ← Précédent
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary ms-auto"
+          [disabled]="enregistrement"
+          (click)="stepSuivant()">
+          <span *ngIf="enregistrement" class="spinner-border spinner-border-sm me-2"></span>
+          {{ stepActif === steps.length ? 'Enregistrer' : 'Enregistrer et continuer →' }}
+        </button>
+      </div>
     </div>
 
-    <div class="row g-3">
-      <div class="col-md-6">
-        <label for="prenom" class="form-label">Prénom</label>
-        <input
-          id="prenom"
-          class="form-control"
-          type="text"
-          name="prenom"
-          [(ngModel)]="profil.prenom"
-          required>
+    <aside class="cv-sidebar">
+      <div class="side-card tips-card">
+        <h3>💡 Conseils</h3>
+        <p>Un profil complet augmente vos chances d'être contacté par les recruteurs.</p>
+        <ul>
+          <li>✓ Ajoutez une photo professionnelle</li>
+          <li>✓ Remplissez toutes les sections</li>
+          <li>✓ Soignez la description de votre profil</li>
+          <li>✓ Mettez à jour régulièrement votre CV</li>
+        </ul>
       </div>
 
-      <div class="col-md-6">
-        <label for="nom" class="form-label">Nom</label>
-        <input
-          id="nom"
-          class="form-control"
-          type="text"
-          name="nom"
-          [(ngModel)]="profil.nom"
-          required>
-      </div>
+      <div class="side-card">
+        <h3>📄 Aperçu de votre CV</h3>
 
-      <div class="col-md-6">
-        <label for="email" class="form-label">Email</label>
-        <input
-          id="email"
-          class="form-control"
-          type="email"
-          name="email"
-          [ngModel]="profil.email"
-          disabled>
-        <small class="form-text">
-          L'email de connexion ne peut pas être modifié ici.
-        </small>
-      </div>
+        <div class="mini-preview">
+          <div class="mini-preview-photo">
+            <img *ngIf="cv.photoDataUrl" [src]="cv.photoDataUrl" alt="">
+            <span *ngIf="!cv.photoDataUrl">{{ initiales }}</span>
+          </div>
+          <strong>{{ utilisateur?.prenom }} {{ utilisateur?.nom }}</strong>
+          <small>{{ cv.titreProfessionnel || 'Titre professionnel' }}</small>
 
-      <div class="col-md-6">
-        <label for="telephone" class="form-label">Téléphone</label>
-        <input
-          id="telephone"
-          class="form-control"
-          type="text"
-          name="telephone"
-          [(ngModel)]="profil.telephone">
-      </div>
-    </div>
+          <div
+            class="mini-preview-skeleton"
+            *ngIf="!cv.aPropos && cv.experiences.length === 0 && cv.formations.length === 0">
+            <span></span><span></span><span></span>
+          </div>
 
-    <div class="profile-actions">
-      <button
-        class="btn btn-primary"
-        type="submit"
-        [disabled]="enregistrement">
-        <span
-          *ngIf="enregistrement"
-          class="spinner-border spinner-border-sm me-2">
-        </span>
-        Enregistrer les modifications
-      </button>
-    </div>
-  </form>
-</div>
+          <ul
+            class="mini-preview-counts"
+            *ngIf="cv.experiences.length > 0 || cv.formations.length > 0 || cv.competences.length > 0 || cv.projets.length > 0 || cv.langues.length > 0">
+            <li *ngIf="cv.experiences.length > 0">{{ cv.experiences.length }} expérience(s)</li>
+            <li *ngIf="cv.formations.length > 0">{{ cv.formations.length }} formation(s)</li>
+            <li *ngIf="cv.competences.length > 0">{{ cv.competences.length }} compétence(s)</li>
+            <li *ngIf="cv.projets.length > 0">{{ cv.projets.length }} projet(s)</li>
+            <li *ngIf="cv.langues.length > 0">{{ cv.langues.length }} langue(s)</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+</ng-container>
