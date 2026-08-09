@@ -1,160 +1,284 @@
 <section class="hero-banner">
   <div class="hero-content">
-    <span class="hero-eyebrow">Espace candidat</span>
+    <span class="hero-eyebrow">Recrutement IA</span>
     <h1>Bonjour {{ utilisateur()?.prenom ?? '' }} 👋</h1>
-    <p>Voici un aperçu de votre parcours de candidature.</p>
-
-    <div class="hero-actions">
-      <a routerLink="/candidat/offres" class="btn btn-light">
-        Parcourir les offres
-      </a>
-      <a routerLink="/candidat/mes-candidatures" class="btn btn-outline-light">
-        Mes candidatures
-      </a>
-    </div>
+    <p>
+      Voici un résumé de votre activité : votre profil, vos candidatures et les
+      offres les plus compatibles avec vous.
+    </p>
   </div>
 
-  <div class="hero-avatar" aria-hidden="true">{{ initiales }}</div>
+  <div class="hero-actions">
+    <a routerLink="/candidat/profil" class="btn btn-outline-light">
+      Compléter mon profil
+    </a>
+    <a routerLink="/candidat/offres" class="btn btn-light">
+      Voir les offres recommandées
+    </a>
+  </div>
+</section>
+
+<section class="ai-summary-banner">
+  <span class="ai-summary-icon" aria-hidden="true">🔔</span>
+
+  <div class="ai-summary-text">
+    <strong>Résumé IA de la semaine</strong> — {{ resumeIa }}
+    <span class="ai-badge">Généré automatiquement, données de démonstration</span>
+  </div>
+
+  <button type="button" class="btn btn-primary btn-sm" (click)="actionRapide('Analyse complète')">
+    Voir l'analyse complète
+  </button>
 </section>
 
 <section class="stats-grid" aria-label="Mes statistiques">
   <app-stat-card
-    label="Mes candidatures"
+    label="Candidatures envoyées"
     [value]="mesCandidatures.length.toString()"
     [variation]="candidaturesEnCours + ' en cours'"
     icon="badge">
   </app-stat-card>
 
   <app-stat-card
-    label="En entretien"
-    [value]="candidaturesEntretien.toString()"
+    label="Entretiens planifiés"
+    [value]="entretiensPlanifies.toString()"
+    [variation]="'Prochain : ' + prochainEntretien"
     icon="calendar"
     tone="warning">
   </app-stat-card>
 
   <app-stat-card
-    label="Acceptées"
-    [value]="candidaturesAcceptees.toString()"
+    label="Compatibilité moyenne"
+    [value]="compatibiliteMoyenne + '%'"
     icon="user-plus"
-    tone="success">
+    tone="info">
   </app-stat-card>
 
   <app-stat-card
-    label="Offres disponibles"
-    [value]="offresActives.length.toString()"
+    label="Score CV (IA)"
+    [value]="scoreCv + '/100'"
     icon="users"
-    tone="info">
+    tone="success">
   </app-stat-card>
 </section>
 
 <div class="dashboard-grid">
-  <section class="dashboard-card">
-    <div class="card-heading">
-      <div>
-        <h2>Mes candidatures récentes</h2>
-        <p>Suivez l'avancement de vos dernières candidatures.</p>
+  <section class="dashboard-main">
+    <section class="dashboard-card">
+      <div class="card-heading">
+        <div>
+          <h2>Offres recommandées pour vous <span class="ai-badge">IA</span></h2>
+        </div>
+
+        <a routerLink="/candidat/offres" class="card-link">Voir toutes les offres →</a>
       </div>
 
-      <a
-        routerLink="/candidat/mes-candidatures"
-        class="btn btn-outline-primary btn-sm">
-        Voir tout
-      </a>
-    </div>
+      <div *ngIf="!chargement && offresRecommandees.length === 0" class="empty-message small">
+        Aucune nouvelle offre pour le moment.
+      </div>
 
-    <div
-      *ngIf="chargement"
-      class="text-center py-5">
-      <div class="spinner-border" role="status"></div>
-      <p class="mt-2">Chargement...</p>
-    </div>
+      <ul class="offer-match-list">
+        <li *ngFor="let item of offresRecommandees; trackBy: trackByOffreMatch">
+          <span class="offer-avatar" aria-hidden="true">
+            {{ item.offre.entreprise.slice(0, 2).toUpperCase() }}
+          </span>
 
-    <div
-      *ngIf="!chargement && candidaturesRecentes.length === 0"
-      class="empty-message">
-      Vous n'avez encore postulé à aucune offre.
-      <a routerLink="/candidat/offres">Découvrez les offres disponibles</a>.
-    </div>
+          <div class="offer-match-info">
+            <strong>{{ item.offre.titre }}</strong>
+            <small>{{ item.offre.entreprise }} · {{ item.offre.lieu }} · {{ item.offre.typeContrat }}</small>
+            <small class="offer-note">{{ item.note }}</small>
+          </div>
 
-    <div
-      *ngIf="!chargement && candidaturesRecentes.length > 0"
-      class="table-responsive">
-      <table class="table align-middle">
-        <thead class="table-light">
-          <tr>
-            <th>Offre</th>
-            <th>Statut</th>
-            <th>Score IA</th>
-            <th>Date</th>
-          </tr>
-        </thead>
+          <span
+            class="match-badge"
+            [class.success]="matchTone(item.match) === 'success'"
+            [class.warning]="matchTone(item.match) === 'warning'"
+            [class.danger]="matchTone(item.match) === 'danger'">
+            {{ item.match }}% match
+          </span>
+        </li>
+      </ul>
+    </section>
 
-        <tbody>
-          <tr
-            *ngFor="let candidature of candidaturesRecentes; trackBy: trackByCandidature">
-            <td>{{ candidature.offreTitre }}</td>
-            <td>
-              <span
-                class="status-chip"
-                [class.success]="candidature.statut === 'ACCEPTEE'"
-                [class.muted]="candidature.statut === 'REFUSEE'">
-                {{ statutLabel(candidature.statut) }}
-              </span>
-            </td>
-            <td>{{ candidature.score === null ? 'N/A' : candidature.score + '%' }}</td>
-            <td>{{ candidature.date ?? '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <section class="dashboard-card">
+      <div class="card-heading">
+        <h2>Analyse IA de mon CV <span class="ai-badge">IA</span></h2>
+        <button type="button" class="card-link as-button" (click)="actionRapide('Relancer l\'analyse')">
+          Relancer l'analyse →
+        </button>
+      </div>
+
+      <div class="cv-analysis">
+        <div class="cv-score-ring" [style.--score]="scoreCv">
+          <span>{{ scoreCv }}<small>/100</small></span>
+        </div>
+
+        <ul class="cv-feedback-list">
+          <li *ngFor="let point of scoreCvFeedback">{{ point }}</li>
+        </ul>
+      </div>
+
+      <button type="button" class="btn btn-outline-primary w-100" (click)="actionRapide('Améliorer mon CV avec l\'IA')">
+        Améliorer mon CV avec l'IA ✨
+      </button>
+    </section>
+
+    <section class="dashboard-card">
+      <div class="card-heading">
+        <div>
+          <h2>Suivi de mes candidatures</h2>
+        </div>
+
+        <a routerLink="/candidat/mes-candidatures" class="card-link">Tout voir →</a>
+      </div>
+
+      <div *ngIf="chargement" class="text-center py-5">
+        <div class="spinner-border" role="status"></div>
+        <p class="mt-2">Chargement...</p>
+      </div>
+
+      <div *ngIf="!chargement && candidaturesRecentes.length === 0" class="empty-message small">
+        Vous n'avez encore postulé à aucune offre.
+        <a routerLink="/candidat/offres">Découvrez les offres disponibles</a>.
+      </div>
+
+      <ul *ngIf="!chargement && candidaturesRecentes.length > 0" class="candidature-list">
+        <li *ngFor="let candidature of candidaturesRecentes; trackBy: trackByCandidature">
+          <div>
+            <strong>{{ candidature.offreTitre }}</strong>
+            <small>Envoyée le {{ candidature.date ?? '-' }}</small>
+          </div>
+
+          <span
+            class="status-chip"
+            [class.success]="candidature.statut === 'ACCEPTEE'"
+            [class.muted]="candidature.statut === 'REFUSEE'">
+            {{ statutLabel(candidature.statut) }}
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="dashboard-card">
+      <div class="card-heading">
+        <h2>Actions rapides</h2>
+      </div>
+
+      <div *ngIf="actionRapideMessage" class="alert-info-inline">{{ actionRapideMessage }}</div>
+
+      <div class="quick-actions-grid">
+        <button type="button" class="quick-action" (click)="actionRapide('Mettre à jour mon CV')">
+          <span aria-hidden="true">📄</span> Mettre à jour mon CV
+        </button>
+
+        <a routerLink="/candidat/offres" class="quick-action">
+          <span aria-hidden="true">🔍</span> Rechercher une offre
+        </a>
+
+        <button type="button" class="quick-action" (click)="actionRapide('Créer une alerte IA')">
+          <span aria-hidden="true">🔔</span> Créer une alerte IA
+        </button>
+
+        <button type="button" class="quick-action" (click)="actionRapide('Simuler un entretien IA')">
+          <span aria-hidden="true">🎤</span> Simuler un entretien IA
+        </button>
+      </div>
+    </section>
   </section>
 
   <aside class="dashboard-side">
-    <section
-      *ngIf="!profilComplet"
-      class="side-card profile-progress">
+    <section class="side-card coach-card">
       <div class="card-heading">
-        <h2>Complétez votre profil</h2>
+        <h2>Coach IA <span class="ai-badge">IA</span></h2>
+      </div>
+
+      <div class="coach-messages">
+        <p
+          *ngFor="let message of coachMessages"
+          class="coach-message"
+          [class.from-me]="message.auteur === 'moi'">
+          {{ message.texte }}
+        </p>
+      </div>
+
+      <button type="button" class="btn btn-outline-primary btn-sm w-100 mb-2" (click)="preparerEntretien()">
+        Oui, prépare-moi pour l'entretien NovaTech
+      </button>
+
+      <form class="coach-input" (ngSubmit)="envoyerAuCoach()">
+        <input
+          type="text"
+          [(ngModel)]="coachSaisie"
+          name="coachSaisie"
+          placeholder="Demandez conseil au Coach IA...">
+        <button type="submit" aria-label="Envoyer">➤</button>
+      </form>
+    </section>
+
+    <section class="side-card">
+      <div class="card-heading">
+        <h2>Compétences à développer <span class="ai-badge">IA</span></h2>
+      </div>
+
+      <ul class="skill-gap-list">
+        <li *ngFor="let competence of competencesADevelopper">
+          <span>{{ competence.label }}</span>
+          <small>{{ competence.gain }}</small>
+        </li>
+      </ul>
+    </section>
+
+    <section class="side-card">
+      <div class="card-heading">
+        <h2>Complétude du profil</h2>
+        <strong>{{ profilCompletion }}%</strong>
       </div>
 
       <div class="progress" role="progressbar" [attr.aria-valuenow]="profilCompletion">
-        <div
-          class="progress-bar"
-          [style.width.%]="profilCompletion">
-        </div>
+        <div class="progress-bar" [style.width.%]="profilCompletion"></div>
       </div>
 
-      <p>{{ profilCompletion }}% complété</p>
+      <ul class="checklist">
+        <li *ngFor="let item of profilChecklist" [class.done]="item.fait">
+          <span aria-hidden="true">{{ item.fait ? '✓' : '○' }}</span> {{ item.label }}
+        </li>
+      </ul>
 
-      <a routerLink="/candidat/profil" class="btn btn-outline-primary btn-sm">
+      <a routerLink="/candidat/profil" class="btn btn-outline-primary btn-sm w-100">
         Compléter mon profil
       </a>
     </section>
 
     <section class="side-card">
       <div class="card-heading">
-        <h2>Offres recommandées</h2>
+        <h2>Compétences les mieux évaluées</h2>
       </div>
 
-      <div
-        *ngIf="offresRecommandees.length === 0"
-        class="empty-message small">
-        Aucune nouvelle offre pour le moment.
-      </div>
-
-      <ul class="offer-list">
-        <li
-          *ngFor="let offre of offresRecommandees; trackBy: trackByOffre">
-          <div>
-            <strong>{{ offre.titre }}</strong>
-            <small>{{ offre.entreprise }} · {{ offre.lieu }}</small>
+      <ul class="skill-bar-list">
+        <li *ngFor="let competence of competencesEvaluees">
+          <div class="skill-bar-label">
+            <span>{{ competence.label }}</span>
+            <small>{{ competence.niveau }}%</small>
           </div>
+          <div class="skill-bar-track">
+            <div class="skill-bar-fill" [style.width.%]="competence.niveau"></div>
+          </div>
+        </li>
+      </ul>
+    </section>
 
-          <a
-            routerLink="/candidat/offres"
-            class="btn btn-outline-primary btn-sm">
-            Voir
-          </a>
+    <section class="side-card">
+      <div class="card-heading">
+        <h2>Activité récente</h2>
+      </div>
+
+      <ul class="activity-list">
+        <li *ngFor="let activite of activitesRecentes">
+          <span class="activity-dot" [class]="'tone-' + activite.tone" aria-hidden="true"></span>
+          <div>
+            <strong>{{ activite.texte }}</strong>
+            <small>{{ activite.quand }}</small>
+          </div>
         </li>
       </ul>
     </section>
