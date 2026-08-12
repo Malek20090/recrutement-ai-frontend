@@ -34,6 +34,16 @@ interface AvecDescription {
 
 type FormatTexte = 'bold' | 'italic' | 'underline' | 'bullet' | 'numbered' | 'link';
 
+const ICONES_ETAPE: Record<number, string> = {
+  1: '👤',
+  2: '💼',
+  3: '🎓',
+  4: '⭐',
+  5: '📁',
+  6: '🌐',
+  7: '👁'
+};
+
 const MOIS: Array<{ value: string; label: string }> = [
   { value: '01', label: 'Janvier' },
   { value: '02', label: 'Février' },
@@ -531,6 +541,10 @@ export class CandidatProfil implements OnInit {
     const scoreQualite = ratioCompletude * 40;
 
     return Math.round(scoreQuantite + scoreQualite);
+  }
+
+  iconeEtape(numero: number): string {
+    return ICONES_ETAPE[numero] ?? '•';
   }
 
   allerAuStep(numero: number): void {

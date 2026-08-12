@@ -1,37 +1,153 @@
-.page-header {
+/* Hero header (dark navy banner + embedded stepper) */
+.cv-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 32px 36px;
   margin-bottom: 24px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 85% 15%, #123049 0%, #0a1524 55%, #070f1c 100%);
+  color: #FFFFFF;
 }
 
-.page-header h1 {
+.cv-hero-illustration {
+  position: absolute;
+  top: 24px;
+  right: 40px;
+  width: 200px;
+  height: 200px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.cv-hero-card {
+  position: relative;
+  width: 140px;
+  height: 180px;
+  margin: 10px auto;
+  padding: 18px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transform: rotate(8deg);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.cv-hero-avatar {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.cv-hero-line {
+  display: block;
+  height: 6px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.cv-hero-line.short {
+  width: 60%;
+}
+
+.cv-hero-badge {
+  position: absolute;
+  right: -14px;
+  bottom: -14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #17b990;
+  color: #06281f;
+  font-weight: 800;
+  box-shadow: 0 0 0 6px rgba(23, 185, 144, 0.18), 0 0 24px rgba(23, 185, 144, 0.55);
+}
+
+.cv-hero-title-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.cv-hero-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: rgba(23, 185, 144, 0.16);
+  border: 1px solid rgba(23, 185, 144, 0.4);
+  font-size: 1.5rem;
+}
+
+.cv-hero-title-row h1 {
   margin: 0;
-  color: var(--text-primary);
+  color: #FFFFFF;
+  font-size: 2.1rem;
+  font-weight: 800;
 }
 
-.page-header p {
-  margin: 6px 0 0;
-  color: var(--text-secondary);
+.cv-hero-title-row h1 span {
+  color: #34e0b0;
 }
 
-/* Stepper */
+.cv-hero-subtitle {
+  position: relative;
+  max-width: 560px;
+  margin: 0 0 18px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.95rem;
+}
+
+.cv-hero-badges {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.cv-hero-badges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Stepper (inside the hero) */
 .stepper {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  margin-bottom: 24px;
-  padding: 20px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--card-bg);
+  padding: 24px 20px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   overflow-x: auto;
 }
 
 .step {
   display: flex;
   flex: 1;
-  min-width: 110px;
+  min-width: 100px;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   padding: 0;
   border: none;
   background: none;
@@ -42,53 +158,103 @@
 .step:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 15px;
-  left: calc(50% + 24px);
-  right: calc(-50% + 24px);
-  height: 2px;
-  background: var(--border-color);
+  top: 22px;
+  left: calc(50% + 30px);
+  right: calc(-50% + 30px);
+  height: 0;
+  border-top: 2px dashed rgba(255, 255, 255, 0.18);
 }
 
 .step.done:not(:last-child)::after {
-  background: var(--primary);
+  border-top-color: #34e0b0;
+  border-top-style: solid;
 }
 
 .step-circle {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 2px solid var(--border-color);
-  background: var(--card-bg);
-  color: var(--text-secondary);
-  font-weight: 800;
-  font-size: 0.85rem;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.1rem;
   z-index: 1;
 }
 
+.step-number {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.62rem;
+  font-weight: 800;
+  z-index: 2;
+}
+
 .step.active .step-circle {
-  border-color: var(--primary);
-  background: var(--primary);
+  border-color: #34e0b0;
+  background: rgba(52, 224, 176, 0.14);
   color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(52, 224, 176, 0.14);
+}
+
+.step.active .step-number {
+  background: #17b990;
+  color: #06281f;
 }
 
 .step.done .step-circle {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary);
+  border-color: #34e0b0;
+  background: #17b990;
+  color: #06281f;
+}
+
+.step.done .step-number {
+  background: #34e0b0;
+  color: #06281f;
 }
 
 .step-label {
-  color: var(--text-secondary);
-  font-size: 0.75rem;
+  max-width: 100px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.78rem;
   font-weight: 700;
   text-align: center;
 }
 
 .step.active .step-label {
-  color: var(--primary);
+  color: #FFFFFF;
+}
+
+.step.done .step-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.cv-hero-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 20px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.cv-hero-tip strong {
+  color: #34e0b0;
 }
 
 /* Layout */
@@ -1598,10 +1764,9 @@
 }
 
 @media print {
-  .stepper,
+  .cv-hero,
   .cv-sidebar,
-  .step-actions,
-  .page-header {
+  .step-actions {
     display: none !important;
   }
 
@@ -1652,6 +1817,10 @@
   .cv-doc-sidebar {
     flex: none;
   }
+
+  .cv-hero-illustration {
+    display: none;
+  }
 }
 
 @media (max-width: 700px) {
@@ -1661,5 +1830,13 @@
 
   .repeat-row {
     grid-template-columns: 1fr;
+  }
+
+  .cv-hero {
+    padding: 24px 20px;
+  }
+
+  .cv-hero-title-row h1 {
+    font-size: 1.6rem;
   }
 }

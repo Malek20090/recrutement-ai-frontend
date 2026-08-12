@@ -1,14 +1,31 @@
-<div class="page-header">
-  <h1>Mon CV</h1>
-  <p>Complétez votre CV professionnel. Vos informations seront visibles par les recruteurs.</p>
-</div>
+<div class="cv-hero">
+  <div class="cv-hero-illustration" aria-hidden="true">
+    <div class="cv-hero-card">
+      <span class="cv-hero-avatar"></span>
+      <span class="cv-hero-line"></span>
+      <span class="cv-hero-line short"></span>
+      <span class="cv-hero-line"></span>
+      <span class="cv-hero-line short"></span>
+      <span class="cv-hero-badge">✓</span>
+    </div>
+  </div>
 
-<div *ngIf="chargement" class="text-center py-5">
-  <div class="spinner-border" role="status"></div>
-</div>
+  <div class="cv-hero-title-row">
+    <span class="cv-hero-icon" aria-hidden="true">📄</span>
+    <h1>Mon <span>CV</span></h1>
+  </div>
 
-<ng-container *ngIf="!chargement">
-  <div class="stepper">
+  <p class="cv-hero-subtitle">
+    Construisez un CV professionnel qui vous démarque et attire l'attention des recruteurs.
+  </p>
+
+  <div class="cv-hero-badges">
+    <span>🛡️ Vos données sont sécurisées</span>
+    <span>🔒 Visible par les recruteurs</span>
+    <span>✓ Mise en forme professionnelle</span>
+  </div>
+
+  <div class="stepper" *ngIf="!chargement">
     <button
       *ngFor="let step of steps"
       type="button"
@@ -16,11 +33,24 @@
       [class.active]="step.numero === stepActif"
       [class.done]="step.numero < stepActif"
       (click)="allerAuStep(step.numero)">
-      <span class="step-circle">{{ step.numero < stepActif ? '✓' : step.numero }}</span>
+      <span class="step-circle">
+        <span class="step-number">{{ step.numero }}</span>
+        {{ step.numero < stepActif ? '✓' : iconeEtape(step.numero) }}
+      </span>
       <span class="step-label">{{ step.label }}</span>
     </button>
   </div>
 
+  <p class="cv-hero-tip" *ngIf="!chargement">
+    <span aria-hidden="true">✨</span> Chaque section vous rapproche de <strong>votre CV parfait</strong>
+  </p>
+</div>
+
+<div *ngIf="chargement" class="text-center py-5">
+  <div class="spinner-border" role="status"></div>
+</div>
+
+<ng-container *ngIf="!chargement">
   <div
     *ngIf="message"
     class="alert"
