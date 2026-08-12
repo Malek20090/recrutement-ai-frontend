@@ -621,6 +621,69 @@
   color: var(--text-secondary);
 }
 
+.drag-hint.centered {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.sections-restantes-list {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.sections-restantes-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.sections-restantes-numero {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--hover-bg);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.sections-restantes-list strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.sections-restantes-list small {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
 /* Experience mini preview (sidebar, step 2) */
 .experience-preview {
   display: flex;

@@ -290,8 +290,15 @@
 
       <section *ngIf="stepActif === 3" class="cv-section">
         <div class="section-heading">
-          <h2>Formation</h2>
-          <button type="button" class="btn btn-outline-primary btn-sm" (click)="ajouterFormation()">
+          <div class="section-heading-title">
+            <span class="section-icon" aria-hidden="true">🎓</span>
+            <div>
+              <h2>Formation</h2>
+              <p class="section-subtitle">Ajoutez vos diplômes et formations les plus pertinentes.</p>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" (click)="ajouterFormation()">
             + Ajouter une formation
           </button>
         </div>
@@ -301,35 +308,108 @@
         </div>
 
         <div *ngFor="let formation of cv.formations; let i = index" class="repeat-card">
-          <button type="button" class="remove-btn" (click)="supprimerFormation(i)" aria-label="Supprimer">✕</button>
+          <div class="repeat-card-heading">
+            <strong>Formation n°{{ i + 1 }}</strong>
+            <button type="button" class="delete-btn" (click)="supprimerFormation(i)" aria-label="Supprimer cette formation">🗑</button>
+          </div>
 
           <div class="row g-3">
             <div class="col-md-6">
-              <label>Diplôme</label>
-              <input class="form-control" [name]="'diplome' + i" [(ngModel)]="formation.diplome">
+              <label>Diplôme / Formation <span class="required">*</span></label>
+              <input class="form-control" [name]="'diplome' + i" [(ngModel)]="formation.diplome" placeholder="Ex: Licence en Informatique">
             </div>
 
             <div class="col-md-6">
-              <label>Établissement</label>
-              <input class="form-control" [name]="'etablissement' + i" [(ngModel)]="formation.etablissement">
+              <label>Établissement <span class="required">*</span></label>
+              <input class="form-control" [name]="'etablissement' + i" [(ngModel)]="formation.etablissement" placeholder="Ex: Université de Tunis - El Manar">
             </div>
 
-            <div class="col-md-4">
-              <label>Lieu</label>
-              <input class="form-control" [name]="'lieuForm' + i" [(ngModel)]="formation.lieu">
+            <div class="col-md-6">
+              <label>Spécialité / Domaine</label>
+              <input class="form-control" [name]="'domaine' + i" [(ngModel)]="formation.domaine" placeholder="Ex: Génie Logiciel">
             </div>
 
-            <div class="col-md-4">
-              <label>Année de début</label>
-              <input class="form-control" [name]="'anneeDebut' + i" [(ngModel)]="formation.anneeDebut">
+            <div class="col-md-6">
+              <label>Niveau</label>
+              <select class="form-select" [name]="'niveauFormation' + i" [(ngModel)]="formation.niveau">
+                <option value="">Sélectionnez le niveau</option>
+                <option *ngFor="let niveau of niveauxFormation" [value]="niveau">{{ niveau }}</option>
+              </select>
             </div>
 
-            <div class="col-md-4">
-              <label>Année de fin</label>
-              <input class="form-control" [name]="'anneeFin' + i" [(ngModel)]="formation.anneeFin">
+            <div class="col-md-6">
+              <label>Date de début <span class="required">*</span></label>
+              <div class="date-select-row">
+                <select class="form-select" [name]="'dateDebutMoisForm' + i" [(ngModel)]="formation.dateDebutMois">
+                  <option value="">Mois</option>
+                  <option *ngFor="let mois of moisOptions" [value]="mois.value">{{ mois.label }}</option>
+                </select>
+                <select class="form-select" [name]="'dateDebutAnneeForm' + i" [(ngModel)]="formation.dateDebutAnnee">
+                  <option value="">Année</option>
+                  <option *ngFor="let annee of anneeOptions" [value]="annee">{{ annee }}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label>Date de fin</label>
+              <div class="date-select-row">
+                <select class="form-select" [disabled]="formation.enCours" [name]="'dateFinMoisForm' + i" [(ngModel)]="formation.dateFinMois">
+                  <option value="">Mois</option>
+                  <option *ngFor="let mois of moisOptions" [value]="mois.value">{{ mois.label }}</option>
+                </select>
+                <select class="form-select" [disabled]="formation.enCours" [name]="'dateFinAnneeForm' + i" [(ngModel)]="formation.dateFinAnnee">
+                  <option value="">Année</option>
+                  <option *ngFor="let annee of anneeOptions" [value]="annee">{{ annee }}</option>
+                </select>
+                <label class="checkbox-inline nowrap">
+                  <input type="checkbox" [name]="'enCoursForm' + i" [(ngModel)]="formation.enCours">
+                  En cours
+                </label>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label>Description (optionnel)</label>
+              <div class="rich-toolbar">
+                <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'bold')" title="Gras"><strong>B</strong></button>
+                <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'italic')" title="Italique"><em>I</em></button>
+                <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'underline')" title="Souligné"><u>U</u></button>
+                <span class="rich-toolbar-sep"></span>
+                <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'bullet')" title="Liste à puces">☰</button>
+                <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'numbered')" title="Liste numérotée">☰¹</button>
+                <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'link')" title="Insérer un lien">🔗</button>
+              </div>
+              <textarea
+                #descFormationTextarea
+                class="form-control"
+                rows="4"
+                maxlength="1000"
+                [name]="'descriptionForm' + i"
+                [(ngModel)]="formation.description"
+                placeholder="Décrivez brièvement votre formation, les matières clés ou votre mémoire...">
+              </textarea>
+              <div class="textarea-footer">
+                <small></small>
+                <small class="char-count">{{ descriptionLongueur(formation) }} / 1000</small>
+              </div>
             </div>
           </div>
+
+          <p class="drag-hint centered">⠿ Glissez pour réorganiser</p>
         </div>
+
+        <div class="or-divider" *ngIf="cv.formations.length > 0">
+          <span>ou</span>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-outline-primary w-100"
+          *ngIf="cv.formations.length > 0"
+          (click)="ajouterFormation()">
+          + Ajouter une autre formation
+        </button>
       </section>
 
       <section *ngIf="stepActif === 4" class="cv-section">
@@ -574,9 +654,7 @@
                       <ng-container *ngIf="experience.lieu"> | {{ experience.lieu }}</ng-container>
                     </span>
                     <small class="cv-doc-dates">
-                      {{ experience.dateDebutMois }}/{{ experience.dateDebutAnnee }}
-                      –
-                      {{ experience.enCours ? "Présent" : experience.dateFinMois + '/' + experience.dateFinAnnee }}
+                      {{ formaterPeriode(experience.dateDebutMois, experience.dateDebutAnnee, experience.dateFinMois, experience.dateFinAnnee, experience.enCours) }}
                     </small>
                   </div>
                   <ul class="cv-doc-bullets" *ngIf="lignesDescription(experience.description).length > 0">
@@ -594,11 +672,15 @@
                     <span>
                       <strong>{{ formation.diplome }}</strong>
                       <ng-container *ngIf="formation.etablissement"> | {{ formation.etablissement }}</ng-container>
+                      <ng-container *ngIf="formation.niveau"> · {{ formation.niveau }}</ng-container>
                     </span>
-                    <small class="cv-doc-dates">{{ formation.anneeDebut }} – {{ formation.anneeFin }}</small>
+                    <small class="cv-doc-dates">
+                      {{ formaterPeriode(formation.dateDebutMois, formation.dateDebutAnnee, formation.dateFinMois, formation.dateFinAnnee, formation.enCours) }}
+                    </small>
                   </div>
-                  <ul class="cv-doc-bullets" *ngIf="formation.lieu">
-                    <li>{{ formation.lieu }}</li>
+                  <ul class="cv-doc-bullets" *ngIf="formation.domaine || formation.description">
+                    <li *ngIf="formation.domaine">Spécialité : {{ formation.domaine }}</li>
+                    <li *ngFor="let ligne of lignesDescription(formation.description)">{{ ligne }}</li>
                   </ul>
                 </div>
               </div>
@@ -701,7 +783,7 @@
         </ul>
       </div>
 
-      <div class="side-card" *ngIf="stepActif !== 2 && stepActif !== 4 && stepActif !== 6">
+      <div class="side-card" *ngIf="stepActif !== 2 && stepActif !== 3 && stepActif !== 4 && stepActif !== 6">
         <h3>📄 Aperçu de votre CV</h3>
 
         <div class="mini-preview">
@@ -755,6 +837,47 @@
         <ng-template #previewVide>
           <div class="empty-message small">Ajoutez une expérience pour voir l'aperçu.</div>
         </ng-template>
+      </div>
+
+      <div class="side-card" *ngIf="stepActif === 3">
+        <h3>👁 Aperçu</h3>
+
+        <div class="experience-preview" *ngIf="premiereFormation as formation; else previewFormationVide">
+          <span class="experience-preview-dot" aria-hidden="true"></span>
+          <div>
+            <strong>{{ formation.diplome || 'Diplôme / Formation' }}</strong>
+            <small>{{ formation.etablissement || 'Établissement' }}</small>
+            <small *ngIf="formation.domaine">Spécialité : {{ formation.domaine }}</small>
+            <small>
+              {{ formation.dateDebutMois || 'MM' }}/{{ formation.dateDebutAnnee || 'AAAA' }}
+              –
+              {{ formation.enCours ? "Aujourd'hui" : (formation.dateFinMois || 'MM') + '/' + (formation.dateFinAnnee || 'AAAA') }}
+            </small>
+
+            <div class="mini-preview-skeleton" *ngIf="!formation.description">
+              <span></span><span></span>
+            </div>
+
+            <p class="experience-preview-desc" *ngIf="formation.description">{{ formation.description }}</p>
+          </div>
+        </div>
+
+        <ng-template #previewFormationVide>
+          <div class="empty-message small">Ajoutez une formation pour voir l'aperçu.</div>
+        </ng-template>
+      </div>
+
+      <div class="side-card" *ngIf="sectionsRestantes.length > 0">
+        <h3>📋 Sections restantes</h3>
+        <ul class="sections-restantes-list">
+          <li *ngFor="let section of sectionsRestantes">
+            <span class="sections-restantes-numero">{{ section.numero }}</span>
+            <div>
+              <strong>{{ section.label }}</strong>
+              <small>{{ section.description }}</small>
+            </div>
+          </li>
+        </ul>
       </div>
     </aside>
 

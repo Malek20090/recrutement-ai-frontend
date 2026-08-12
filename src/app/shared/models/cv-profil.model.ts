@@ -13,12 +13,27 @@ export interface CvExperience {
   description: string;
 }
 
+export type NiveauFormation =
+  | 'Baccalauréat'
+  | 'BTS/DUT'
+  | 'Licence'
+  | 'Master'
+  | 'Ingénieur'
+  | 'Doctorat'
+  | 'Certification'
+  | 'Autre';
+
 export interface CvFormation {
   diplome: string;
   etablissement: string;
-  lieu: string;
-  anneeDebut: string;
-  anneeFin: string;
+  domaine: string;
+  niveau: NiveauFormation | '';
+  dateDebutMois: string;
+  dateDebutAnnee: string;
+  dateFinMois: string;
+  dateFinAnnee: string;
+  enCours: boolean;
+  description: string;
 }
 
 export interface CvCompetence {

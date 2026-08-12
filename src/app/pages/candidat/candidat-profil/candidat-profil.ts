@@ -12,8 +12,10 @@ import { AuthService } from '../../../core/services/auth.service';
 import { CvProfilService } from '../../../core/services/cv-profil.service';
 import {
   CvExperience,
+  CvFormation,
   CvProfil,
   LABELS_NIVEAU_LANGUE,
+  NiveauFormation,
   NiveauLangue,
   POURCENTAGE_NIVEAU_LANGUE,
   TypeContrat,
@@ -23,9 +25,14 @@ import {
 interface StepDef {
   numero: number;
   label: string;
+  description: string;
 }
 
-type FormatTexte = 'bold' | 'italic' | 'bullet' | 'numbered' | 'link';
+interface AvecDescription {
+  description: string;
+}
+
+type FormatTexte = 'bold' | 'italic' | 'underline' | 'bullet' | 'numbered' | 'link';
 
 const MOIS: Array<{ value: string; label: string }> = [
   { value: '01', label: 'Janvier' },
@@ -73,11 +80,12 @@ const CONSEILS_PAR_ETAPE: Record<number, { titre: string; points: string[] }> = 
     ]
   },
   3: {
-    titre: 'Pour une formation bien présentée :',
+    titre: '',
     points: [
-      'Indiquez le diplôme exact obtenu',
-      "Précisez l'établissement et la ville",
-      "Mentionnez les années même approximatives"
+      'Commencez par votre formation la plus récente',
+      'Mentionnez les diplômes pertinents',
+      "Indiquez votre spécialité ou domaine d'étude",
+      "Vous pouvez laisser vide si ce n'est pas pertinent"
     ]
   },
   4: {
@@ -145,16 +153,19 @@ export class CandidatProfil implements OnInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   readonly steps: StepDef[] = [
-    { numero: 1, label: 'Informations personnelles' },
-    { numero: 2, label: 'Expériences' },
-    { numero: 3, label: 'Formation' },
-    { numero: 4, label: 'Compétences' },
-    { numero: 5, label: 'Projets' },
-    { numero: 6, label: 'Langues' },
-    { numero: 7, label: 'Aperçu' }
+    { numero: 1, label: 'Informations personnelles', description: 'Vos coordonnées et votre profil' },
+    { numero: 2, label: 'Expériences', description: 'Votre parcours professionnel' },
+    { numero: 3, label: 'Formation', description: 'Vos diplômes et formations' },
+    { numero: 4, label: 'Compétences', description: 'Ajoutez vos compétences techniques et humaines' },
+    { numero: 5, label: 'Projets', description: 'Présentez vos réalisations clés' },
+    { numero: 6, label: 'Langues', description: 'Indiquez vos langues et niveaux' },
+    { numero: 7, label: 'Aperçu', description: 'Vérifiez et téléchargez votre CV' }
   ];
 
   readonly niveauxLangue: NiveauLangue[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Natif'];
+  readonly niveauxFormation: NiveauFormation[] = [
+    'Baccalauréat', 'BTS/DUT', 'Licence', 'Master', 'Ingénieur', 'Doctorat', 'Certification', 'Autre'
+  ];
   readonly labelsNiveauLangue = LABELS_NIVEAU_LANGUE;
   readonly typesContrat: TypeContrat[] = ['CDI', 'CDD', 'Stage', 'Alternance', 'Freelance', 'Bénévolat'];
   readonly moisOptions = MOIS;
@@ -223,6 +234,10 @@ export class CandidatProfil implements OnInit {
     return this.cv.experiences[0] ?? null;
   }
 
+  get premiereFormation(): CvFormation | null {
+    return this.cv.formations[0] ?? null;
+  }
+
   get sectionsCompletees(): Array<{ label: string; fait: boolean }> {
     return [
       { label: 'Informations personnelles', fait: Boolean(this.cv.titreProfessionnel && this.cv.localisation) },
@@ -234,12 +249,38 @@ export class CandidatProfil implements OnInit {
     ];
   }
 
-  descriptionLongueur(experience: CvExperience): number {
-    return experience.description?.length ?? 0;
+  get sectionsRestantes(): StepDef[] {
+    return this.steps.filter(step => step.numero > this.stepActif);
+  }
+
+  descriptionLongueur(item: AvecDescription): number {
+    return item.description?.length ?? 0;
   }
 
   pourcentageLangue(niveau: NiveauLangue): number {
     return POURCENTAGE_NIVEAU_LANGUE[niveau] ?? 0;
+  }
+
+  formaterPeriode(
+    debutMois: string,
+    debutAnnee: string,
+    finMois: string,
+    finAnnee: string,
+    enCours: boolean
+  ): string {
+    const debut = debutMois && debutAnnee ? `${debutMois}/${debutAnnee}` : '';
+
+    if (enCours) {
+      return debut ? `${debut} – Présent` : 'Présent';
+    }
+
+    const fin = finMois && finAnnee ? `${finMois}/${finAnnee}` : '';
+
+    if (debut && fin) {
+      return `${debut} – ${fin}`;
+    }
+
+    return debut || fin;
   }
 
   labelMois(valeur: string): string {
@@ -395,12 +436,12 @@ export class CandidatProfil implements OnInit {
 
   formaterTexte(
     textarea: HTMLTextAreaElement,
-    experience: CvExperience,
+    item: AvecDescription,
     style: FormatTexte
   ): void {
     const debut = textarea.selectionStart;
     const fin = textarea.selectionEnd;
-    const valeur = experience.description ?? '';
+    const valeur = item.description ?? '';
     const selection = valeur.slice(debut, fin);
 
     let remplacement = selection;
@@ -411,6 +452,9 @@ export class CandidatProfil implements OnInit {
         break;
       case 'italic':
         remplacement = `_${selection || 'texte en italique'}_`;
+        break;
+      case 'underline':
+        remplacement = `__${selection || 'texte souligné'}__`;
         break;
       case 'bullet':
         remplacement = (selection || 'élément de liste')
@@ -436,7 +480,7 @@ export class CandidatProfil implements OnInit {
       }
     }
 
-    experience.description = valeur.slice(0, debut) + remplacement + valeur.slice(fin);
+    item.description = valeur.slice(0, debut) + remplacement + valeur.slice(fin);
 
     setTimeout(() => {
       textarea.focus();
@@ -448,7 +492,18 @@ export class CandidatProfil implements OnInit {
   ajouterFormation(): void {
     this.cv.formations = [
       ...this.cv.formations,
-      { diplome: '', etablissement: '', lieu: '', anneeDebut: '', anneeFin: '' }
+      {
+        diplome: '',
+        etablissement: '',
+        domaine: '',
+        niveau: '',
+        dateDebutMois: '',
+        dateDebutAnnee: '',
+        dateFinMois: '',
+        dateFinAnnee: '',
+        enCours: false,
+        description: ''
+      }
     ];
   }
 
