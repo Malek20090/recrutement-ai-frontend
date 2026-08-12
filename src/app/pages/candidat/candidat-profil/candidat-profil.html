@@ -29,7 +29,7 @@
     {{ message.text }}
   </div>
 
-  <div class="cv-layout">
+  <div class="cv-layout" [class.full-width]="stepActif === 7">
     <div class="cv-main">
 
       <section *ngIf="stepActif === 1" class="cv-section">
@@ -565,7 +565,84 @@
         </div>
       </section>
 
-      <section *ngIf="stepActif === 7" class="cv-section cv-preview-section">
+      <section *ngIf="stepActif === 7 && vueApercu === 'score'" class="cv-section cv-score-section">
+        <div class="score-layout">
+          <div class="score-column">
+            <div class="score-card">
+              <h3>Score de votre CV</h3>
+
+              <div class="score-gauge-row">
+                <div
+                  class="score-gauge"
+                  [class]="'score-gauge tone-' + scoreTone"
+                  [style.--score]="scoreGlobal">
+                  <span>{{ scoreGlobal }}<small>/100</small></span>
+                </div>
+
+                <div class="score-gauge-info">
+                  <strong class="score-label" [class]="'score-label tone-' + scoreTone">{{ scoreLabel }}</strong>
+                  <p>{{ scoreDescription }}</p>
+                  <span class="score-ai-badge">📈 Score calculé par notre IA ⓘ</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="score-card">
+              <h3>Détail du score</h3>
+
+              <ul class="score-detail-list">
+                <li *ngFor="let item of detailScore">
+                  <span class="score-detail-icon" aria-hidden="true">{{ item.icone }}</span>
+                  <span class="score-detail-label">{{ item.label }}</span>
+                  <span class="score-detail-track">
+                    <span class="score-detail-fill" [style.width.%]="item.valeur"></span>
+                  </span>
+                  <span class="score-detail-value">{{ item.valeur }}/100</span>
+                  <span
+                    class="score-detail-status"
+                    [class.good]="item.valeur >= 85"
+                    aria-hidden="true">
+                    {{ item.valeur >= 85 ? '✓' : '!' }}
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="score-column">
+            <div class="score-card">
+              <h3>💡 Conseils d'amélioration</h3>
+
+              <ul class="conseils-amelioration-list">
+                <li *ngFor="let conseil of conseilsAmelioration">
+                  <span class="conseil-icon" aria-hidden="true">{{ conseil.icone }}</span>
+                  <div class="conseil-body">
+                    <strong>{{ conseil.titre }}</strong>
+                    <p>{{ conseil.description }}</p>
+                  </div>
+                  <span
+                    class="conseil-badge"
+                    [class.important]="conseil.badge === 'Important'"
+                    [class.suggestion]="conseil.badge === 'Suggestion'"
+                    [class.excellent]="conseil.badge === 'Excellent'">
+                    {{ conseil.badge }}
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="score-ready-banner">
+              <span aria-hidden="true">🎉</span>
+              <div>
+                <strong>Votre CV est prêt à être téléchargé !</strong>
+                <p>Continuez à le mettre à jour pour rester compétitif.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section *ngIf="stepActif === 7 && vueApercu === 'document'" class="cv-section cv-preview-section">
         <div class="cv-document cv-document-modern" id="cv-document-imprimable">
           <aside class="cv-doc-sidebar">
             <div class="cv-doc-photo-wrap">
@@ -744,11 +821,25 @@
         <button
           type="button"
           class="btn btn-primary ms-auto"
+          *ngIf="stepActif < 7"
           [disabled]="enregistrement"
           (click)="stepSuivant()">
           <span *ngIf="enregistrement" class="spinner-border spinner-border-sm me-2"></span>
-          {{ stepActif === steps.length ? 'Enregistrer' : 'Enregistrer et continuer →' }}
+          Enregistrer et continuer →
         </button>
+
+        <ng-container *ngIf="stepActif === 7">
+          <button
+            type="button"
+            class="btn btn-outline-primary ms-auto"
+            (click)="basculerApercu(vueApercu === 'score' ? 'document' : 'score')">
+            {{ vueApercu === 'score' ? '👁 Aperçu du CV' : '📊 Voir le score' }}
+          </button>
+
+          <button type="button" class="btn btn-primary" (click)="telechargerCv()">
+            ⬇ Télécharger mon CV (PDF)
+          </button>
+        </ng-container>
       </div>
     </div>
 
@@ -881,30 +972,5 @@
       </div>
     </aside>
 
-    <aside class="cv-sidebar" *ngIf="stepActif === 7">
-      <div class="side-card">
-        <h3>✅ Votre CV est prêt !</h3>
-        <p class="ready-text">Vous pouvez maintenant télécharger ou imprimer votre CV.</p>
-
-        <button type="button" class="btn btn-primary w-100 mb-2" (click)="imprimerCv()">
-          ⬇ Télécharger le CV (PDF)
-        </button>
-        <button type="button" class="btn btn-outline-primary w-100 mb-2" (click)="imprimerCv()">
-          Imprimer le CV
-        </button>
-        <button type="button" class="btn btn-link w-100" (click)="allerAuStep(1)">
-          ✏ Modifier les informations
-        </button>
-      </div>
-
-      <div class="side-card">
-        <h3>Sections</h3>
-        <ul class="sections-checklist">
-          <li *ngFor="let section of sectionsCompletees" [class.done]="section.fait">
-            <span aria-hidden="true">{{ section.fait ? '✓' : '○' }}</span> {{ section.label }}
-          </li>
-        </ul>
-      </div>
-    </aside>
   </div>
 </ng-container>

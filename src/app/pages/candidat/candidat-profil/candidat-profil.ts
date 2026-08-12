@@ -159,7 +159,7 @@ export class CandidatProfil implements OnInit {
     { numero: 4, label: 'Compétences', description: 'Ajoutez vos compétences techniques et humaines' },
     { numero: 5, label: 'Projets', description: 'Présentez vos réalisations clés' },
     { numero: 6, label: 'Langues', description: 'Indiquez vos langues et niveaux' },
-    { numero: 7, label: 'Aperçu', description: 'Vérifiez et téléchargez votre CV' }
+    { numero: 7, label: 'Aperçu & Score', description: 'Vérifiez et téléchargez votre CV' }
   ];
 
   readonly niveauxLangue: NiveauLangue[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Natif'];
@@ -180,6 +180,7 @@ export class CandidatProfil implements OnInit {
   message: { text: string; type: 'success' | 'error' } | null = null;
   nouvelleCompetenceHumaine = '';
   nouvelInteret = '';
+  vueApercu: 'score' | 'document' = 'score';
 
   ngOnInit(): void {
     this.charger();
@@ -236,17 +237,6 @@ export class CandidatProfil implements OnInit {
 
   get premiereFormation(): CvFormation | null {
     return this.cv.formations[0] ?? null;
-  }
-
-  get sectionsCompletees(): Array<{ label: string; fait: boolean }> {
-    return [
-      { label: 'Informations personnelles', fait: Boolean(this.cv.titreProfessionnel && this.cv.localisation) },
-      { label: 'Expériences', fait: this.cv.experiences.length > 0 },
-      { label: 'Formation', fait: this.cv.formations.length > 0 },
-      { label: 'Compétences', fait: this.cv.competences.length > 0 || this.cv.competencesHumaines.length > 0 },
-      { label: 'Projets', fait: this.cv.projets.length > 0 },
-      { label: 'Langues', fait: this.cv.langues.length > 0 }
-    ];
   }
 
   get sectionsRestantes(): StepDef[] {
@@ -346,6 +336,201 @@ export class CandidatProfil implements OnInit {
 
   imprimerCv(): void {
     window.print();
+  }
+
+  basculerApercu(vue: 'score' | 'document'): void {
+    this.vueApercu = vue;
+  }
+
+  telechargerCv(): void {
+    this.vueApercu = 'document';
+    this.changeDetector.detectChanges();
+    setTimeout(() => window.print());
+  }
+
+  get scoreInformationsPersonnelles(): number {
+    const champs = [
+      Boolean(this.cv.titreProfessionnel),
+      Boolean(this.cv.localisation),
+      Boolean(this.cv.dateNaissance),
+      Boolean(this.cv.linkedin),
+      Boolean(this.cv.github),
+      Boolean(this.cv.aPropos && this.cv.aPropos.length >= 50),
+      Boolean(this.cv.photoDataUrl),
+      Boolean(this.utilisateur?.telephone)
+    ];
+
+    return this.scoreDepuisRatio(champs.filter(Boolean).length / champs.length);
+  }
+
+  get scoreExperiences(): number {
+    return this.scoreListe(
+      this.cv.experiences,
+      experience => Boolean(
+        experience.poste &&
+        experience.entreprise &&
+        experience.dateDebutMois &&
+        experience.description &&
+        experience.description.length > 20
+      )
+    );
+  }
+
+  get scoreFormation(): number {
+    return this.scoreListe(
+      this.cv.formations,
+      formation => Boolean(formation.diplome && formation.etablissement && formation.dateDebutAnnee)
+    );
+  }
+
+  get scoreCompetences(): number {
+    const points = (this.cv.competences.length * 15) + (this.cv.competencesHumaines.length * 10);
+
+    return Math.min(100, points);
+  }
+
+  get scoreProjets(): number {
+    return this.scoreListe(
+      this.cv.projets,
+      projet => Boolean(projet.titre && projet.description && projet.technologies)
+    );
+  }
+
+  get scoreLangues(): number {
+    return Math.min(100, this.cv.langues.length * 35);
+  }
+
+  get scorePresentation(): number {
+    const points = [
+      this.cv.photoDataUrl ? 40 : 0,
+      this.cv.aPropos && this.cv.aPropos.length >= 50 ? 40 : 0,
+      this.cv.titreProfessionnel ? 20 : 0
+    ];
+
+    return points.reduce((total, valeur) => total + valeur, 0);
+  }
+
+  get detailScore(): Array<{ icone: string; label: string; valeur: number }> {
+    return [
+      { icone: '👤', label: 'Informations personnelles', valeur: this.scoreInformationsPersonnelles },
+      { icone: '💼', label: 'Expériences', valeur: this.scoreExperiences },
+      { icone: '🎓', label: 'Formation', valeur: this.scoreFormation },
+      { icone: '</>', label: 'Compétences', valeur: this.scoreCompetences },
+      { icone: '📁', label: 'Projets', valeur: this.scoreProjets },
+      { icone: '🌐', label: 'Langues', valeur: this.scoreLangues },
+      { icone: '🖼', label: 'Présentation & Mise en forme', valeur: this.scorePresentation }
+    ];
+  }
+
+  get scoreGlobal(): number {
+    const scores = this.detailScore.map(item => item.valeur);
+
+    return Math.round(scores.reduce((total, valeur) => total + valeur, 0) / scores.length);
+  }
+
+  get scoreTone(): 'success' | 'warning' | 'danger' {
+    const score = this.scoreGlobal;
+
+    if (score >= 85) {
+      return 'success';
+    }
+
+    if (score >= 65) {
+      return 'warning';
+    }
+
+    return 'danger';
+  }
+
+  get scoreLabel(): string {
+    const score = this.scoreGlobal;
+
+    if (score >= 85) {
+      return 'Très bon niveau !';
+    }
+
+    if (score >= 65) {
+      return 'Bon niveau';
+    }
+
+    if (score >= 40) {
+      return 'Niveau correct';
+    }
+
+    return 'À compléter';
+  }
+
+  get scoreDescription(): string {
+    const score = this.scoreGlobal;
+
+    if (score >= 85) {
+      return 'Votre CV est solide et bien structuré. Quelques améliorations pourraient le rendre encore plus performant.';
+    }
+
+    if (score >= 65) {
+      return 'Votre CV est sur la bonne voie. Complétez les sections restantes pour le renforcer.';
+    }
+
+    if (score >= 40) {
+      return 'Votre CV a besoin de plus de contenu pour convaincre les recruteurs.';
+    }
+
+    return 'Complétez les différentes sections pour obtenir un premier score.';
+  }
+
+  get conseilsAmelioration(): Array<{ icone: string; titre: string; description: string; badge: 'Important' | 'Suggestion' | 'Excellent' }> {
+    const resumeComplet = Boolean(this.cv.aPropos && this.cv.aPropos.length >= 50);
+    const realisationsChiffrees = this.cv.experiences.some(experience => /\d/.test(experience.description ?? ''));
+    const competencesSuffisantes = this.cv.competences.length >= 5;
+
+    return [
+      {
+        icone: '👤',
+        titre: 'Ajoutez un résumé professionnel',
+        description: 'Un résumé en haut de CV peut mieux mettre en valeur votre profil.',
+        badge: resumeComplet ? 'Excellent' : 'Important'
+      },
+      {
+        icone: '📈',
+        titre: 'Quantifiez vos réalisations',
+        description: 'Utilisez des chiffres et résultats concrets dans vos expériences et projets.',
+        badge: realisationsChiffrees ? 'Excellent' : 'Important'
+      },
+      {
+        icone: '</>',
+        titre: 'Compétences manquantes',
+        description: 'Certaines compétences recherchées dans votre domaine pourraient être ajoutées.',
+        badge: competencesSuffisantes ? 'Excellent' : 'Suggestion'
+      },
+      {
+        icone: '🔍',
+        titre: 'Optimisez vos mots-clés',
+        description: "Votre CV pourrait être mieux aligné avec les offres d'emploi actuelles.",
+        badge: 'Suggestion'
+      },
+      {
+        icone: '✅',
+        titre: "Vérifiez l'orthographe et la grammaire",
+        description: 'Aucune erreur majeure détectée. Bravo !',
+        badge: 'Excellent'
+      }
+    ];
+  }
+
+  private scoreDepuisRatio(ratio: number): number {
+    return Math.round(ratio * 100);
+  }
+
+  private scoreListe<T>(items: T[], estComplet: (item: T) => boolean): number {
+    if (items.length === 0) {
+      return 0;
+    }
+
+    const scoreQuantite = Math.min(items.length * 25, 60);
+    const ratioCompletude = items.filter(estComplet).length / items.length;
+    const scoreQualite = ratioCompletude * 40;
+
+    return Math.round(scoreQuantite + scoreQualite);
   }
 
   allerAuStep(numero: number): void {
