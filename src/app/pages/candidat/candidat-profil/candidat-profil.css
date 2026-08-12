@@ -5,7 +5,7 @@
   padding: 32px 36px;
   margin-bottom: 24px;
   border-radius: 16px;
-  background: radial-gradient(circle at 85% 15%, #123049 0%, #0a1524 55%, #070f1c 100%);
+  background: var(--primary-gradient);
   color: #FFFFFF;
 }
 
@@ -63,10 +63,10 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #17b990;
-  color: #06281f;
+  background: #FFFFFF;
+  color: var(--primary);
   font-weight: 800;
-  box-shadow: 0 0 0 6px rgba(23, 185, 144, 0.18), 0 0 24px rgba(23, 185, 144, 0.55);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.25), 0 0 24px rgba(255, 255, 255, 0.45);
 }
 
 .cv-hero-title-row {
@@ -85,8 +85,8 @@
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  background: rgba(23, 185, 144, 0.16);
-  border: 1px solid rgba(23, 185, 144, 0.4);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   font-size: 1.5rem;
 }
 
@@ -98,7 +98,10 @@
 }
 
 .cv-hero-title-row h1 span {
-  color: #34e0b0;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+  text-underline-offset: 4px;
 }
 
 .cv-hero-subtitle {
@@ -166,7 +169,7 @@
 }
 
 .step.done:not(:last-child)::after {
-  border-top-color: #34e0b0;
+  border-top-color: rgba(255, 255, 255, 0.65);
   border-top-style: solid;
 }
 
@@ -203,26 +206,26 @@
 }
 
 .step.active .step-circle {
-  border-color: #34e0b0;
-  background: rgba(52, 224, 176, 0.14);
+  border-color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.18);
   color: #FFFFFF;
-  box-shadow: 0 0 0 4px rgba(52, 224, 176, 0.14);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
 }
 
 .step.active .step-number {
-  background: #17b990;
-  color: #06281f;
+  background: #FFFFFF;
+  color: var(--primary);
 }
 
 .step.done .step-circle {
-  border-color: #34e0b0;
-  background: #17b990;
-  color: #06281f;
+  border-color: #FFFFFF;
+  background: #FFFFFF;
+  color: var(--primary);
 }
 
 .step.done .step-number {
-  background: #34e0b0;
-  color: #06281f;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--primary);
 }
 
 .step-label {
@@ -254,7 +257,7 @@
 }
 
 .cv-hero-tip strong {
-  color: #34e0b0;
+  color: #FFFFFF;
 }
 
 /* Layout */
