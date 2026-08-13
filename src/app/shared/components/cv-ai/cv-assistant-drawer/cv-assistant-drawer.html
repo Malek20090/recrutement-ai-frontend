@@ -1,0 +1,373 @@
+<div class="cv-ai-backdrop" *ngIf="open" (click)="fermer()" aria-hidden="true"></div>
+
+<aside
+  class="cv-ai-drawer"
+  [class.open]="open"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Assistant CV IA">
+
+  <header class="cv-ai-header">
+    <div class="cv-ai-header-title">
+      <span class="cv-ai-header-icon" aria-hidden="true">✨</span>
+      <div>
+        <h2>Assistant CV IA</h2>
+        <p>Décrivez votre parcours avec vos propres mots. L'IA vous aidera à compléter votre CV.</p>
+      </div>
+    </div>
+    <button type="button" class="cv-ai-close" (click)="fermer()" aria-label="Fermer l'assistant">✕</button>
+  </header>
+
+  <div class="cv-ai-body">
+
+    <div class="cv-ai-empty" *ngIf="messages.length === 0">
+      <p class="cv-ai-empty-hint">
+        Exemple : « J'ai travaillé pendant 2 ans comme développeur React chez TechSoft à Tunis… »
+      </p>
+    </div>
+
+    <div class="cv-ai-messages" *ngIf="messages.length > 0">
+      <ng-container *ngFor="let message of messages">
+
+        <div class="cv-ai-bubble cv-ai-bubble-user" *ngIf="message.role === 'user'">
+          {{ message.texte }}
+        </div>
+
+        <div class="cv-ai-bubble cv-ai-bubble-assistant" *ngIf="message.role === 'assistant'">
+          <p class="cv-ai-assistant-text">{{ message.texte }}</p>
+
+          <span class="cv-ai-detected-pill" *ngIf="message.itemsDetectedCount as compte">
+            Analyse terminée · {{ compte }} information{{ compte > 1 ? 's' : '' }} détectée{{ compte > 1 ? 's' : '' }}
+          </span>
+
+          <ng-container *ngIf="message.donnees && !estAnnulee(message)">
+
+            <!-- Informations personnelles -->
+            <div class="detected-card" *ngIf="message.donnees.personalInfo || message.donnees.summary">
+              <div class="detected-card-header">
+                <span class="detected-card-tag">Détecté automatiquement</span>
+                <strong>Informations personnelles</strong>
+              </div>
+              <ul class="detected-card-list">
+                <li *ngIf="message.donnees.personalInfo?.titreProfessionnel">
+                  Titre : {{ message.donnees.personalInfo?.titreProfessionnel }}
+                </li>
+                <li *ngIf="message.donnees.personalInfo?.localisation">
+                  Localisation : {{ message.donnees.personalInfo?.localisation }}
+                </li>
+                <li *ngIf="message.donnees.personalInfo?.linkedin">
+                  LinkedIn : {{ message.donnees.personalInfo?.linkedin }}
+                </li>
+                <li *ngIf="message.donnees.personalInfo?.github">
+                  GitHub : {{ message.donnees.personalInfo?.github }}
+                </li>
+                <li *ngIf="message.donnees.summary">
+                  Résumé : {{ message.donnees.summary }}
+                </li>
+              </ul>
+              <div class="detected-card-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="estPersonalApplique(message)"
+                  (click)="ajouterInfosPersonnelles(message)">
+                  {{ estPersonalApplique(message) ? 'Ajouté ✓' : 'Ajouter au CV' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Expériences -->
+            <div class="detected-card" *ngFor="let experience of message.donnees.experiences; let i = index">
+              <div class="detected-card-header">
+                <span class="detected-card-tag">Expérience détectée</span>
+                <span class="detected-card-badge" *ngIf="experience.correspondExistante">⚠ Ressemble à une expérience existante</span>
+              </div>
+
+              <ng-container *ngIf="!estEnEdition(message, 'experience', i); else editExperience">
+                <strong>{{ experience.poste || 'Poste non précisé' }}</strong>
+                <span class="detected-card-sub">{{ experience.entreprise }}<ng-container *ngIf="experience.lieu"> · {{ experience.lieu }}</ng-container></span>
+                <span class="detected-card-meta">
+                  {{ experience.dateDebutMois || '?' }}/{{ experience.dateDebutAnnee || 'non précisée' }}
+                  →
+                  {{ experience.enCours ? 'Aujourd\'hui' : (experience.dateFinAnnee ? (experience.dateFinMois || '?') + '/' + experience.dateFinAnnee : 'non précisée') }}
+                </span>
+                <div class="detected-card-tags" *ngIf="experience.technologies.length">
+                  <span class="detected-card-tag-chip" *ngFor="let tech of experience.technologies">{{ tech }}</span>
+                </div>
+                <ul class="detected-card-list" *ngIf="experience.missions.length">
+                  <li *ngFor="let mission of experience.missions">{{ mission }}</li>
+                </ul>
+              </ng-container>
+
+              <ng-template #editExperience>
+                <div class="detected-edit-grid">
+                  <input class="form-control form-control-sm" [(ngModel)]="experience.poste" [name]="'aiExpPoste' + i" placeholder="Poste">
+                  <input class="form-control form-control-sm" [(ngModel)]="experience.entreprise" [name]="'aiExpEntreprise' + i" placeholder="Entreprise">
+                  <input class="form-control form-control-sm" [(ngModel)]="experience.lieu" [name]="'aiExpLieu' + i" placeholder="Lieu">
+                  <input class="form-control form-control-sm" [(ngModel)]="experience.dateDebutMois" [name]="'aiExpDM' + i" placeholder="Mois début (MM)">
+                  <input class="form-control form-control-sm" [(ngModel)]="experience.dateDebutAnnee" [name]="'aiExpDA' + i" placeholder="Année début">
+                  <input class="form-control form-control-sm" [(ngModel)]="experience.dateFinMois" [name]="'aiExpFM' + i" placeholder="Mois fin (MM)">
+                  <input class="form-control form-control-sm" [(ngModel)]="experience.dateFinAnnee" [name]="'aiExpFA' + i" placeholder="Année fin">
+                  <label class="checkbox-inline nowrap">
+                    <input type="checkbox" [(ngModel)]="experience.enCours" [name]="'aiExpEnCours' + i"> Poste actuel
+                  </label>
+                </div>
+                <textarea
+                  class="form-control form-control-sm"
+                  rows="3"
+                  [name]="'aiExpMissions' + i"
+                  [ngModel]="(experience.missions || []).join('\n')"
+                  (ngModelChange)="experience.missions = $event.split('\n')"
+                  placeholder="Missions (une par ligne)"></textarea>
+              </ng-template>
+
+              <div class="detected-card-actions">
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="basculerEdition(message, 'experience', i)">
+                  {{ estEnEdition(message, 'experience', i) ? 'Enregistrer' : 'Modifier' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="estApplique(message, 'experience', i)"
+                  (click)="ajouterUnItem(message, 'experience', i)">
+                  {{ estApplique(message, 'experience', i) ? 'Ajouté ✓' : (experience.correspondExistante ? 'Ajouter quand même' : 'Ajouter au CV') }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Formations -->
+            <div class="detected-card" *ngFor="let formation of message.donnees.education; let i = index">
+              <div class="detected-card-header">
+                <span class="detected-card-tag">Formation détectée</span>
+              </div>
+
+              <ng-container *ngIf="!estEnEdition(message, 'education', i); else editFormation">
+                <strong>{{ formation.diplome || 'Diplôme non précisé' }}</strong>
+                <span class="detected-card-sub">{{ formation.etablissement }}</span>
+                <span class="detected-card-meta">{{ formation.dateFinAnnee || 'Année non précisée' }}</span>
+              </ng-container>
+
+              <ng-template #editFormation>
+                <div class="detected-edit-grid">
+                  <input class="form-control form-control-sm" [(ngModel)]="formation.diplome" [name]="'aiFormDiplome' + i" placeholder="Diplôme">
+                  <input class="form-control form-control-sm" [(ngModel)]="formation.etablissement" [name]="'aiFormEtab' + i" placeholder="Établissement">
+                  <input class="form-control form-control-sm" [(ngModel)]="formation.domaine" [name]="'aiFormDomaine' + i" placeholder="Domaine">
+                  <input class="form-control form-control-sm" [(ngModel)]="formation.dateFinAnnee" [name]="'aiFormAnnee' + i" placeholder="Année d'obtention">
+                </div>
+              </ng-template>
+
+              <div class="detected-card-actions">
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="basculerEdition(message, 'education', i)">
+                  {{ estEnEdition(message, 'education', i) ? 'Enregistrer' : 'Modifier' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="estApplique(message, 'education', i)"
+                  (click)="ajouterUnItem(message, 'education', i)">
+                  {{ estApplique(message, 'education', i) ? 'Ajouté ✓' : 'Ajouter au CV' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Compétences techniques -->
+            <div class="detected-card" *ngIf="message.donnees.technicalSkills.length">
+              <div class="detected-card-header">
+                <span class="detected-card-tag">{{ message.donnees.technicalSkills.length }} compétence{{ message.donnees.technicalSkills.length > 1 ? 's' : '' }} technique{{ message.donnees.technicalSkills.length > 1 ? 's' : '' }} détectée{{ message.donnees.technicalSkills.length > 1 ? 's' : '' }}</span>
+              </div>
+              <div class="detected-chip-list">
+                <button
+                  type="button"
+                  class="detected-chip"
+                  *ngFor="let competence of message.donnees.technicalSkills; let i = index"
+                  [class.selected]="estSelectionne(message, 'technicalSkill', i)"
+                  [class.applied]="estApplique(message, 'technicalSkill', i)"
+                  [disabled]="estApplique(message, 'technicalSkill', i)"
+                  (click)="toggleSelection(message, 'technicalSkill', i)">
+                  {{ estApplique(message, 'technicalSkill', i) ? '✓ ' : '' }}{{ competence.nom }}
+                </button>
+              </div>
+              <div class="detected-card-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="compteSelectionCategorie(message, 'technicalSkill') === 0"
+                  (click)="ajouterCategorieSelectionnee(message, 'technicalSkill')">
+                  Ajouter la sélection ({{ compteSelectionCategorie(message, 'technicalSkill') }})
+                </button>
+              </div>
+            </div>
+
+            <!-- Compétences humaines -->
+            <div class="detected-card" *ngIf="message.donnees.softSkills.length">
+              <div class="detected-card-header">
+                <span class="detected-card-tag">{{ message.donnees.softSkills.length }} compétence{{ message.donnees.softSkills.length > 1 ? 's' : '' }} humaine{{ message.donnees.softSkills.length > 1 ? 's' : '' }} détectée{{ message.donnees.softSkills.length > 1 ? 's' : '' }}</span>
+              </div>
+              <div class="detected-chip-list">
+                <button
+                  type="button"
+                  class="detected-chip"
+                  *ngFor="let competence of message.donnees.softSkills; let i = index"
+                  [class.selected]="estSelectionne(message, 'softSkill', i)"
+                  [class.applied]="estApplique(message, 'softSkill', i)"
+                  [disabled]="estApplique(message, 'softSkill', i)"
+                  (click)="toggleSelection(message, 'softSkill', i)">
+                  {{ estApplique(message, 'softSkill', i) ? '✓ ' : '' }}{{ competence.nom }}
+                </button>
+              </div>
+              <div class="detected-card-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="compteSelectionCategorie(message, 'softSkill') === 0"
+                  (click)="ajouterCategorieSelectionnee(message, 'softSkill')">
+                  Ajouter la sélection ({{ compteSelectionCategorie(message, 'softSkill') }})
+                </button>
+              </div>
+            </div>
+
+            <!-- Projets -->
+            <div class="detected-card" *ngFor="let projet of message.donnees.projects; let i = index">
+              <div class="detected-card-header">
+                <span class="detected-card-tag">Projet détecté</span>
+              </div>
+
+              <ng-container *ngIf="!estEnEdition(message, 'project', i); else editProjet">
+                <strong>{{ projet.titre }}</strong>
+                <p class="detected-card-desc" *ngIf="projet.description">{{ projet.description }}</p>
+                <div class="detected-card-tags" *ngIf="projet.technologies.length">
+                  <span class="detected-card-tag-chip" *ngFor="let tech of projet.technologies">{{ tech }}</span>
+                </div>
+              </ng-container>
+
+              <ng-template #editProjet>
+                <div class="detected-edit-grid">
+                  <input class="form-control form-control-sm" [(ngModel)]="projet.titre" [name]="'aiProjTitre' + i" placeholder="Titre">
+                  <input class="form-control form-control-sm" [(ngModel)]="projet.lien" [name]="'aiProjLien' + i" placeholder="Lien">
+                </div>
+                <textarea class="form-control form-control-sm" rows="2" [(ngModel)]="projet.description" [name]="'aiProjDesc' + i" placeholder="Description"></textarea>
+              </ng-template>
+
+              <div class="detected-card-actions">
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="basculerEdition(message, 'project', i)">
+                  {{ estEnEdition(message, 'project', i) ? 'Enregistrer' : 'Modifier' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="estApplique(message, 'project', i)"
+                  (click)="ajouterUnItem(message, 'project', i)">
+                  {{ estApplique(message, 'project', i) ? 'Ajouté ✓' : 'Ajouter au CV' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Langues -->
+            <div class="detected-card" *ngFor="let langue of message.donnees.languages; let i = index">
+              <div class="detected-card-header">
+                <span class="detected-card-tag">Langue détectée</span>
+              </div>
+              <strong>{{ langue.langue }}</strong>
+              <span class="detected-card-sub">{{ langue.niveauLabel || langue.niveau }}</span>
+              <div class="detected-card-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="estApplique(message, 'language', i)"
+                  (click)="ajouterUnItem(message, 'language', i)">
+                  {{ estApplique(message, 'language', i) ? 'Ajouté ✓' : 'Ajouter au CV' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Certifications -->
+            <div class="detected-card" *ngFor="let certification of message.donnees.certifications; let i = index">
+              <div class="detected-card-header">
+                <span class="detected-card-tag">Certification détectée</span>
+              </div>
+              <strong>{{ certification.nom }}</strong>
+              <span class="detected-card-sub" *ngIf="certification.organisme">{{ certification.organisme }}<ng-container *ngIf="certification.annee"> · {{ certification.annee }}</ng-container></span>
+              <div class="detected-card-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  [disabled]="estApplique(message, 'certification', i)"
+                  (click)="ajouterUnItem(message, 'certification', i)">
+                  {{ estApplique(message, 'certification', i) ? 'Ajouté ✓' : 'Ajouter au CV' }}
+                </button>
+              </div>
+            </div>
+
+            <ul class="cv-ai-warnings" *ngIf="message.warnings?.length">
+              <li *ngFor="let avertissement of message.warnings">⚠ {{ avertissement }}</li>
+            </ul>
+
+            <div class="cv-ai-global-actions" *ngIf="!message.appliquee">
+              <button type="button" class="btn btn-success btn-sm" (click)="ajouterTout(message)">
+                ✓ Tout ajouter au CV
+              </button>
+              <button type="button" class="btn btn-link btn-sm" (click)="annulerTout(message)">
+                Annuler
+              </button>
+            </div>
+          </ng-container>
+
+          <!-- Suggestions de résumé professionnel -->
+          <div class="cv-ai-resume-suggestions" *ngIf="message.suggestions?.length && !message.donnees">
+            <div class="cv-ai-resume-option" *ngFor="let suggestion of message.suggestions">
+              <p>{{ suggestion }}</p>
+              <button type="button" class="btn btn-sm btn-primary" (click)="choisirResume(suggestion)">
+                Utiliser cette version
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <div class="cv-ai-bubble cv-ai-bubble-assistant cv-ai-loading" *ngIf="chargement">
+        <span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span>
+        {{ sousMessageActuel }}
+      </div>
+
+      <div class="cv-ai-bubble cv-ai-bubble-assistant cv-ai-loading" *ngIf="resumeChargement">
+        <span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span>
+        Rédaction de votre résumé professionnel…
+      </div>
+
+      <div class="cv-ai-error" *ngIf="erreur">{{ erreur }}</div>
+      <div class="cv-ai-error" *ngIf="resumeErreur">{{ resumeErreur }}</div>
+    </div>
+
+  </div>
+
+  <footer class="cv-ai-composer">
+    <button
+      type="button"
+      class="btn btn-outline-primary btn-sm cv-ai-resume-btn"
+      [disabled]="resumeChargement"
+      (click)="genererResume()">
+      ✨ Générer mon résumé professionnel
+    </button>
+
+    <textarea
+      class="form-control"
+      rows="3"
+      name="cvAiTexte"
+      [(ngModel)]="texte"
+      [disabled]="chargement"
+      placeholder="Exemple : J'ai travaillé pendant 2 ans comme développeur React chez TechSoft à Tunis…"
+      (keydown.enter)="onComposerKeydown($event)"
+      aria-label="Décrivez votre parcours"></textarea>
+
+    <div class="cv-ai-composer-actions">
+      <button type="button" class="btn btn-link btn-sm" (click)="vider()" [disabled]="!texte || chargement">
+        Vider
+      </button>
+      <button type="button" class="btn btn-primary" [disabled]="!texte.trim() || chargement" (click)="analyser()">
+        ✨ Analyser mon parcours
+      </button>
+    </div>
+  </footer>
+
+</aside>

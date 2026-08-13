@@ -19,6 +19,8 @@ interface NavigationItem {
   route: string;
   icon: string;
   badge?: number;
+  badgeText?: string;
+  section?: string;
 }
 
 type NavigationByRole = Record<RoleUtilisateur, NavigationItem[]>;
@@ -68,15 +70,61 @@ export class Sidebar {
     CANDIDAT: [
       { label: 'Mon espace', route: '/candidat/dashboard', icon: 'home' },
       { label: 'Mon profil', route: '/candidat/profil', icon: 'users' },
-      {
-        label: 'Mes candidatures',
-        route: '/candidat/mes-candidatures',
-        icon: 'clipboard'
-      },
+      { label: 'Mes candidatures', route: '/candidat/mes-candidatures', icon: 'clipboard' },
       {
         label: 'Offres disponibles',
         route: '/candidat/offres',
-        icon: 'briefcase'
+        icon: 'briefcase',
+        section: "Offres d'emploi"
+      },
+      {
+        label: 'Entreprises',
+        route: '/candidat/entreprises',
+        icon: 'building',
+        section: "Offres d'emploi"
+      },
+      {
+        label: 'Alertes emploi',
+        route: '/candidat/alertes',
+        icon: 'bell',
+        section: "Offres d'emploi"
+      },
+      {
+        label: 'Statistiques',
+        route: '/candidat/statistiques',
+        icon: 'chart',
+        section: 'Analytiques'
+      },
+      {
+        label: 'Tableaux de bord',
+        route: '/candidat/tableaux-de-bord',
+        icon: 'layout',
+        section: 'Analytiques'
+      },
+      {
+        label: 'CV Builder',
+        route: '/candidat/profil',
+        icon: 'file',
+        section: 'Outils'
+      },
+      {
+        label: 'Assistant IA',
+        route: '/candidat/profil',
+        icon: 'sparkles',
+        section: 'Outils',
+        badgeText: 'Nouveau'
+      },
+      {
+        label: 'Documents',
+        route: '/candidat/documents',
+        icon: 'file',
+        section: 'Outils'
+      },
+      {
+        label: 'Tests techniques',
+        route: '/candidat/tests-techniques',
+        icon: 'code',
+        section: 'Outils'
       },
       {
         label: 'Notifications',
@@ -103,6 +151,43 @@ export class Sidebar {
     const role = this.authService.role() ?? 'RECRUTEUR';
 
     return this.navigation[role];
+  }
+
+  estNouvelleSection(index: number): boolean {
+    const items = this.items;
+    const section = items[index]?.section;
+
+    if (!section) {
+      return false;
+    }
+
+    return items[index - 1]?.section !== section;
+  }
+
+  get estCandidat(): boolean {
+    return this.authService.role() === 'CANDIDAT';
+  }
+
+  readonly promoCircleCirconference = 2 * Math.PI * 26;
+
+  get promoCircleOffset(): number {
+    return this.promoCircleCirconference * (1 - this.profilCompletion / 100);
+  }
+
+  get profilCompletion(): number {
+    const utilisateur = this.authService.utilisateur();
+
+    if (!utilisateur) {
+      return 0;
+    }
+
+    const champs = [
+      Boolean(utilisateur.prenom?.trim()),
+      Boolean(utilisateur.nom?.trim()),
+      Boolean(utilisateur.telephone?.trim())
+    ];
+
+    return Math.round((champs.filter(Boolean).length / champs.length) * 100);
   }
 
   get utilisateurInitiales(): string {

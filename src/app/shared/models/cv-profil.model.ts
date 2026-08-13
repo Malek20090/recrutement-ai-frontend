@@ -50,6 +50,12 @@ export interface CvProjet {
   dateAnnee: string;
 }
 
+export interface CvCertification {
+  nom: string;
+  organisme: string;
+  annee: string;
+}
+
 export type NiveauLangue = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'Natif';
 
 export interface CvLangue {
@@ -97,6 +103,7 @@ export interface CvProfil {
   projets: CvProjet[];
   langues: CvLangue[];
   interets: string[];
+  certifications: CvCertification[];
   permisConduire: string;
   disponibilite: string;
 }
@@ -117,6 +124,7 @@ export function creerCvVide(): CvProfil {
     projets: [],
     langues: [],
     interets: [],
+    certifications: [],
     permisConduire: '',
     disponibilite: ''
   };

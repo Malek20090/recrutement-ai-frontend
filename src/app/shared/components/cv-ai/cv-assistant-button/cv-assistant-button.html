@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="cv-ai-fab"
+  [class.is-open]="ouvert"
+  (click)="basculer.emit()"
+  [attr.aria-expanded]="ouvert"
+  aria-label="Ouvrir l'assistant CV IA">
+  <span class="cv-ai-fab-icon" aria-hidden="true">{{ ouvert ? '✕' : '✨' }}</span>
+  <span class="cv-ai-fab-label">{{ ouvert ? 'Fermer' : 'Assistant CV IA' }}</span>
+</button>

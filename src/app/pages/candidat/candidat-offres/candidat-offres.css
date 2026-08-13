@@ -1,0 +1,499 @@
+.offres-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.offres-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.offres-main {
+  min-width: 0;
+}
+
+/* Filters */
+.offres-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.offres-search {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.offres-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  opacity: 0.6;
+}
+
+.offres-search input {
+  padding-left: 34px;
+}
+
+.offres-filters select {
+  flex: 0 1 170px;
+}
+
+.offres-tri {
+  flex: 0 1 200px;
+}
+
+.offres-reset {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.empty-message {
+  padding: 24px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.empty-message.small {
+  padding: 12px;
+  font-size: 0.78rem;
+}
+
+.offres-count {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* Job cards */
+.offre-card {
+  margin-bottom: 14px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.offre-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border-color));
+  box-shadow: 0 16px 32px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.offre-card-top {
+  display: flex;
+  gap: 14px;
+}
+
+.offre-logo {
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--text-primary) 10%, transparent), inset 0 0 0 1px var(--border-color);
+}
+
+.offre-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #FFFFFF;
+}
+
+.offre-logo-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, var(--card-bg)), color-mix(in srgb, var(--primary) 8%, var(--card-bg)));
+  color: var(--primary);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.offre-card-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.offre-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.offre-card-title-row h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.offre-card-title-row h3 a {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.offre-card-title-row h3 a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.offre-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.offre-badge.nouveau {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: var(--success);
+}
+
+.offre-card-entreprise {
+  margin-top: 4px;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.offre-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.offre-card-salaire {
+  margin-top: 6px;
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.offre-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.offre-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--hover-bg);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.offre-card-description {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.offre-card-side {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.offre-card-time {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.offre-bookmark {
+  padding: 4px;
+  border: none;
+  background: none;
+  font-size: 1.15rem;
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+.offre-bookmark:hover,
+.offre-bookmark.active {
+  opacity: 1;
+}
+
+.offre-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/* Pagination */
+.offres-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.offres-pagination button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.offres-pagination button.active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.offres-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Right sidebar widgets */
+.offres-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.side-widget {
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.side-widget h3 {
+  margin: 0 0 12px;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.donut-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 14px;
+}
+
+.donut-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -50%);
+}
+
+.donut-center strong {
+  color: var(--text-primary);
+  font-size: 1.3rem;
+}
+
+.donut-center small {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+}
+
+.donut-legend {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donut-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.donut-legend li strong {
+  margin-left: auto;
+  color: var(--text-primary);
+}
+
+.donut-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+/* Offres récentes mini list */
+.mini-offre {
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mini-offre:last-child {
+  border-bottom: none;
+}
+
+.mini-offre-logo {
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.mini-offre-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #FFFFFF;
+}
+
+.mini-offre-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.mini-offre-info strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-offre-info small {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-offre-time {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+/* Entreprises qui recrutent */
+.entreprises-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.entreprise-avatar {
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--hover-bg);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.entreprise-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #FFFFFF;
+}
+
+.entreprise-avatar.overflow {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+@media (max-width: 1100px) {
+  .offres-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .offres-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .offres-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .offre-card-top {
+    flex-wrap: wrap;
+  }
+
+  .offre-card-side {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    justify-content: space-between;
+  }
+}

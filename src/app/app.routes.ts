@@ -264,8 +264,15 @@ export const routes: Routes = [
         path: 'offres',
         loadComponent: () =>
           import(
-            './pages/offres/offre-list/offre-list'
-          ).then(component => component.OffreList)
+            './pages/candidat/candidat-offres/candidat-offres'
+          ).then(component => component.CandidatOffres)
+      },
+      {
+        path: 'offres/:id',
+        loadComponent: () =>
+          import(
+            './pages/candidat/candidat-offre-details/candidat-offre-details'
+          ).then(component => component.CandidatOffreDetails)
       },
       {
         path: 'notifications',
@@ -276,6 +283,72 @@ export const routes: Routes = [
         data: {
           title: 'Mes notifications',
           description: 'Recevez les mises à jour de vos candidatures.'
+        }
+      },
+      {
+        path: 'entreprises',
+        loadComponent: () =>
+          import(
+            './pages/section-placeholder/section-placeholder'
+          ).then(component => component.SectionPlaceholder),
+        data: {
+          title: 'Entreprises',
+          description: 'Découvrez bientôt les entreprises qui recrutent sur la plateforme.'
+        }
+      },
+      {
+        path: 'alertes',
+        loadComponent: () =>
+          import(
+            './pages/section-placeholder/section-placeholder'
+          ).then(component => component.SectionPlaceholder),
+        data: {
+          title: 'Alertes emploi',
+          description: 'Recevez bientôt une notification dès qu\'une offre correspond à votre profil.'
+        }
+      },
+      {
+        path: 'statistiques',
+        loadComponent: () =>
+          import(
+            './pages/section-placeholder/section-placeholder'
+          ).then(component => component.SectionPlaceholder),
+        data: {
+          title: 'Statistiques',
+          description: 'Suivez bientôt vos statistiques de candidature en un coup d\'œil.'
+        }
+      },
+      {
+        path: 'tableaux-de-bord',
+        loadComponent: () =>
+          import(
+            './pages/section-placeholder/section-placeholder'
+          ).then(component => component.SectionPlaceholder),
+        data: {
+          title: 'Tableaux de bord',
+          description: 'Des tableaux de bord personnalisés arrivent bientôt.'
+        }
+      },
+      {
+        path: 'documents',
+        loadComponent: () =>
+          import(
+            './pages/section-placeholder/section-placeholder'
+          ).then(component => component.SectionPlaceholder),
+        data: {
+          title: 'Documents',
+          description: 'Gérez bientôt vos documents (CV, lettres de motivation, diplômes) au même endroit.'
+        }
+      },
+      {
+        path: 'tests-techniques',
+        loadComponent: () =>
+          import(
+            './pages/section-placeholder/section-placeholder'
+          ).then(component => component.SectionPlaceholder),
+        data: {
+          title: 'Tests techniques',
+          description: 'Passez bientôt des tests techniques pour valoriser vos compétences.'
         }
       }
     ]

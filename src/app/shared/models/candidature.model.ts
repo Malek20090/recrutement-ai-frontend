@@ -20,4 +20,5 @@ export interface Candidature {
   date: string | null;
   score: number | null;
   source: string;
+  message?: string | null;
 }

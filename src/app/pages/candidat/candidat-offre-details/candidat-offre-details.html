@@ -1,0 +1,226 @@
+<div class="details-back">
+  <a routerLink="/candidat/offres">← Retour aux offres</a>
+</div>
+
+<div *ngIf="chargement" class="skeleton-wrap">
+  <div class="skeleton skeleton-header"></div>
+  <div class="skeleton skeleton-line"></div>
+  <div class="skeleton skeleton-line short"></div>
+  <div class="skeleton skeleton-block"></div>
+</div>
+
+<div *ngIf="!chargement && introuvable" class="empty-state">
+  <span aria-hidden="true">🔍</span>
+  <h2>Offre introuvable</h2>
+  <p>Cette offre n'existe plus ou a été retirée.</p>
+  <button type="button" class="btn btn-primary" (click)="allerOffres()">Voir toutes les offres</button>
+</div>
+
+<ng-container *ngIf="!chargement && !introuvable && offre">
+
+  <header class="details-header">
+    <span class="details-logo" aria-hidden="true">
+      <img
+        *ngIf="logoDisponible(offre.entreprise)"
+        [src]="logoUrl(offre.entreprise)"
+        (error)="logoEchoue(offre.entreprise)"
+        referrerpolicy="no-referrer"
+        loading="lazy"
+        alt="">
+      <span *ngIf="!logoDisponible(offre.entreprise)" class="details-logo-fallback">{{ initiale(offre.entreprise) }}</span>
+    </span>
+
+    <div class="details-header-main">
+      <h1>{{ offre.titre }}</h1>
+      <p class="details-entreprise">{{ offre.entreprise || 'Entreprise non précisée' }}</p>
+
+      <div class="details-meta">
+        <span>📍 {{ offre.lieu || 'Lieu non précisé' }}</span>
+        <span *ngIf="offre.typeContrat">· {{ offre.typeContrat }}</span>
+        <span *ngIf="offre.modeTravail">· {{ labelModeTravail(offre.modeTravail) }}</span>
+      </div>
+
+      <p class="details-salaire">💰 {{ formaterSalaire() }}</p>
+      <p class="details-publiee">Publiée {{ ilYA(offre.datePublication) | lowercase }}<ng-container *ngIf="offre.nombreCandidatures"> · {{ offre.nombreCandidatures }} candidat{{ offre.nombreCandidatures > 1 ? 's' : '' }}</ng-container></p>
+    </div>
+
+    <div class="details-header-actions">
+      <button type="button" class="btn-favori" [class.active]="estSauvegardee" (click)="toggleSauvegarde()">
+        {{ estSauvegardee ? '♥ Sauvegardée' : '♡ Sauvegarder' }}
+      </button>
+
+      <ng-container *ngIf="!candidatureExistante; else dejaPostule">
+        <button type="button" class="btn btn-primary btn-postuler" (click)="ouvrirCandidature()">
+          Postuler maintenant
+        </button>
+      </ng-container>
+
+      <ng-template #dejaPostule>
+        <div class="deja-postule">
+          <span class="deja-postule-badge">✓ Déjà postulé</span>
+          <small>Candidature envoyée le {{ candidatureExistante!.date ? (candidatureExistante!.date | date: 'dd/MM/yyyy') : '—' }}</small>
+          <a routerLink="/candidat/mes-candidatures" class="deja-postule-link">Voir ma candidature</a>
+        </div>
+      </ng-template>
+    </div>
+  </header>
+
+  <div class="details-layout">
+    <div class="details-main">
+
+      <section class="details-card" *ngIf="offre.description">
+        <h2>À propos de l'offre</h2>
+        <p class="details-description">{{ offre.description }}</p>
+      </section>
+
+      <section class="details-card" *ngIf="offre.responsabilites?.length">
+        <h2>Vos missions</h2>
+        <ul class="details-list">
+          <li *ngFor="let mission of offre.responsabilites">{{ mission }}</li>
+        </ul>
+      </section>
+
+      <section class="details-card" *ngIf="offre.prerequis?.length">
+        <h2>Profil recherché</h2>
+        <ul class="details-checklist">
+          <li *ngFor="let prerequis of offre.prerequis">
+            <span aria-hidden="true">✓</span> {{ prerequis }}
+          </li>
+        </ul>
+      </section>
+
+      <section class="details-card" *ngIf="offre.competencesObligatoires?.length || offre.competencesSouhaitees?.length">
+        <h2>Compétences requises</h2>
+
+        <div class="competences-groupe" *ngIf="offre.competencesObligatoires?.length">
+          <span class="competences-label">Obligatoires</span>
+          <div class="details-tags">
+            <span class="details-tag obligatoire" *ngFor="let competence of offre.competencesObligatoires">{{ competence }}</span>
+          </div>
+        </div>
+
+        <div class="competences-groupe" *ngIf="offre.competencesSouhaitees?.length">
+          <span class="competences-label">Appréciées</span>
+          <div class="details-tags">
+            <span class="details-tag" *ngFor="let competence of offre.competencesSouhaitees">{{ competence }}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="details-card" *ngIf="offre.avantages?.length">
+        <h2>Ce que l'entreprise propose</h2>
+        <ul class="avantages-list">
+          <li *ngFor="let avantage of offre.avantages">
+            <span aria-hidden="true">🎁</span> {{ avantage }}
+          </li>
+        </ul>
+      </section>
+
+      <section class="details-card details-entreprise-card" *ngIf="offre.entrepriseInfo?.nom">
+        <h2>À propos de {{ offre.entrepriseInfo?.nom }}</h2>
+        <div class="entreprise-card-body">
+          <span class="details-logo" aria-hidden="true">
+            <img
+              *ngIf="logoDisponible(offre.entreprise)"
+              [src]="logoUrl(offre.entreprise)"
+              (error)="logoEchoue(offre.entreprise)"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+              alt="">
+            <span *ngIf="!logoDisponible(offre.entreprise)" class="details-logo-fallback">{{ initiale(offre.entreprise) }}</span>
+          </span>
+          <div>
+            <strong>{{ offre.entrepriseInfo?.nom }}</strong>
+            <p *ngIf="offre.entrepriseInfo?.secteur">{{ offre.entrepriseInfo?.secteur }}</p>
+            <p class="entreprise-card-meta">
+              <span *ngIf="offre.entrepriseInfo?.taille">{{ offre.entrepriseInfo?.taille }}</span>
+              <span *ngIf="offre.entrepriseInfo?.localisation"> · {{ offre.entrepriseInfo?.localisation }}</span>
+            </p>
+            <p *ngIf="offre.entrepriseInfo?.description">{{ offre.entrepriseInfo?.description }}</p>
+            <a *ngIf="offre.entrepriseInfo?.siteWeb" [href]="offre.entrepriseInfo?.siteWeb" target="_blank" rel="noopener noreferrer">Voir le site web ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <p class="details-publication-info">
+        Publiée le {{ offre.datePublication ? (offre.datePublication | date: 'dd/MM/yyyy') : 'date inconnue' }}
+        <ng-container *ngIf="offre.dateExpiration"> · Expire le {{ offre.dateExpiration | date: 'dd/MM/yyyy' }}</ng-container>
+        <ng-container *ngIf="offre.reference"> · Référence : {{ offre.reference }}</ng-container>
+      </p>
+    </div>
+
+    <aside class="details-sidebar">
+      <div class="side-widget match-widget" *ngIf="match">
+        <h3>Compatibilité avec votre profil</h3>
+
+        <div class="match-score-row">
+          <div class="match-ring" [class]="'match-' + match.level.toLowerCase()">
+            <svg viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" class="match-ring-track"></circle>
+              <circle
+                cx="40" cy="40" r="34"
+                class="match-ring-value"
+                [style.strokeDasharray]="213.6"
+                [style.strokeDashoffset]="213.6 - (213.6 * match.score / 100)">
+              </circle>
+            </svg>
+            <div class="match-ring-label">{{ match.score }}%</div>
+          </div>
+          <strong class="match-niveau">{{ labelNiveauMatch(match.level) }}</strong>
+        </div>
+
+        <ul class="match-detail-list">
+          <li><span>Compétences</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.skillsScore"></div></div><strong>{{ match.skillsScore }}%</strong></li>
+          <li><span>Expérience</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.experienceScore"></div></div><strong>{{ match.experienceScore }}%</strong></li>
+          <li><span>Formation</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.educationScore"></div></div><strong>{{ match.educationScore }}%</strong></li>
+          <li><span>Localisation</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.locationScore"></div></div><strong>{{ match.locationScore }}%</strong></li>
+          <li><span>Langues</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.languageScore"></div></div><strong>{{ match.languageScore }}%</strong></li>
+        </ul>
+
+        <div class="match-skills" *ngIf="match.matchedSkills.length">
+          <span class="match-skills-label good">Vous correspondez sur</span>
+          <div class="details-tags">
+            <span class="details-tag matched" *ngFor="let competence of match.matchedSkills">✓ {{ competence }}</span>
+          </div>
+        </div>
+
+        <div class="match-skills" *ngIf="match.missingSkills.length">
+          <span class="match-skills-label">Compétences à améliorer</span>
+          <div class="details-tags">
+            <span class="details-tag" *ngFor="let competence of match.missingSkills">{{ competence }}</span>
+          </div>
+        </div>
+
+        <p class="match-recommandation">{{ recommandation() }}</p>
+      </div>
+
+      <div class="side-widget" *ngIf="offresSimilaires.length">
+        <h3>Offres similaires</h3>
+
+        <a class="mini-offre" *ngFor="let similaire of offresSimilaires" [routerLink]="['/candidat/offres', similaire.id]">
+          <span class="mini-offre-logo" aria-hidden="true">
+            <img
+              *ngIf="logoDisponible(similaire.entreprise)"
+              [src]="logoUrl(similaire.entreprise)"
+              (error)="logoEchoue(similaire.entreprise)"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+              alt="">
+            <span *ngIf="!logoDisponible(similaire.entreprise)">{{ initiale(similaire.entreprise) }}</span>
+          </span>
+          <div class="mini-offre-info">
+            <strong>{{ similaire.titre }}</strong>
+            <small>{{ similaire.entreprise }} · {{ similaire.lieu }}</small>
+          </div>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <app-application-dialog
+    [open]="dialogOuvert"
+    [offre]="offre"
+    (closed)="fermerCandidature()"
+    (envoyee)="onCandidatureEnvoyee($event)">
+  </app-application-dialog>
+</ng-container>

@@ -1,0 +1,41 @@
+<div class="ai-popover" *ngIf="ouvert" role="region" [attr.aria-label]="titre">
+  <div class="ai-popover-header">
+    <span class="ai-popover-icon" aria-hidden="true">✨</span>
+    <strong>{{ titre }}</strong>
+    <button type="button" class="ai-popover-close" (click)="fermer.emit()" aria-label="Fermer">✕</button>
+  </div>
+
+  <div class="ai-popover-loading" *ngIf="chargement">
+    <span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span>
+    Génération en cours…
+  </div>
+
+  <div class="ai-popover-error" *ngIf="!chargement && erreur">
+    {{ erreur }}
+  </div>
+
+  <div class="ai-popover-body" *ngIf="!chargement && !erreur">
+    <ng-container *ngIf="bullets; else texteSimple">
+      <span class="ai-popover-label">Réalisations proposées</span>
+      <ul class="ai-popover-bullets">
+        <li *ngFor="let point of bullets">{{ point }}</li>
+      </ul>
+    </ng-container>
+
+    <ng-template #texteSimple>
+      <div class="ai-popover-compare" *ngIf="original">
+        <span class="ai-popover-label">Version originale</span>
+        <p class="ai-popover-original">{{ original }}</p>
+      </div>
+      <div class="ai-popover-compare">
+        <span class="ai-popover-label ai-popover-label-ia">✨ Suggestion IA</span>
+        <p class="ai-popover-suggestion">{{ suggestion }}</p>
+      </div>
+    </ng-template>
+
+    <div class="ai-popover-actions">
+      <button type="button" class="btn btn-primary btn-sm" (click)="utiliser.emit()">{{ libelleUtiliser }}</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="fermer.emit()">Conserver mon texte</button>
+    </div>
+  </div>
+</div>

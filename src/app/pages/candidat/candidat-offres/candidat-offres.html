@@ -1,0 +1,247 @@
+<app-page-header
+  title="Offres d'emploi"
+  subtitle="Découvrez les meilleures opportunités qui correspondent à votre profil">
+</app-page-header>
+
+<div class="offres-stats-grid">
+  <app-stat-card
+    label="Offres disponibles"
+    [value]="totalOffres.toString()"
+    icon="briefcase"
+    tone="success">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Nouvelles offres"
+    [value]="nouvellesCetteSemaine.toString()"
+    [variation]="nouvellesCetteSemaine > 0 ? '+' + nouvellesCetteSemaine + ' cette semaine' : ''"
+    icon="sparkles"
+    tone="primary">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Entreprises actives"
+    [value]="entreprisesActives.toString()"
+    [variation]="nouvellesEntreprisesCeMois > 0 ? '+' + nouvellesEntreprisesCeMois + ' ce mois-ci' : ''"
+    icon="building"
+    tone="info">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Candidatures en cours"
+    [value]="candidaturesEnCours.toString()"
+    icon="clipboard-check"
+    tone="warning">
+  </app-stat-card>
+</div>
+
+<div *ngIf="chargement" class="text-center py-5">
+  <div class="spinner-border" role="status"></div>
+</div>
+
+<div *ngIf="erreur" class="alert alert-danger">{{ erreur }}</div>
+
+<ng-container *ngIf="!chargement">
+  <div class="offres-layout">
+    <div class="offres-main">
+
+      <div class="offres-filters">
+        <div class="offres-search">
+          <span class="offres-search-icon" aria-hidden="true">🔍</span>
+          <input
+            class="form-control"
+            name="rechercheOffre"
+            [(ngModel)]="texteRecherche"
+            (ngModelChange)="surChangementFiltre()"
+            placeholder="Rechercher une offre, une entreprise, une compétence...">
+        </div>
+
+        <select class="form-select" name="categorieChoisie" [(ngModel)]="categorieChoisie" (ngModelChange)="surChangementFiltre()">
+          <option value="">Catégorie</option>
+          <option *ngFor="let categorie of categoriesDisponibles" [value]="categorie">{{ categorie }}</option>
+        </select>
+
+        <select class="form-select" name="lieuChoisi" [(ngModel)]="lieuChoisi" (ngModelChange)="surChangementFiltre()">
+          <option value="">Lieu</option>
+          <option *ngFor="let lieu of lieuxDisponibles" [value]="lieu">{{ lieu }}</option>
+        </select>
+
+        <select class="form-select" name="contratChoisi" [(ngModel)]="contratChoisi" (ngModelChange)="surChangementFiltre()">
+          <option value="">Type de contrat</option>
+          <option *ngFor="let contrat of contratsDisponibles" [value]="contrat">{{ contrat }}</option>
+        </select>
+
+        <select class="form-select offres-tri" name="tri" [(ngModel)]="tri">
+          <option value="recentes">Trier par : Plus récentes</option>
+          <option value="salaire">Trier par : Salaire</option>
+        </select>
+
+        <button
+          type="button"
+          class="btn btn-link offres-reset"
+          *ngIf="filtresActifsCount > 0 || texteRecherche"
+          (click)="reinitialiserFiltres()">
+          Réinitialiser {{ filtresActifsCount > 0 ? '(' + filtresActifsCount + ')' : '' }}
+        </button>
+      </div>
+
+      <p class="offres-count">{{ offresFiltrees.length }} offre{{ offresFiltrees.length > 1 ? 's' : '' }} trouvée{{ offresFiltrees.length > 1 ? 's' : '' }}</p>
+
+      <div *ngIf="offresFiltrees.length === 0" class="empty-message">
+        Aucune offre ne correspond à votre recherche pour le moment.
+      </div>
+
+      <article class="offre-card" *ngFor="let item of offresPage">
+        <div class="offre-card-top">
+          <span class="offre-logo" aria-hidden="true">
+            <img
+              *ngIf="logoDisponible(item.offre.entreprise)"
+              [src]="logoUrl(item.offre.entreprise)"
+              (error)="logoEchoue(item.offre.entreprise)"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+              alt="">
+            <span *ngIf="!logoDisponible(item.offre.entreprise)" class="offre-logo-fallback">
+              {{ initiale(item.offre.entreprise) }}
+            </span>
+          </span>
+
+          <div class="offre-card-main">
+            <div class="offre-card-title-row">
+              <h3><a [routerLink]="['/candidat/offres', item.offre.id]">{{ item.offre.titre }}</a></h3>
+              <span class="offre-badge nouveau" *ngIf="item.estNouvelle">Nouveau</span>
+            </div>
+
+            <div class="offre-card-entreprise">
+              <strong>{{ item.offre.entreprise || 'Entreprise non précisée' }}</strong>
+            </div>
+
+            <div class="offre-card-meta">
+              <span>📍 {{ item.offre.lieu || 'Lieu non précisé' }}</span>
+              <span *ngIf="item.teletravail">· Hybride/Télétravail</span>
+              <span *ngIf="item.offre.typeContrat">· {{ item.offre.typeContrat }}</span>
+            </div>
+
+            <div class="offre-card-salaire" *ngIf="item.offre.salaire">💰 {{ formaterSalaire(item.offre.salaire) }}</div>
+
+            <div class="offre-card-tags" *ngIf="item.technologies.length">
+              <span class="offre-tag" *ngFor="let techno of item.technologies">{{ techno }}</span>
+            </div>
+          </div>
+
+          <div class="offre-card-side">
+            <span class="offre-card-time">{{ ilYA(item.publieeLe) }}</span>
+            <button
+              type="button"
+              class="offre-bookmark"
+              [class.active]="estSauvegardee(item.offre.id)"
+              (click)="toggleSauvegarde(item.offre.id, $event)"
+              [attr.aria-label]="estSauvegardee(item.offre.id) ? 'Retirer des offres sauvegardées' : 'Sauvegarder cette offre'">
+              {{ estSauvegardee(item.offre.id) ? '🔖' : '📑' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="offre-card-actions">
+          <a [routerLink]="['/candidat/offres', item.offre.id]" class="btn btn-outline-primary btn-sm">
+            Voir l'offre →
+          </a>
+        </div>
+      </article>
+
+      <nav class="offres-pagination" *ngIf="totalPages > 1" aria-label="Pagination des offres">
+        <button type="button" [disabled]="page === 1" (click)="allerPage(page - 1)" aria-label="Page précédente">‹</button>
+        <button
+          type="button"
+          *ngFor="let numero of pagesArray"
+          [class.active]="numero === page"
+          (click)="allerPage(numero)">
+          {{ numero }}
+        </button>
+        <button type="button" [disabled]="page === totalPages" (click)="allerPage(page + 1)" aria-label="Page suivante">›</button>
+      </nav>
+    </div>
+
+    <aside class="offres-sidebar">
+      <div class="side-widget">
+        <h3>Répartition par catégorie</h3>
+
+        <div class="donut-wrap" *ngIf="repartitionCategories.length > 0">
+          <svg viewBox="0 0 100 100" class="donut-chart">
+            <circle
+              *ngFor="let segment of segmentsDonut"
+              cx="50" cy="50" r="40"
+              fill="none"
+              [attr.stroke]="segment.couleur"
+              stroke-width="16"
+              [attr.stroke-dasharray]="segment.dashLength + ' ' + segment.reste"
+              [attr.stroke-dashoffset]="segment.dashOffset"
+              transform="rotate(-90 50 50)">
+            </circle>
+          </svg>
+          <div class="donut-center">
+            <strong>{{ totalOffres }}</strong>
+            <small>Total</small>
+          </div>
+        </div>
+
+        <ul class="donut-legend">
+          <li *ngFor="let categorie of repartitionCategories">
+            <span class="donut-dot" [style.background]="categorie.couleur"></span>
+            {{ categorie.nom }}
+            <strong>{{ categorie.pourcentage }}%</strong>
+          </li>
+        </ul>
+      </div>
+
+      <div class="side-widget">
+        <h3>Offres récentes</h3>
+
+        <a class="mini-offre" *ngFor="let item of offresRecentes" [routerLink]="['/candidat/offres', item.offre.id]">
+          <span class="mini-offre-logo" aria-hidden="true">
+            <img
+              *ngIf="logoDisponible(item.offre.entreprise)"
+              [src]="logoUrl(item.offre.entreprise)"
+              (error)="logoEchoue(item.offre.entreprise)"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+              alt="">
+            <span *ngIf="!logoDisponible(item.offre.entreprise)">{{ initiale(item.offre.entreprise) }}</span>
+          </span>
+          <div class="mini-offre-info">
+            <strong>{{ item.offre.titre }}</strong>
+            <small>{{ item.offre.entreprise }} · {{ item.offre.lieu }}</small>
+          </div>
+          <small class="mini-offre-time">{{ ilYA(item.publieeLe) }}</small>
+        </a>
+
+        <p class="empty-message small" *ngIf="offresRecentes.length === 0">Aucune offre pour le moment.</p>
+      </div>
+
+      <div class="side-widget">
+        <h3>Entreprises qui recrutent</h3>
+
+        <div class="entreprises-avatars">
+          <span
+            class="entreprise-avatar"
+            *ngFor="let entreprise of entreprisesQuiRecrutent.slice(0, 8)"
+            [title]="entreprise.nom + ' (' + entreprise.nombreOffres + ' offre' + (entreprise.nombreOffres > 1 ? 's' : '') + ')'">
+            <img
+              *ngIf="logoDisponible(entreprise.nom)"
+              [src]="logoUrl(entreprise.nom)"
+              (error)="logoEchoue(entreprise.nom)"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+              alt="">
+            <span *ngIf="!logoDisponible(entreprise.nom)">{{ initiale(entreprise.nom) }}</span>
+          </span>
+          <span class="entreprise-avatar overflow" *ngIf="entreprisesQuiRecrutent.length > 8">
+            +{{ entreprisesQuiRecrutent.length - 8 }}
+          </span>
+        </div>
+
+        <p class="empty-message small" *ngIf="entreprisesQuiRecrutent.length === 0">Aucune entreprise pour le moment.</p>
+      </div>
+    </aside>
+  </div>
+</ng-container>

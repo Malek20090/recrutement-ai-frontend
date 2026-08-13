@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 
-export type StatCardIcon = 'users' | 'user-plus' | 'calendar' | 'badge';
+export type StatCardIcon = 'users' | 'user-plus' | 'calendar' | 'badge' | 'briefcase' | 'sparkles' | 'building' | 'clipboard-check';
 
 @Component({
   selector: 'app-stat-card',

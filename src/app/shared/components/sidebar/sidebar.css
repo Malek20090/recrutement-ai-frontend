@@ -119,6 +119,147 @@ a.active .nav-badge {
   background: color-mix(in srgb, var(--sidebar-active-text) 22%, transparent);
 }
 
+.nav-badge-text {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--success);
+  color: #FFFFFF;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nav-section-label {
+  margin: 10px 0 -2px;
+  padding: 0 10px;
+  color: color-mix(in srgb, var(--sidebar-text) 60%, transparent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sidebar-collapsed .nav-section-label {
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+.sidebar-promo {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--primary-gradient);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.sidebar-promo-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-promo-icon {
+  font-size: 1.2rem;
+}
+
+.sidebar-promo strong {
+  font-size: 0.86rem;
+}
+
+.sidebar-promo p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.sidebar-promo-progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-promo-ring {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.sidebar-promo-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 6;
+}
+
+.sidebar-promo-ring-value {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.sidebar-promo-ring-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-promo-ring-label strong {
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.sidebar-promo-ring-text {
+  display: grid;
+  gap: 1px;
+}
+
+.sidebar-promo-ring-text span:first-child {
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.sidebar-promo-ring-text span:last-child {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.66rem;
+}
+
+.sidebar-promo-btn {
+  display: block;
+  margin-top: 2px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.sidebar-promo-btn:hover {
+  background: rgba(255, 255, 255, 0.92);
+}
+
 .sidebar-footer {
   display: grid;
   gap: 14px;

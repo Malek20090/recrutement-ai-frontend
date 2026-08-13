@@ -119,6 +119,7 @@
                 <input
                   id="localisation"
                   class="form-control"
+                  [class.is-invalid]="champInvalide('localisation')"
                   name="localisation"
                   [(ngModel)]="cv.localisation"
                   placeholder="Ex: Tunis, Tunisie">
@@ -231,18 +232,18 @@
         <div *ngFor="let experience of cv.experiences; let i = index" class="repeat-card">
           <div class="repeat-card-heading">
             <strong>Expérience n°{{ i + 1 }}</strong>
-            <button type="button" class="delete-btn" (click)="supprimerExperience(i)" aria-label="Supprimer cette expérience">🗑</button>
+            <button type="button" class="delete-btn" (click)="demanderSuppressionExperience(i)" aria-label="Supprimer cette expérience">🗑</button>
           </div>
 
           <div class="row g-3">
             <div class="col-md-6">
               <label>Titre du poste <span class="required">*</span></label>
-              <input class="form-control" [name]="'poste' + i" [(ngModel)]="experience.poste" placeholder="Ex: Développeur Frontend">
+              <input class="form-control" [class.is-invalid]="champInvalide('exp-poste-' + i)" [name]="'poste' + i" [(ngModel)]="experience.poste" placeholder="Ex: Développeur Frontend">
             </div>
 
             <div class="col-md-6">
               <label>Entreprise <span class="required">*</span></label>
-              <input class="form-control" [name]="'entreprise' + i" [(ngModel)]="experience.entreprise" placeholder="Ex: TechSoft Solutions">
+              <input class="form-control" [class.is-invalid]="champInvalide('exp-entreprise-' + i)" [name]="'entreprise' + i" [(ngModel)]="experience.entreprise" placeholder="Ex: TechSoft Solutions">
             </div>
 
             <div class="col-md-6">
@@ -261,11 +262,11 @@
             <div class="col-md-6">
               <label>Date de début <span class="required">*</span></label>
               <div class="date-select-row">
-                <select class="form-select" [name]="'dateDebutMois' + i" [(ngModel)]="experience.dateDebutMois">
+                <select class="form-select" [class.is-invalid]="champInvalide('exp-date-' + i)" [name]="'dateDebutMois' + i" [(ngModel)]="experience.dateDebutMois">
                   <option value="">Mois</option>
                   <option *ngFor="let mois of moisOptions" [value]="mois.value">{{ mois.label }}</option>
                 </select>
-                <select class="form-select" [name]="'dateDebutAnnee' + i" [(ngModel)]="experience.dateDebutAnnee">
+                <select class="form-select" [class.is-invalid]="champInvalide('exp-date-' + i)" [name]="'dateDebutAnnee' + i" [(ngModel)]="experience.dateDebutAnnee">
                   <option value="">Année</option>
                   <option *ngFor="let annee of anneeOptions" [value]="annee">{{ annee }}</option>
                 </select>
@@ -299,10 +300,24 @@
                 <button type="button" (click)="formaterTexte(descTextarea, experience, 'bold')" title="Gras"><strong>B</strong></button>
                 <button type="button" (click)="formaterTexte(descTextarea, experience, 'italic')" title="Italique"><em>I</em></button>
                 <button type="button" (click)="formaterTexte(descTextarea, experience, 'link')" title="Insérer un lien">🔗</button>
+                <span class="rich-toolbar-sep"></span>
+                <button
+                  type="button"
+                  class="ai-toolbar-btn"
+                  [disabled]="!experience.description"
+                  (click)="ameliorerDescriptionExperience(i)"
+                  title="Améliorer avec l'IA">✨ Améliorer avec l'IA</button>
+                <button
+                  type="button"
+                  class="ai-toolbar-btn"
+                  [disabled]="!experience.poste || !experience.entreprise"
+                  (click)="genererRealisationsExperience(i)"
+                  title="Générer des réalisations">✨ Générer des réalisations</button>
               </div>
               <textarea
                 #descTextarea
                 class="form-control"
+                [class.is-invalid]="champInvalide('exp-description-' + i)"
                 rows="5"
                 maxlength="2000"
                 [name]="'descriptionExp' + i"
@@ -313,6 +328,27 @@
                 <small class="drag-hint">⠿ Glissez pour réorganiser</small>
                 <small class="char-count">{{ descriptionLongueur(experience) }} / 2000</small>
               </div>
+
+              <app-ai-rewrite-popover
+                [ouvert]="!!ameliorationsExperience[i]"
+                [chargement]="ameliorationsExperience[i]?.chargement ?? false"
+                [erreur]="ameliorationsExperience[i]?.erreur ?? null"
+                [original]="ameliorationsExperience[i]?.original ?? null"
+                [suggestion]="ameliorationsExperience[i]?.suggestion ?? null"
+                (utiliser)="utiliserAmeliorationExperience(i)"
+                (fermer)="fermerAmeliorationExperience(i)">
+              </app-ai-rewrite-popover>
+
+              <app-ai-rewrite-popover
+                [ouvert]="!!bulletsExperience[i]"
+                [chargement]="bulletsExperience[i]?.chargement ?? false"
+                [erreur]="bulletsExperience[i]?.erreur ?? null"
+                [bullets]="bulletsExperience[i]?.bullets ?? null"
+                titre="Réalisations générées"
+                libelleUtiliser="Ajouter ces réalisations"
+                (utiliser)="utiliserBulletsExperience(i)"
+                (fermer)="fermerBulletsExperience(i)">
+              </app-ai-rewrite-popover>
             </div>
           </div>
         </div>
@@ -340,18 +376,18 @@
         <div *ngFor="let formation of cv.formations; let i = index" class="repeat-card">
           <div class="repeat-card-heading">
             <strong>Formation n°{{ i + 1 }}</strong>
-            <button type="button" class="delete-btn" (click)="supprimerFormation(i)" aria-label="Supprimer cette formation">🗑</button>
+            <button type="button" class="delete-btn" (click)="demanderSuppressionFormation(i)" aria-label="Supprimer cette formation">🗑</button>
           </div>
 
           <div class="row g-3">
             <div class="col-md-6">
               <label>Diplôme / Formation <span class="required">*</span></label>
-              <input class="form-control" [name]="'diplome' + i" [(ngModel)]="formation.diplome" placeholder="Ex: Licence en Informatique">
+              <input class="form-control" [class.is-invalid]="champInvalide('form-diplome-' + i)" [name]="'diplome' + i" [(ngModel)]="formation.diplome" placeholder="Ex: Licence en Informatique">
             </div>
 
             <div class="col-md-6">
               <label>Établissement <span class="required">*</span></label>
-              <input class="form-control" [name]="'etablissement' + i" [(ngModel)]="formation.etablissement" placeholder="Ex: Université de Tunis - El Manar">
+              <input class="form-control" [class.is-invalid]="champInvalide('form-etablissement-' + i)" [name]="'etablissement' + i" [(ngModel)]="formation.etablissement" placeholder="Ex: Université de Tunis - El Manar">
             </div>
 
             <div class="col-md-6">
@@ -370,11 +406,11 @@
             <div class="col-md-6">
               <label>Date de début <span class="required">*</span></label>
               <div class="date-select-row">
-                <select class="form-select" [name]="'dateDebutMoisForm' + i" [(ngModel)]="formation.dateDebutMois">
+                <select class="form-select" [class.is-invalid]="champInvalide('form-date-' + i)" [name]="'dateDebutMoisForm' + i" [(ngModel)]="formation.dateDebutMois">
                   <option value="">Mois</option>
                   <option *ngFor="let mois of moisOptions" [value]="mois.value">{{ mois.label }}</option>
                 </select>
-                <select class="form-select" [name]="'dateDebutAnneeForm' + i" [(ngModel)]="formation.dateDebutAnnee">
+                <select class="form-select" [class.is-invalid]="champInvalide('form-date-' + i)" [name]="'dateDebutAnneeForm' + i" [(ngModel)]="formation.dateDebutAnnee">
                   <option value="">Année</option>
                   <option *ngFor="let annee of anneeOptions" [value]="annee">{{ annee }}</option>
                 </select>
@@ -409,6 +445,13 @@
                 <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'bullet')" title="Liste à puces">☰</button>
                 <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'numbered')" title="Liste numérotée">☰¹</button>
                 <button type="button" (click)="formaterTexte(descFormationTextarea, formation, 'link')" title="Insérer un lien">🔗</button>
+                <span class="rich-toolbar-sep"></span>
+                <button
+                  type="button"
+                  class="ai-toolbar-btn"
+                  [disabled]="!formation.description"
+                  (click)="ameliorerDescriptionFormation(i)"
+                  title="Améliorer avec l'IA">✨ Améliorer avec l'IA</button>
               </div>
               <textarea
                 #descFormationTextarea
@@ -423,6 +466,16 @@
                 <small></small>
                 <small class="char-count">{{ descriptionLongueur(formation) }} / 1000</small>
               </div>
+
+              <app-ai-rewrite-popover
+                [ouvert]="!!ameliorationsFormation[i]"
+                [chargement]="ameliorationsFormation[i]?.chargement ?? false"
+                [erreur]="ameliorationsFormation[i]?.erreur ?? null"
+                [original]="ameliorationsFormation[i]?.original ?? null"
+                [suggestion]="ameliorationsFormation[i]?.suggestion ?? null"
+                (utiliser)="utiliserAmeliorationFormation(i)"
+                (fermer)="fermerAmeliorationFormation(i)">
+              </app-ai-rewrite-popover>
             </div>
           </div>
 
@@ -475,7 +528,7 @@
           <select class="form-select skill-select" [name]="'competenceNiveau' + i" [(ngModel)]="competence.niveau">
             <option *ngFor="let pourcentage of pourcentageOptions" [value]="pourcentage">{{ pourcentage }}%</option>
           </select>
-          <button type="button" class="delete-btn" (click)="supprimerCompetence(i)" aria-label="Supprimer">🗑</button>
+          <button type="button" class="delete-btn" (click)="demanderSuppressionCompetence(i)" aria-label="Supprimer">🗑</button>
         </div>
 
         <h3 class="subsection-title">Compétences humaines</h3>
@@ -494,6 +547,36 @@
           (keydown.enter)="$event.preventDefault(); ajouterCompetenceHumaine()"
           (blur)="ajouterCompetenceHumaine()"
           placeholder="Ex: Travail en équipe (Entrée pour ajouter)">
+
+        <div class="section-heading">
+          <h3 class="subsection-title">Certifications</h3>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="ajouterCertification()">
+            + Ajouter une certification
+          </button>
+        </div>
+
+        <div *ngIf="cv.certifications.length === 0" class="empty-message small">
+          Aucune certification ajoutée pour le moment.
+        </div>
+
+        <div *ngFor="let certification of cv.certifications; let i = index" class="skill-row">
+          <input
+            class="form-control"
+            [name]="'certificationNom' + i"
+            [(ngModel)]="certification.nom"
+            placeholder="Ex: AWS Certified Cloud Practitioner">
+          <input
+            class="form-control"
+            [name]="'certificationOrganisme' + i"
+            [(ngModel)]="certification.organisme"
+            placeholder="Organisme">
+          <input
+            class="form-control skill-select"
+            [name]="'certificationAnnee' + i"
+            [(ngModel)]="certification.annee"
+            placeholder="Année">
+          <button type="button" class="delete-btn" (click)="demanderSuppressionCertification(i)" aria-label="Supprimer">🗑</button>
+        </div>
       </section>
 
       <section *ngIf="stepActif === 5" class="cv-section">
@@ -518,7 +601,7 @@
         <div *ngFor="let projet of cv.projets; let i = index" class="repeat-card">
           <div class="repeat-card-heading">
             <strong>Projet n°{{ i + 1 }}</strong>
-            <button type="button" class="delete-btn" (click)="supprimerProjet(i)" aria-label="Supprimer ce projet">🗑</button>
+            <button type="button" class="delete-btn" (click)="demanderSuppressionProjet(i)" aria-label="Supprimer ce projet">🗑</button>
           </div>
 
           <div class="row g-3">
@@ -591,7 +674,7 @@
             <div class="skill-bar-fill" [style.width.%]="pourcentageLangue(langue.niveau)"></div>
           </div>
           <span class="skill-percent">{{ pourcentageLangue(langue.niveau) }}%</span>
-          <button type="button" class="delete-btn" (click)="supprimerLangue(i)" aria-label="Supprimer">🗑</button>
+          <button type="button" class="delete-btn" (click)="demanderSuppressionLangue(i)" aria-label="Supprimer">🗑</button>
         </div>
       </section>
 
@@ -657,6 +740,13 @@
                     [class.excellent]="conseil.badge === 'Excellent'">
                     {{ conseil.badge }}
                   </span>
+                  <button
+                    type="button"
+                    class="conseil-corriger"
+                    *ngIf="conseil.etape"
+                    (click)="corrigerConseil(conseil.etape)">
+                    Corriger
+                  </button>
                 </li>
               </ul>
             </div>
@@ -1004,3 +1094,24 @@
 
   </div>
 </ng-container>
+
+<app-cv-assistant-button
+  [ouvert]="assistantOuvert"
+  (basculer)="assistantOuvert = !assistantOuvert">
+</app-cv-assistant-button>
+
+<app-cv-assistant-drawer
+  [open]="assistantOuvert"
+  (closed)="fermerAssistant()"
+  (applied)="onAiDataApplied($event)">
+</app-cv-assistant-drawer>
+
+<app-confirmation-modal
+  [open]="!!elementASupprimer"
+  title="Confirmer la suppression"
+  [message]="messageConfirmationSuppression"
+  confirmLabel="Supprimer"
+  cancelLabel="Annuler"
+  (confirmed)="confirmerSuppression()"
+  (cancelled)="annulerSuppression()">
+</app-confirmation-modal>

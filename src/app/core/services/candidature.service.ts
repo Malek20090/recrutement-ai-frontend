@@ -23,6 +23,7 @@ type ApiCandidature = {
   statut?: string;
   score?: number | null;
   source?: string;
+  message?: string | null;
 };
 
 @Injectable({
@@ -119,7 +120,8 @@ export class CandidatureService {
       statut: this.normaliserStatut(candidature.statut),
       date: candidature.dateCandidature ?? candidature.date ?? null,
       score: candidature.score ?? candidat?.scoreIa ?? null,
-      source: candidature.source ?? candidat?.source ?? 'API candidatures'
+      source: candidature.source ?? candidat?.source ?? 'API candidatures',
+      message: candidature.message ?? null
     };
   }
 
@@ -137,7 +139,8 @@ export class CandidatureService {
       dateCandidature: candidature.date,
       statut: candidature.statut,
       score: candidature.score,
-      source: candidature.source
+      source: candidature.source,
+      message: candidature.message ?? null
     };
   }
 

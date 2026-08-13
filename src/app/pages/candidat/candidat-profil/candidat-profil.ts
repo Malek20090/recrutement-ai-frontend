@@ -9,7 +9,13 @@ import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../core/services/auth.service';
+import { CvAiService } from '../../../core/services/cv-ai.service';
 import { CvProfilService } from '../../../core/services/cv-profil.service';
+import { AiRewritePopover } from '../../../shared/components/cv-ai/ai-rewrite-popover/ai-rewrite-popover';
+import { CvAiAppliedEvent } from '../../../shared/components/cv-ai/cv-assistant-drawer/cv-assistant-drawer';
+import { CvAssistantButton } from '../../../shared/components/cv-ai/cv-assistant-button/cv-assistant-button';
+import { CvAssistantDrawer } from '../../../shared/components/cv-ai/cv-assistant-drawer/cv-assistant-drawer';
+import { ConfirmationModal } from '../../../shared/components/confirmation-modal/confirmation-modal';
 import {
   CvExperience,
   CvFormation,
@@ -21,6 +27,33 @@ import {
   TypeContrat,
   creerCvVide
 } from '../../../shared/models/cv-profil.model';
+
+interface EtatAmelioration {
+  chargement: boolean;
+  erreur: string | null;
+  original: string;
+  suggestion: string;
+}
+
+type TypeElementSupprimable =
+  | 'experience'
+  | 'formation'
+  | 'competence'
+  | 'projet'
+  | 'langue'
+  | 'certification';
+
+interface SuppressionEnAttente {
+  type: TypeElementSupprimable;
+  index: number;
+  label: string;
+}
+
+interface EtatBullets {
+  chargement: boolean;
+  erreur: string | null;
+  bullets: string[];
+}
 
 interface StepDef {
   numero: number;
@@ -153,13 +186,14 @@ function genererPourcentages(): number[] {
 @Component({
   selector: 'app-candidat-profil',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CvAssistantButton, CvAssistantDrawer, AiRewritePopover, ConfirmationModal],
   templateUrl: './candidat-profil.html',
   styleUrl: './candidat-profil.css'
 })
 export class CandidatProfil implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly cvProfilService = inject(CvProfilService);
+  private readonly cvAiService = inject(CvAiService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   readonly steps: StepDef[] = [
@@ -191,6 +225,14 @@ export class CandidatProfil implements OnInit {
   nouvelleCompetenceHumaine = '';
   nouvelInteret = '';
   vueApercu: 'score' | 'document' = 'score';
+
+  assistantOuvert = false;
+  ameliorationsExperience: Record<number, EtatAmelioration> = {};
+  ameliorationsFormation: Record<number, EtatAmelioration> = {};
+  bulletsExperience: Record<number, EtatBullets> = {};
+
+  champsInvalides = new Set<string>();
+  elementASupprimer: SuppressionEnAttente | null = null;
 
   ngOnInit(): void {
     this.charger();
@@ -488,43 +530,66 @@ export class CandidatProfil implements OnInit {
     return 'Complétez les différentes sections pour obtenir un premier score.';
   }
 
-  get conseilsAmelioration(): Array<{ icone: string; titre: string; description: string; badge: 'Important' | 'Suggestion' | 'Excellent' }> {
+  get conseilsAmelioration(): Array<{ icone: string; titre: string; description: string; badge: 'Important' | 'Suggestion' | 'Excellent'; etape: number | null }> {
     const resumeComplet = Boolean(this.cv.aPropos && this.cv.aPropos.length >= 50);
     const realisationsChiffrees = this.cv.experiences.some(experience => /\d/.test(experience.description ?? ''));
     const competencesSuffisantes = this.cv.competences.length >= 5;
+    const experienceSansDescription = this.cv.experiences.some(experience => !experience.description || experience.description.trim().length < 20);
+    const projetSansTechnologies = this.cv.projets.some(projet => !projet.technologies || projet.technologies.trim().length === 0);
 
-    return [
+    const conseils: Array<{ icone: string; titre: string; description: string; badge: 'Important' | 'Suggestion' | 'Excellent'; etape: number | null }> = [
       {
         icone: '👤',
         titre: 'Ajoutez un résumé professionnel',
         description: 'Un résumé en haut de CV peut mieux mettre en valeur votre profil.',
-        badge: resumeComplet ? 'Excellent' : 'Important'
+        badge: resumeComplet ? 'Excellent' : 'Important',
+        etape: resumeComplet ? null : 1
+      },
+      {
+        icone: '🔗',
+        titre: 'GitHub non renseigné',
+        description: 'Ajoutez le lien vers votre profil GitHub pour montrer vos projets.',
+        badge: this.cv.github ? 'Excellent' : 'Suggestion',
+        etape: this.cv.github ? null : 1
+      },
+      {
+        icone: '💼',
+        titre: 'Expérience sans description',
+        description: 'Certaines expériences manquent de détails sur vos missions et réalisations.',
+        badge: experienceSansDescription ? 'Important' : 'Excellent',
+        etape: experienceSansDescription ? 2 : null
       },
       {
         icone: '📈',
         titre: 'Quantifiez vos réalisations',
         description: 'Utilisez des chiffres et résultats concrets dans vos expériences et projets.',
-        badge: realisationsChiffrees ? 'Excellent' : 'Important'
+        badge: realisationsChiffrees ? 'Excellent' : 'Important',
+        etape: realisationsChiffrees ? null : 2
       },
       {
         icone: '</>',
-        titre: 'Compétences manquantes',
-        description: 'Certaines compétences recherchées dans votre domaine pourraient être ajoutées.',
-        badge: competencesSuffisantes ? 'Excellent' : 'Suggestion'
+        titre: 'Compétences techniques limitées',
+        description: `Seulement ${this.cv.competences.length} compétence(s) technique(s) renseignée(s).`,
+        badge: competencesSuffisantes ? 'Excellent' : 'Suggestion',
+        etape: competencesSuffisantes ? null : 4
       },
       {
-        icone: '🔍',
-        titre: 'Optimisez vos mots-clés',
-        description: "Votre CV pourrait être mieux aligné avec les offres d'emploi actuelles.",
-        badge: 'Suggestion'
+        icone: '📁',
+        titre: 'Projet sans technologies',
+        description: 'Précisez les technologies utilisées pour chacun de vos projets.',
+        badge: projetSansTechnologies ? 'Suggestion' : 'Excellent',
+        etape: projetSansTechnologies ? 5 : null
       },
       {
-        icone: '✅',
-        titre: "Vérifiez l'orthographe et la grammaire",
-        description: 'Aucune erreur majeure détectée. Bravo !',
-        badge: 'Excellent'
+        icone: '🌐',
+        titre: 'Niveau de langue non précisé',
+        description: "Ajoutez au moins une langue avec son niveau pour compléter votre profil.",
+        badge: this.cv.langues.length > 0 ? 'Excellent' : 'Important',
+        etape: this.cv.langues.length > 0 ? null : 6
       }
     ];
+
+    return conseils;
   }
 
   private scoreDepuisRatio(ratio: number): number {
@@ -552,11 +617,68 @@ export class CandidatProfil implements OnInit {
   }
 
   stepSuivant(): void {
+    if (!this.validerEtapeCourante()) {
+      return;
+    }
+
     this.enregistrerEtape(() => {
       if (this.stepActif < this.steps.length) {
         this.stepActif += 1;
       }
     });
+  }
+
+  champInvalide(cle: string): boolean {
+    return this.champsInvalides.has(cle);
+  }
+
+  private validerEtapeCourante(): boolean {
+    this.champsInvalides.clear();
+
+    if (this.stepActif === 1 && !this.cv.localisation?.trim()) {
+      this.champsInvalides.add('localisation');
+    }
+
+    if (this.stepActif === 2) {
+      this.cv.experiences.forEach((experience, index) => {
+        if (!experience.poste?.trim()) {
+          this.champsInvalides.add(`exp-poste-${index}`);
+        }
+        if (!experience.entreprise?.trim()) {
+          this.champsInvalides.add(`exp-entreprise-${index}`);
+        }
+        if (!experience.dateDebutMois || !experience.dateDebutAnnee) {
+          this.champsInvalides.add(`exp-date-${index}`);
+        }
+        if (!experience.description?.trim()) {
+          this.champsInvalides.add(`exp-description-${index}`);
+        }
+      });
+    }
+
+    if (this.stepActif === 3) {
+      this.cv.formations.forEach((formation, index) => {
+        if (!formation.diplome?.trim()) {
+          this.champsInvalides.add(`form-diplome-${index}`);
+        }
+        if (!formation.etablissement?.trim()) {
+          this.champsInvalides.add(`form-etablissement-${index}`);
+        }
+        if (!formation.dateDebutMois || !formation.dateDebutAnnee) {
+          this.champsInvalides.add(`form-date-${index}`);
+        }
+      });
+    }
+
+    if (this.champsInvalides.size > 0) {
+      this.message = {
+        text: 'Veuillez compléter les champs obligatoires (marqués *) avant de continuer.',
+        type: 'error'
+      };
+      return false;
+    }
+
+    return true;
   }
 
   stepPrecedent(): void {
@@ -773,5 +895,390 @@ export class CandidatProfil implements OnInit {
 
   supprimerLangue(index: number): void {
     this.cv.langues = this.cv.langues.filter((_, i) => i !== index);
+  }
+
+  ajouterCertification(): void {
+    this.cv.certifications = [
+      ...this.cv.certifications,
+      { nom: '', organisme: '', annee: '' }
+    ];
+  }
+
+  supprimerCertification(index: number): void {
+    this.cv.certifications = this.cv.certifications.filter((_, i) => i !== index);
+  }
+
+  // --- Assistant CV IA ---
+
+  fermerAssistant(): void {
+    this.assistantOuvert = false;
+  }
+
+  onAiDataApplied(evenement: CvAiAppliedEvent): void {
+    const scoreAvant = this.scoreGlobal;
+    const donnees = evenement.data;
+
+    if (evenement.resume && !this.cv.aPropos) {
+      this.cv.aPropos = evenement.resume;
+    }
+
+    if (donnees.personalInfo) {
+      const info = donnees.personalInfo;
+      if (info.titreProfessionnel && !this.cv.titreProfessionnel) {
+        this.cv.titreProfessionnel = info.titreProfessionnel;
+      }
+      if (info.localisation && !this.cv.localisation) {
+        this.cv.localisation = info.localisation;
+      }
+      if (info.linkedin && !this.cv.linkedin) {
+        this.cv.linkedin = info.linkedin;
+      }
+      if (info.github && !this.cv.github) {
+        this.cv.github = info.github;
+      }
+    }
+
+    if (donnees.summary && !this.cv.aPropos) {
+      this.cv.aPropos = donnees.summary;
+    }
+
+    for (const experience of donnees.experiences) {
+      this.cv.experiences = [
+        ...this.cv.experiences,
+        {
+          poste: experience.poste ?? '',
+          entreprise: experience.entreprise ?? '',
+          lieu: experience.lieu ?? '',
+          typeContrat: this.typesContrat.includes(experience.typeContrat as TypeContrat)
+            ? (experience.typeContrat as TypeContrat)
+            : '',
+          dateDebutMois: experience.dateDebutMois ?? '',
+          dateDebutAnnee: experience.dateDebutAnnee ?? '',
+          dateFinMois: experience.dateFinMois ?? '',
+          dateFinAnnee: experience.dateFinAnnee ?? '',
+          enCours: Boolean(experience.enCours),
+          description: this.formaterListePuces(experience.missions)
+        }
+      ];
+    }
+
+    for (const formation of donnees.education) {
+      this.cv.formations = [
+        ...this.cv.formations,
+        {
+          diplome: formation.diplome ?? '',
+          etablissement: formation.etablissement ?? '',
+          domaine: formation.domaine ?? '',
+          niveau: this.niveauxFormation.includes(formation.niveau as NiveauFormation)
+            ? (formation.niveau as NiveauFormation)
+            : '',
+          dateDebutMois: formation.dateDebutMois ?? '',
+          dateDebutAnnee: formation.dateDebutAnnee ?? '',
+          dateFinMois: formation.dateFinMois ?? '',
+          dateFinAnnee: formation.dateFinAnnee ?? '',
+          enCours: Boolean(formation.enCours),
+          description: formation.description ?? ''
+        }
+      ];
+    }
+
+    for (const competence of donnees.technicalSkills) {
+      if (!this.cv.competences.some(existant => this.memeTexte(existant.nom, competence.nom))) {
+        this.cv.competences = [
+          ...this.cv.competences,
+          { nom: competence.nom, niveau: competence.niveau ?? 50 }
+        ];
+      }
+    }
+
+    for (const competence of donnees.softSkills) {
+      if (!this.cv.competencesHumaines.some(existant => this.memeTexte(existant, competence.nom))) {
+        this.cv.competencesHumaines = [...this.cv.competencesHumaines, competence.nom];
+      }
+    }
+
+    for (const projet of donnees.projects) {
+      this.cv.projets = [
+        ...this.cv.projets,
+        {
+          titre: projet.titre ?? '',
+          description: projet.description ?? '',
+          lien: projet.lien ?? '',
+          technologies: (projet.technologies ?? []).join(', '),
+          dateMois: projet.dateMois ?? '',
+          dateAnnee: projet.dateAnnee ?? ''
+        }
+      ];
+    }
+
+    for (const langue of donnees.languages) {
+      if (!this.cv.langues.some(existante => this.memeTexte(existante.langue, langue.langue))) {
+        this.cv.langues = [
+          ...this.cv.langues,
+          {
+            langue: langue.langue,
+            niveau: this.niveauxLangue.includes(langue.niveau) ? langue.niveau : 'B1'
+          }
+        ];
+      }
+    }
+
+    for (const certification of donnees.certifications) {
+      if (!this.cv.certifications.some(existante => this.memeTexte(existante.nom, certification.nom))) {
+        this.cv.certifications = [
+          ...this.cv.certifications,
+          {
+            nom: certification.nom ?? '',
+            organisme: certification.organisme ?? '',
+            annee: certification.annee ?? ''
+          }
+        ];
+      }
+    }
+
+    this.enregistrerEtape(() => {
+      const scoreApres = this.scoreGlobal;
+      const delta = scoreApres - scoreAvant;
+
+      this.message = {
+        text: delta > 0
+          ? `CV mis à jour avec succès ✨ Votre score est passé de ${scoreAvant} à ${scoreApres} (+${delta} points)`
+          : 'CV mis à jour avec succès ✨',
+        type: 'success'
+      };
+    });
+  }
+
+  private formaterListePuces(lignes: string[] | undefined): string {
+    return (lignes ?? [])
+      .filter(ligne => ligne && ligne.trim().length > 0)
+      .map(ligne => `- ${ligne.trim()}`)
+      .join('\n');
+  }
+
+  private memeTexte(a: string, b: string): boolean {
+    return a.trim().toLocaleLowerCase('fr-FR') === b.trim().toLocaleLowerCase('fr-FR');
+  }
+
+  ameliorerDescriptionExperience(index: number): void {
+    const experience = this.cv.experiences[index];
+
+    if (!experience?.description) {
+      return;
+    }
+
+    this.ameliorationsExperience[index] = { chargement: true, erreur: null, original: experience.description, suggestion: '' };
+
+    const contexte = [experience.poste, experience.entreprise].filter(Boolean).join(' chez ');
+
+    this.cvAiService.ameliorerTexte(experience.description, contexte).subscribe({
+      next: reponse => {
+        this.ameliorationsExperience[index] = {
+          chargement: false,
+          erreur: null,
+          original: reponse.original,
+          suggestion: reponse.suggestion
+        };
+        this.changeDetector.detectChanges();
+      },
+      error: () => {
+        this.ameliorationsExperience[index] = {
+          chargement: false,
+          erreur: "Impossible d'améliorer ce texte pour le moment.",
+          original: experience.description,
+          suggestion: ''
+        };
+        this.changeDetector.detectChanges();
+      }
+    });
+  }
+
+  utiliserAmeliorationExperience(index: number): void {
+    const etat = this.ameliorationsExperience[index];
+
+    if (!etat) {
+      return;
+    }
+
+    this.cv.experiences[index].description = etat.suggestion;
+    delete this.ameliorationsExperience[index];
+  }
+
+  fermerAmeliorationExperience(index: number): void {
+    delete this.ameliorationsExperience[index];
+  }
+
+  ameliorerDescriptionFormation(index: number): void {
+    const formation = this.cv.formations[index];
+
+    if (!formation?.description) {
+      return;
+    }
+
+    this.ameliorationsFormation[index] = { chargement: true, erreur: null, original: formation.description, suggestion: '' };
+
+    const contexte = [formation.diplome, formation.etablissement].filter(Boolean).join(' - ');
+
+    this.cvAiService.ameliorerTexte(formation.description, contexte).subscribe({
+      next: reponse => {
+        this.ameliorationsFormation[index] = {
+          chargement: false,
+          erreur: null,
+          original: reponse.original,
+          suggestion: reponse.suggestion
+        };
+        this.changeDetector.detectChanges();
+      },
+      error: () => {
+        this.ameliorationsFormation[index] = {
+          chargement: false,
+          erreur: "Impossible d'améliorer ce texte pour le moment.",
+          original: formation.description,
+          suggestion: ''
+        };
+        this.changeDetector.detectChanges();
+      }
+    });
+  }
+
+  utiliserAmeliorationFormation(index: number): void {
+    const etat = this.ameliorationsFormation[index];
+
+    if (!etat) {
+      return;
+    }
+
+    this.cv.formations[index].description = etat.suggestion;
+    delete this.ameliorationsFormation[index];
+  }
+
+  fermerAmeliorationFormation(index: number): void {
+    delete this.ameliorationsFormation[index];
+  }
+
+  genererRealisationsExperience(index: number): void {
+    const experience = this.cv.experiences[index];
+
+    if (!experience) {
+      return;
+    }
+
+    this.bulletsExperience[index] = { chargement: true, erreur: null, bullets: [] };
+
+    this.cvAiService.genererRealisations(experience.poste, experience.entreprise, experience.description).subscribe({
+      next: reponse => {
+        this.bulletsExperience[index] = { chargement: false, erreur: null, bullets: reponse.bullets };
+        this.changeDetector.detectChanges();
+      },
+      error: () => {
+        this.bulletsExperience[index] = {
+          chargement: false,
+          erreur: 'Impossible de générer des réalisations pour le moment.',
+          bullets: []
+        };
+        this.changeDetector.detectChanges();
+      }
+    });
+  }
+
+  utiliserBulletsExperience(index: number): void {
+    const etat = this.bulletsExperience[index];
+
+    if (!etat) {
+      return;
+    }
+
+    const lignes = etat.bullets.map(point => `- ${point}`).join('\n');
+    const experience = this.cv.experiences[index];
+
+    experience.description = experience.description ? `${experience.description}\n${lignes}` : lignes;
+    delete this.bulletsExperience[index];
+  }
+
+  fermerBulletsExperience(index: number): void {
+    delete this.bulletsExperience[index];
+  }
+
+  corrigerConseil(etape: number): void {
+    this.allerAuStep(etape);
+  }
+
+  // --- Confirmation avant suppression ---
+
+  demanderSuppressionExperience(index: number): void {
+    const experience = this.cv.experiences[index];
+    const label = experience?.poste?.trim() || `Expérience n°${index + 1}`;
+    this.elementASupprimer = { type: 'experience', index, label };
+  }
+
+  demanderSuppressionFormation(index: number): void {
+    const formation = this.cv.formations[index];
+    const label = formation?.diplome?.trim() || `Formation n°${index + 1}`;
+    this.elementASupprimer = { type: 'formation', index, label };
+  }
+
+  demanderSuppressionCompetence(index: number): void {
+    const competence = this.cv.competences[index];
+    const label = competence?.nom?.trim() || `Compétence n°${index + 1}`;
+    this.elementASupprimer = { type: 'competence', index, label };
+  }
+
+  demanderSuppressionProjet(index: number): void {
+    const projet = this.cv.projets[index];
+    const label = projet?.titre?.trim() || `Projet n°${index + 1}`;
+    this.elementASupprimer = { type: 'projet', index, label };
+  }
+
+  demanderSuppressionLangue(index: number): void {
+    const langue = this.cv.langues[index];
+    const label = langue?.langue?.trim() || `Langue n°${index + 1}`;
+    this.elementASupprimer = { type: 'langue', index, label };
+  }
+
+  demanderSuppressionCertification(index: number): void {
+    const certification = this.cv.certifications[index];
+    const label = certification?.nom?.trim() || `Certification n°${index + 1}`;
+    this.elementASupprimer = { type: 'certification', index, label };
+  }
+
+  get messageConfirmationSuppression(): string {
+    return this.elementASupprimer
+      ? `Voulez-vous vraiment supprimer « ${this.elementASupprimer.label} » ? Cette action est irréversible.`
+      : '';
+  }
+
+  annulerSuppression(): void {
+    this.elementASupprimer = null;
+  }
+
+  confirmerSuppression(): void {
+    const suppression = this.elementASupprimer;
+
+    if (!suppression) {
+      return;
+    }
+
+    switch (suppression.type) {
+      case 'experience':
+        this.supprimerExperience(suppression.index);
+        break;
+      case 'formation':
+        this.supprimerFormation(suppression.index);
+        break;
+      case 'competence':
+        this.supprimerCompetence(suppression.index);
+        break;
+      case 'projet':
+        this.supprimerProjet(suppression.index);
+        break;
+      case 'langue':
+        this.supprimerLangue(suppression.index);
+        break;
+      case 'certification':
+        this.supprimerCertification(suppression.index);
+        break;
+    }
+
+    this.elementASupprimer = null;
   }
 }

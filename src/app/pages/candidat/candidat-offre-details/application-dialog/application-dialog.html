@@ -1,0 +1,122 @@
+<div class="app-dialog-backdrop" *ngIf="open" (click)="fermer()" aria-hidden="true"></div>
+
+<section
+  class="app-dialog"
+  *ngIf="open"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Candidature">
+
+  <header class="app-dialog-header">
+    <strong>{{ succes ? 'Candidature envoyée' : 'Votre candidature' }}</strong>
+    <button type="button" class="app-dialog-close" (click)="fermer()" aria-label="Fermer">✕</button>
+  </header>
+
+  <!-- Succès -->
+  <div class="app-dialog-body app-success" *ngIf="succes">
+    <span class="app-success-icon" aria-hidden="true">🎉</span>
+    <h3>Candidature envoyée !</h3>
+    <p>Votre candidature pour le poste de <strong>{{ offre.titre }}</strong> chez <strong>{{ offre.entreprise }}</strong> a bien été envoyée.</p>
+    <div class="app-success-actions">
+      <a routerLink="/candidat/mes-candidatures" class="btn btn-primary" (click)="fermer()">Voir mes candidatures</a>
+      <a routerLink="/candidat/offres" class="btn btn-outline-primary" (click)="fermer()">Découvrir d'autres offres</a>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!succes">
+    <div class="app-dialog-steps">
+      <span [class.active]="etape >= 1" [class.done]="etape > 1">1</span>
+      <span [class.active]="etape >= 2" [class.done]="etape > 2">2</span>
+      <span [class.active]="etape >= 3" [class.done]="etape > 3">3</span>
+      <span [class.active]="etape >= 4">4</span>
+    </div>
+
+    <div class="app-dialog-body">
+
+      <!-- Étape 1 : résumé -->
+      <div *ngIf="etape === 1">
+        <h4 class="app-step-title">Résumé de l'offre</h4>
+        <div class="app-summary-card">
+          <strong>{{ offre.titre }}</strong>
+          <span>{{ offre.entreprise }}</span>
+          <small>{{ offre.lieu }} <ng-container *ngIf="offre.typeContrat">· {{ offre.typeContrat }}</ng-container></small>
+        </div>
+
+        <h4 class="app-step-title">CV sélectionné</h4>
+        <div class="app-summary-card" *ngIf="!chargementCv">
+          <strong>CV {{ utilisateurNom }}</strong>
+          <span>Score : {{ scoreCv }}/100</span>
+          <a routerLink="/candidat/profil" class="app-link" (click)="fermer()">Voir mon CV →</a>
+        </div>
+        <p *ngIf="chargementCv" class="app-loading-text">Chargement de votre CV…</p>
+      </div>
+
+      <!-- Étape 2 : checklist -->
+      <div *ngIf="etape === 2">
+        <h4 class="app-step-title">Avant de postuler</h4>
+        <ul class="app-checklist">
+          <li *ngFor="let item of checklist" [class.warn]="item.avertissement && !item.fait">
+            <span aria-hidden="true">{{ item.fait ? '✓' : (item.avertissement ? '⚠' : '✕') }}</span>
+            {{ item.label }}
+          </li>
+        </ul>
+
+        <p class="app-checklist-hint" *ngIf="!checklistOk">
+          Certaines informations de votre profil sont incomplètes. Vous pouvez continuer, mais un profil complet augmente vos chances.
+        </p>
+      </div>
+
+      <!-- Étape 3 : message -->
+      <div *ngIf="etape === 3">
+        <h4 class="app-step-title">Message au recruteur</h4>
+        <textarea
+          class="form-control"
+          rows="6"
+          name="messageCandidature"
+          [(ngModel)]="message"
+          placeholder="Présentez brièvement votre motivation..."></textarea>
+        <small class="app-optional-hint">Facultatif — vous pouvez laisser ce champ vide.</small>
+      </div>
+
+      <!-- Étape 4 : récapitulatif -->
+      <div *ngIf="etape === 4">
+        <h4 class="app-step-title">Vérifiez votre candidature</h4>
+
+        <div class="app-recap-row">
+          <span>Offre</span>
+          <strong>{{ offre.titre }} · {{ offre.entreprise }}</strong>
+        </div>
+        <div class="app-recap-row">
+          <span>CV</span>
+          <strong>CV {{ utilisateurNom }} ({{ scoreCv }}/100)</strong>
+        </div>
+        <div class="app-recap-row">
+          <span>Message</span>
+          <strong>{{ message.trim() || 'Aucun message' }}</strong>
+        </div>
+
+        <div class="app-dialog-error" *ngIf="erreurEnvoi">{{ erreurEnvoi }}</div>
+      </div>
+    </div>
+
+    <footer class="app-dialog-footer">
+      <button type="button" class="btn btn-link" *ngIf="etape > 1" (click)="etapePrecedente()">← Précédent</button>
+      <span class="app-footer-spacer"></span>
+
+      <button type="button" class="btn btn-outline-primary" *ngIf="etape < 4" (click)="fermer()">Annuler</button>
+
+      <button type="button" class="btn btn-primary" *ngIf="etape < 4" (click)="etapeSuivante()">
+        Continuer →
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        *ngIf="etape === 4"
+        [disabled]="envoiEnCours"
+        (click)="envoyerCandidature()">
+        {{ envoiEnCours ? 'Envoi en cours…' : 'Envoyer ma candidature' }}
+      </button>
+    </footer>
+  </ng-container>
+</section>

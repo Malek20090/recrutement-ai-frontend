@@ -1,0 +1,61 @@
+.cv-ai-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1040;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--primary-gradient);
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--primary) 45%, transparent), 0 2px 8px rgba(0, 0, 0, 0.12);
+  animation: cv-ai-fab-pulse 2.6s ease-in-out infinite;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cv-ai-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--primary) 55%, transparent), 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.cv-ai-fab:focus-visible {
+  outline: 3px solid var(--primary-soft, rgba(255, 255, 255, 0.6));
+  outline-offset: 3px;
+}
+
+.cv-ai-fab.is-open {
+  animation: none;
+}
+
+.cv-ai-fab-icon {
+  display: inline-flex;
+  font-size: 1.05rem;
+}
+
+@keyframes cv-ai-fab-pulse {
+  0%, 100% {
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--primary) 45%, transparent), 0 0 0 0 color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--primary) 45%, transparent), 0 0 0 10px transparent;
+  }
+}
+
+@media (max-width: 640px) {
+  .cv-ai-fab {
+    right: 16px;
+    bottom: 16px;
+    padding: 14px;
+  }
+
+  .cv-ai-fab-label {
+    display: none;
+  }
+}

@@ -770,6 +770,40 @@
   background: var(--border-color);
 }
 
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--danger);
+  background-image: none;
+  box-shadow: none;
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+.ai-toolbar-btn {
+  min-width: auto !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  background: var(--primary-soft, color-mix(in srgb, var(--primary) 14%, transparent)) !important;
+  color: var(--primary) !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.ai-toolbar-btn:hover:not(:disabled) {
+  background: var(--primary) !important;
+  color: #FFFFFF !important;
+}
+
+.ai-toolbar-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .cv-section textarea.form-control {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
@@ -1722,6 +1756,24 @@
 .conseil-badge.important {
   background: color-mix(in srgb, var(--danger) 14%, var(--card-bg));
   color: var(--danger);
+}
+
+.conseil-corriger {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.conseil-corriger:hover {
+  background: var(--primary);
+  color: #FFFFFF;
 }
 
 .conseil-badge.suggestion {

@@ -13,14 +13,30 @@ import {
 
 import { environment } from '../../../environments/environment';
 import {
+  EntrepriseInfo,
+  LangueRequise,
+  MatchResult,
+  ModeTravail,
   Offre,
   StatutOffre
 } from '../../shared/components/models/offre.model';
 
+interface EntrepriseApi {
+  id?: number;
+  nom?: string;
+  logoUrl?: string | null;
+  secteur?: string | null;
+  siteWeb?: string | null;
+  localisation?: string | null;
+  description?: string | null;
+  taille?: string | null;
+  anneeCreation?: number | null;
+}
+
 interface OffreApi {
   id?: number;
   titre?: string;
-  entreprise?: string;
+  entreprise?: string | EntrepriseApi;
   lieu?: string;
   ville?: string;
   salaire?: number | string;
@@ -37,7 +53,23 @@ interface OffreApi {
   datePublication?: string | null;
   publieLe?: string | null;
   publishedAt?: string | null;
+  salaireMin?: number | null;
+  salaireMax?: number | null;
+  modeTravail?: string | null;
+  niveauExperience?: string | null;
+  experienceMinAnnees?: number | null;
+  niveauEtudes?: string | null;
+  responsabilites?: string[];
+  prerequis?: string[];
+  competencesObligatoires?: string[];
+  competencesSouhaitees?: string[];
+  languesRequises?: LangueRequise[];
+  avantages?: string[];
+  dateExpiration?: string | null;
+  reference?: string | null;
 }
+
+const DELAI_MS = 10000;
 
 @Injectable({
   providedIn: 'root'
@@ -53,7 +85,7 @@ export class OffreService {
     return this.http
       .get<OffreApi[]>(this.apiUrl)
       .pipe(
-        timeout(10000),
+        timeout(DELAI_MS),
         map(offres =>
           offres.map(offre => this.depuisApi(offre))
         )
@@ -64,7 +96,7 @@ export class OffreService {
     return this.http
       .get<OffreApi>(`${this.apiUrl}/${id}`)
       .pipe(
-        timeout(10000),
+        timeout(DELAI_MS),
         map(offre => this.depuisApi(offre)),
         catchError((erreur: HttpErrorResponse) => {
           if (erreur.status === 405) {
@@ -76,6 +108,39 @@ export class OffreService {
       );
   }
 
+  getSimilaires(id: number): Observable<Offre[]> {
+    return this.http
+      .get<OffreApi[]>(`${this.apiUrl}/${id}/similar`)
+      .pipe(
+        timeout(DELAI_MS),
+        map(offres => offres.map(offre => this.depuisApi(offre)))
+      );
+  }
+
+  getMatch(id: number): Observable<MatchResult> {
+    return this.http
+      .get<MatchResult>(`${this.apiUrl}/${id}/match`)
+      .pipe(timeout(DELAI_MS));
+  }
+
+  getIdsSauvegardes(): Observable<number[]> {
+    return this.http
+      .get<number[]>(`${this.apiUrl}/sauvegardees`)
+      .pipe(timeout(DELAI_MS));
+  }
+
+  sauvegarder(id: number): Observable<void> {
+    return this.http
+      .post<void>(`${this.apiUrl}/${id}/save`, {})
+      .pipe(timeout(DELAI_MS));
+  }
+
+  retirerSauvegarde(id: number): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/${id}/save`)
+      .pipe(timeout(DELAI_MS));
+  }
+
   ajouter(offre: Offre): Observable<Offre> {
     const payload = this.versApi(offre);
 
@@ -85,7 +150,7 @@ export class OffreService {
         payload
       )
       .pipe(
-        timeout(10000),
+        timeout(DELAI_MS),
         map(offreCreee =>
           this.depuisApi(offreCreee ?? payload)
         )
@@ -104,7 +169,7 @@ export class OffreService {
         payload
       )
       .pipe(
-        timeout(10000),
+        timeout(DELAI_MS),
         map(offreModifiee =>
           this.depuisApi(offreModifiee ?? payload)
         )
@@ -114,7 +179,7 @@ export class OffreService {
   supprimer(id: number): Observable<void> {
     return this.http
       .delete<void>(`${this.apiUrl}/${id}`)
-      .pipe(timeout(10000));
+      .pipe(timeout(DELAI_MS));
   }
 
   rechercher(titre: string): Observable<Offre[]> {
@@ -123,7 +188,7 @@ export class OffreService {
         `${this.apiUrl}/recherche?titre=${encodeURIComponent(titre)}`
       )
       .pipe(
-        timeout(10000),
+        timeout(DELAI_MS),
         map(offres =>
           offres.map(offre => this.depuisApi(offre))
         )
@@ -150,11 +215,12 @@ export class OffreService {
 
   private depuisApi(offre: OffreApi): Offre {
     const titre = offre.titre ?? '';
+    const entrepriseInfo = this.depuisEntreprise(offre.entreprise);
 
     return {
       id: offre.id,
       titre,
-      entreprise: offre.entreprise ?? '',
+      entreprise: entrepriseInfo.nom,
       lieu: offre.lieu ?? offre.ville ?? '',
       salaire:
         offre.salaire === undefined ||
@@ -180,7 +246,45 @@ export class OffreService {
         offre.datePublication ??
         offre.publieLe ??
         offre.publishedAt ??
-        null
+        null,
+      entrepriseInfo,
+      salaireMin: offre.salaireMin ?? null,
+      salaireMax: offre.salaireMax ?? null,
+      modeTravail: (offre.modeTravail as ModeTravail) ?? null,
+      niveauExperience: offre.niveauExperience ?? null,
+      experienceMinAnnees: offre.experienceMinAnnees ?? null,
+      niveauEtudes: offre.niveauEtudes ?? null,
+      responsabilites: offre.responsabilites ?? [],
+      prerequis: offre.prerequis ?? [],
+      competencesObligatoires: offre.competencesObligatoires ?? [],
+      competencesSouhaitees: offre.competencesSouhaitees ?? [],
+      languesRequises: offre.languesRequises ?? [],
+      avantages: offre.avantages ?? [],
+      dateExpiration: offre.dateExpiration ?? null,
+      reference: offre.reference ?? null,
+      nombreCandidatures: offre.nombreCandidatures ?? offre.candidatures ?? 0
+    };
+  }
+
+  private depuisEntreprise(entreprise: string | EntrepriseApi | undefined): EntrepriseInfo {
+    if (!entreprise) {
+      return { nom: '' };
+    }
+
+    if (typeof entreprise === 'string') {
+      return { nom: entreprise };
+    }
+
+    return {
+      id: entreprise.id,
+      nom: entreprise.nom ?? '',
+      logoUrl: entreprise.logoUrl ?? null,
+      secteur: entreprise.secteur ?? null,
+      siteWeb: entreprise.siteWeb ?? null,
+      localisation: entreprise.localisation ?? null,
+      description: entreprise.description ?? null,
+      taille: entreprise.taille ?? null,
+      anneeCreation: entreprise.anneeCreation ?? null
     };
   }
 
@@ -218,11 +322,7 @@ export class OffreService {
       return 'ACTIVE';
     }
 
-    const valeur = statut
-      .trim()
-      .toLocaleLowerCase('fr-FR')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
+    const valeur = this.retirerAccents(statut);
 
     if (valeur.includes('brouillon')) {
       return 'BROUILLON';
@@ -318,10 +418,22 @@ export class OffreService {
   }
 
   private normaliserTexte(texte: string): string {
-    return texte
-      .trim()
-      .toLocaleLowerCase('fr-FR')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
+    return this.retirerAccents(texte);
+  }
+
+  private retirerAccents(texte: string): string {
+    const decompose = texte.trim().toLocaleLowerCase('fr-FR').normalize('NFD');
+    let resultat = '';
+
+    for (const caractere of decompose) {
+      const code = caractere.charCodeAt(0);
+      const estMarqueCombinatoire = code >= 0x0300 && code <= 0x036f;
+
+      if (!estMarqueCombinatoire) {
+        resultat += caractere;
+      }
+    }
+
+    return resultat;
   }
 }
