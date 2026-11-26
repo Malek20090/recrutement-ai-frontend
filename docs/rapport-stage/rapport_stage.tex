@@ -1,0 +1,884 @@
+\documentclass[a4paper,12pt,oneside]{report}
+
+% ===================== PACKAGES =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french,provide=*]{babel}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,shapes.symbols,shapes.multipart,calc,fit,backgrounds}
+\usepackage{pgf-umlsd}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{ragged2e}
+
+\definecolor{primaryblue}{RGB}{22,60,120}
+\definecolor{accentgreen}{RGB}{16,124,90}
+\definecolor{todored}{RGB}{190,20,20}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primaryblue,
+  citecolor=primaryblue,
+  urlcolor=accentgreen,
+  pdftitle={Rapport de stage - Plateforme de recrutement intelligente},
+  pdfauthor={Mohamed Malek Tebini}
+}
+
+\onehalfspacing
+\setlength{\parskip}{4pt}
+
+% ---- Titres de chapitres/sections ----
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Large\color{primaryblue}}
+  {\chaptertitlename\ \thechapter}{10pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{25pt}
+
+\titleformat{\section}
+  {\normalfont\bfseries\large\color{primaryblue}}{\Roman{section}.}{6pt}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries\normalsize\color{primaryblue}}{\arabic{subsection}.}{6pt}{}
+
+% ---- En-têtes / pieds de page ----
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\small\itshape Rapport de stage -- Al Ryeda Consulting}
+\fancyhead[R]{\small\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+
+% ---- Commande pour signaler une information manquante ----
+\newcommand{\aremplir}[1]{\textcolor{todored}{\textbf{[À COMPLÉTER : #1]}}}
+
+% ---- Ordinaux (1er, 3eme, ...) : equivalent de \up de frenchb, sans en dependre ----
+\providecommand{\up}[1]{\textsuperscript{#1}}
+
+% ---- Capture d'écran réelle ----
+\newcommand{\capture}[2]{%
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.95\textwidth]{captures/#1}}
+    \caption{#2}
+  \end{figure}
+}
+
+% ---- Emplacement réservé pour une capture d'écran réelle ----
+\newcommand{\captureplaceholder}[3]{%
+  \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+      \draw[dashed, thick, gray, rounded corners] (0,0) rectangle (#2,#3);
+      \node[align=center, text width=#2 cm-1cm, gray] at (#2/2,#3/2)
+        {\footnotesize\itshape Capture d'écran à insérer :\\ #1};
+    \end{tikzpicture}
+    \caption{#1}
+  \end{figure}
+}
+
+% ===================== DOCUMENT =====================
+\begin{document}
+
+% --------------------------------------------------------
+% PAGE DE GARDE
+% --------------------------------------------------------
+\begin{titlepage}
+\centering
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[primaryblue, line width=2pt] ($(current page.north west)+(1.2,-1.2)$) rectangle ($(current page.south east)+(-1.2,1.2)$);
+\end{tikzpicture}
+
+\vspace*{0.4cm}
+
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \includegraphics[height=2.2cm]{logos/logo_ryeda.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \includegraphics[height=2.2cm]{logos/logo_esprit.jpg}
+\end{minipage}
+
+\vspace{0.4cm}
+{\small\itshape École Supérieure Privée d'Ingénierie et de Technologies (ESPRIT)\par}
+{\small Cycle Ingénieur -- 3\up{ème} année\par}
+
+\vspace{0.9cm}
+{\Large\bfseries\color{primaryblue} RAPPORT DE STAGE D'ÉTÉ\par}
+\vspace{0.3cm}
+{\large En vue de l'obtention du Diplôme National d'Ingénieur\par}
+
+\vspace{0.8cm}
+\rule{0.8\textwidth}{0.6pt}\par
+\vspace{0.3cm}
+{\LARGE\bfseries Conception et développement d'une plateforme\\ de recrutement intelligente\par}
+\vspace{0.3cm}
+\rule{0.8\textwidth}{0.6pt}\par
+
+\vspace{0.9cm}
+\begin{minipage}{0.48\textwidth}
+  \raggedright
+  \textbf{Élaboré par :}\\
+  Mohamed Malek Tebini
+\end{minipage}
+\begin{minipage}{0.48\textwidth}
+  \raggedleft
+  \textbf{Encadré par :}\\
+  M. Mortadha Bouazizi (Al Ryeda Consulting)
+\end{minipage}
+
+\vspace{0.9cm}
+{\large Organisme d'accueil : \textbf{Al Ryeda Consulting}\par}
+{\small H-1-6 Espace Tunis, Montplaisir -- \url{https://ryeda.com/}\par}
+
+\vspace{0.5cm}
+{\large Stage effectué du 1\up{er} juillet au 15 août 2026\par}
+
+\vfill
+{\large Année universitaire : 2025 -- 2026\par}
+\end{titlepage}
+
+\newpage
+\pagenumbering{roman}
+
+% --------------------------------------------------------
+% TABLE DES MATIERES / FIGURES / TABLEAUX
+% --------------------------------------------------------
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% --------------------------------------------------------
+% DEDICACES
+% --------------------------------------------------------
+\chapter*{Dédicaces}
+\addcontentsline{toc}{chapter}{Dédicaces}
+
+\begin{center}\textit{Je dédie ce modeste travail...}\end{center}
+
+\textbf{\textit{À mes chers parents,}}
+
+\textit{Aucun mot ne saurait exprimer le respect, l'amour et la reconnaissance que je vous porte pour tous les sacrifices consentis pour mon éducation et mon bien-être. Que ce travail soit le témoignage de ma profonde gratitude.}
+
+\textbf{\textit{À ma famille et mes proches,}}
+
+\textit{En témoignage de mon affection et de ma reconnaissance pour votre soutien constant tout au long de mon parcours.}
+
+\textbf{\textit{À mes amis,}}
+
+\textit{En souvenir des moments partagés et de vos encouragements.}
+
+\textbf{\textit{À toute personne ayant contribué, de près ou de loin, à l'aboutissement de ce travail.}}
+
+\clearpage
+
+% --------------------------------------------------------
+% REMERCIEMENTS
+% --------------------------------------------------------
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+Avant tout développement, il me paraît opportun de commencer ce rapport par des remerciements à tous ceux qui ont contribué, de près ou de loin, à l'aboutissement de ce stage.
+
+Je tiens tout d'abord à exprimer ma sincère gratitude à mon encadrant, \textbf{M. Mortadha Bouazizi}, pour la confiance qu'il m'a accordée, sa disponibilité, ses conseils avisés et le temps qu'il a consacré à orienter mon travail tout au long de ce stage.
+
+J'adresse également mes vifs remerciements à \textbf{M. Ikbel Daai}, gérant d'\textbf{Al Ryeda Consulting}, pour m'avoir accueilli au sein de son entreprise et offert l'opportunité d'effectuer ce stage.
+
+Mes remerciements vont aussi à toute l'équipe d'Al Ryeda Consulting pour leur accueil et leur esprit collaboratif tout au long de cette expérience professionnelle.
+
+Je tiens également à remercier l'ensemble du corps professoral et administratif de l'ESPRIT pour la qualité de la formation dispensée durant ce cycle d'ingénieur, ainsi que toute personne ayant, de près ou de loin, contribué à la réussite de ce travail.
+
+Enfin, je remercie les membres du jury qui me font l'honneur d'évaluer ce travail.
+
+\clearpage
+
+% --------------------------------------------------------
+% INTRODUCTION GENERALE
+% --------------------------------------------------------
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\pagenumbering{arabic}
+
+Le stage occupe une place centrale dans la formation d'ingénieur : il permet de confronter les connaissances théoriques acquises durant le cursus à la réalité du monde professionnel, et de développer une première expérience concrète de la vie en entreprise.
+
+C'est dans ce cadre que s'inscrit le stage d'été effectué au sein de la société \textbf{Al Ryeda Consulting}, cabinet de conseil tunisien fondé en 2017, actif dans le conseil, la formation professionnelle et les services aux entreprises. Ce stage, d'une durée d'un mois et demi (du 1\up{er} juillet au 15 août), a été l'occasion de participer à la conception et au développement d'une plateforme de recrutement intelligente, destinée à mettre en relation candidats, recruteurs et managers autour d'un système de matching assisté par intelligence artificielle.
+
+Le recrutement traditionnel repose encore largement sur un tri manuel des candidatures, chronophage et peu précis, aussi bien pour les recruteurs submergés de CV que pour les candidats qui peinent à identifier les offres correspondant réellement à leur profil. La plateforme développée durant ce stage vise à répondre à ce constat en combinant une gestion classique des offres et des candidatures avec des fonctionnalités d'intelligence artificielle (matching candidat/offre, analyse automatique de CV) et une authentification moderne et sécurisée (connexion classique, Google, Facebook, biométrie, CAPTCHA).
+
+Ce rapport est organisé selon la structure suivante :
+
+Le premier chapitre, \textit{« Contexte du projet »}, présente l'entreprise d'accueil, dresse un état de l'art des solutions de recrutement existantes, expose la problématique traitée ainsi que la solution proposée, et précise la méthodologie de travail adoptée.
+
+Le deuxième chapitre, \textit{« Sprint 0 : Analyse et spécification des besoins »}, détaille les besoins fonctionnels et non fonctionnels du système, le backlog produit, les acteurs identifiés, ainsi que l'architecture logicielle et l'environnement technique retenus.
+
+Les trois chapitres suivants présentent respectivement les trois sprints de réalisation : l'authentification et la sécurité (Sprint 1), la gestion des offres et des candidatures (Sprint 2), puis le matching par intelligence artificielle et les statistiques (Sprint 3). Chacun de ces chapitres décrit le backlog du sprint concerné, sa conception et sa réalisation.
+
+Le rapport se termine par une conclusion générale qui revient sur le travail accompli et propose des perspectives d'amélioration.
+
+% ============================================================
+% CHAPITRE 1 : CONTEXTE DU PROJET
+% ============================================================
+\chapter{Contexte du projet}
+
+Ce premier chapitre présente le cadre général du stage. Il commence par une présentation de l'organisme d'accueil, Al Ryeda Consulting, puis dresse une étude de l'existant portant sur les solutions de recrutement actuelles, avant d'exposer la problématique traitée, la solution proposée, la méthodologie de travail adoptée et le langage de modélisation utilisé tout au long du projet.
+
+\section{Présentation de l'organisme d'accueil}
+
+\subsection{Présentation générale}
+
+\textbf{Al Ryeda Consulting} est un cabinet de conseil tunisien fondé en 2017. L'entreprise réunit un groupe pluridisciplinaire de spécialistes et d'experts intervenant principalement dans trois domaines complémentaires : le \textbf{conseil}, la \textbf{formation professionnelle} et les \textbf{services aux entreprises}. Elle accompagne ses clients dans l'amélioration de leurs performances organisationnelles et dans la montée en compétence de leurs équipes.
+
+C'est dans ce contexte que s'inscrit le développement d'un outil interne de gestion du recrutement, destiné à moderniser et à automatiser une partie du processus de mise en relation entre candidats et recruteurs, aussi bien pour les besoins propres de l'entreprise que pour ceux de ses clients.
+
+\subsection{Fiche signalétique}
+
+\begin{table}[H]
+\centering
+\caption{Fiche signalétique d'Al Ryeda Consulting}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Raison sociale} & Al Ryeda Consulting \\ \hline
+\textbf{Année de création} & 2017 \\ \hline
+\textbf{Domaine d'activité} & Consulting (Conseil, Formation, Services aux entreprises) \\ \hline
+\textbf{Adresse} & H-1-6 Espace Tunis, Montplaisir, Tunis \\ \hline
+\textbf{Téléphone} & 71 903 181 / 29 049 673 \\ \hline
+\textbf{Email} & \href{mailto:ikbel.d@ryeda.com}{ikbel.d@ryeda.com} \\ \hline
+\textbf{Site web} & \url{https://ryeda.com/} \\ \hline
+\textbf{Matricule fiscal / RNE} & 1557072/Q \\ \hline
+\textbf{Durée du stage} & 1 mois et demi (du 1\up{er} juillet au 15 août) \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Organigramme et structure de l'entreprise}
+
+Le stage s'est déroulé sous la direction de M. Ikbel Daai, gérant de l'entreprise, et sous l'encadrement de M. Mortadha Bouazizi. La figure suivante présente la position du stagiaire dans cette structure.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  poste/.style={draw=accentgreen!70!black, very thick, rounded corners=3pt, fill=accentgreen!8,
+                minimum width=6.2cm, minimum height=1.25cm, align=center, font=\small},
+  lien/.style={-{Stealth[length=2.5mm]}, thick, gray!70!black},
+  node distance=1.1cm]
+  \node[poste] (pres) {\textbf{M. Ikbel Daai}\\ Gérant};
+  \node[poste, below=of pres] (enc) {\textbf{M. Mortadha Bouazizi}\\ Encadrant du stage};
+  \node[poste, below=of enc, fill=gray!8, draw=gray!70] (stag) {\textbf{Mohamed Malek Tebini}\\ Stagiaire -- Développement web};
+  \draw[lien] (pres) -- (enc);
+  \draw[lien] (enc) -- (stag);
+\end{tikzpicture}
+\caption{Organigramme simplifié d'Al Ryeda Consulting (périmètre du stage)}
+\end{figure}
+
+\section{Étude de l'existant}
+
+\subsection{Présentation des solutions existantes}
+
+Le marché du recrutement en ligne est aujourd'hui largement dominé par des plateformes généralistes internationales ainsi que par des acteurs plus locaux. Parmi les solutions les plus utilisées, on peut citer :
+
+\textbf{LinkedIn Recruiter} : plateforme professionnelle internationale permettant aux recruteurs de publier des offres, de rechercher des profils et de gérer un vivier de candidats à grande échelle.
+
+\textbf{Indeed} : moteur de recherche d'offres d'emploi agrégeant des annonces provenant de nombreuses sources, avec un système de candidature simplifiée.
+
+\textbf{Tanitjobs / Emploi.tn} : plateformes de recrutement tunisiennes offrant la publication d'offres et le dépôt de CV, principalement orientées vers le marché local.
+
+\subsection{Étude comparative}
+
+\begin{table}[H]
+\centering
+\caption{Étude comparative des solutions existantes}
+\begin{tabularx}{\textwidth}{|p{4.2cm}|X|X|X|X|}
+\hline
+\textbf{Critère} & \textbf{LinkedIn} & \textbf{Indeed} & \textbf{Tanitjobs} & \textbf{Solution\newline proposée} \\ \hline
+Matching intelligent (IA) & Partiel & Non & Non & Oui \\ \hline
+Analyse automatique de CV & Non & Non & Non & Oui \\ \hline
+Authentification biométrique & Non & Non & Non & Oui \\ \hline
+Connexion sociale (Google/Facebook) & Oui & Oui & Non & Oui \\ \hline
+Protection anti-robot (CAPTCHA) & Oui & Oui & Non & Oui \\ \hline
+Tableaux de bord statistiques dédiés & Limité & Non & Non & Oui \\ \hline
+Adapté à un usage interne d'entreprise & Non & Non & Non & Oui \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Critique de l'existant}
+
+Les solutions généralistes présentées ci-dessus offrent une large visibilité mais restent peu adaptées à un usage interne et personnalisé : elles ne permettent pas d'exploiter des critères de matching propres à l'entreprise, offrent peu ou pas d'automatisation dans l'analyse des candidatures, et ne couvrent pas toujours les besoins spécifiques d'authentification sécurisée (connexion biométrique, protection anti-robot) attendus aujourd'hui. Le tri des candidatures y demeure, in fine, majoritairement manuel.
+
+\section{Problématique}
+
+Le processus de recrutement traditionnel repose encore largement sur une lecture manuelle des CV et des candidatures. Pour le recruteur, cela se traduit par un temps de traitement important et un risque non négligeable d'erreurs d'appréciation lorsque le volume de candidatures est élevé. Pour le candidat, l'absence de retour objectif sur l'adéquation de son profil avec une offre rend la recherche d'emploi plus longue et moins ciblée.
+
+Se pose alors la question suivante : comment concevoir une plateforme de recrutement qui automatise le rapprochement entre les profils des candidats et les offres publiées, tout en garantissant un niveau de sécurité élevé pour les comptes utilisateurs ?
+
+\section{Solution proposée}
+
+Pour répondre à cette problématique, la solution développée durant ce stage est une \textbf{plateforme web de recrutement intelligente}, structurée autour de quatre types d'utilisateurs (administrateur, recruteur, candidat, manager) et combinant :
+
+un module classique de gestion des offres d'emploi et des candidatures ;
+
+un module d'intelligence artificielle assurant le matching automatique entre le profil d'un candidat et une offre, ainsi qu'une analyse assistée du CV ;
+
+un module d'authentification moderne et sécurisée, combinant connexion classique par email/mot de passe, connexion via des fournisseurs tiers (Google, Facebook), authentification biométrique (Passkey / WebAuthn) et protection anti-robot par CAPTCHA ;
+
+un module de tableaux de bord et de statistiques, propre à chaque rôle, facilitant le suivi de l'activité de recrutement.
+
+\section{Méthodologie de travail}
+
+Le développement du projet a été mené selon la méthode agile \textbf{Scrum}. Cette méthodologie repose sur un découpage du travail en itérations courtes appelées \textit{sprints}, chacune produisant un incrément fonctionnel du produit. Elle favorise une livraison progressive, une adaptation continue aux retours obtenus et une meilleure visibilité sur l'avancement du projet, ce qui est particulièrement adapté au contexte d'un stage de courte durée.
+
+Le projet a ainsi été organisé en un sprint préliminaire (\textit{Sprint 0}), consacré à l'analyse des besoins et à la conception générale, suivi de trois sprints de réalisation portant respectivement sur l'authentification et la sécurité, la gestion des offres et des candidatures, puis le matching par intelligence artificielle et les statistiques.
+
+\section{Langage de modélisation}
+
+La conception du système s'appuie sur le langage de modélisation unifié \textbf{UML} (\textit{Unified Modeling Language}), un langage graphique standardisé permettant de représenter les différents aspects d'un système logiciel : ses acteurs et fonctionnalités (diagrammes de cas d'utilisation), sa structure statique (diagrammes de classes), ainsi que les échanges dynamiques entre ses composants (diagrammes de séquence). Ces diagrammes, utilisés tout au long de ce rapport, offrent un support de communication commun entre les différentes parties prenantes du projet.
+
+\section{Conclusion}
+
+Ce chapitre a permis de situer le cadre général du stage : l'entreprise d'accueil, le contexte du marché du recrutement, la problématique traitée ainsi que la solution envisagée. Le chapitre suivant détaille l'analyse des besoins et la conception générale de la solution, réalisées lors du Sprint 0.
+
+% ============================================================
+% CHAPITRE 2 : SPRINT 0
+% ============================================================
+\chapter{Sprint 0 : Analyse et spécification des besoins}
+
+Ce chapitre est consacré au Sprint 0 du projet, dédié à l'analyse des besoins et à la conception générale de la plateforme. Il présente les besoins fonctionnels et non fonctionnels, les acteurs du système, le backlog produit, la planification des sprints, ainsi que l'architecture logicielle et l'environnement de travail retenus.
+
+\section{Analyse des besoins}
+
+\subsection{Besoins fonctionnels}
+
+\begin{itemize}[leftmargin=1.2cm]
+  \item Permettre à un utilisateur de créer un compte et de s'authentifier par email/mot de passe, via Google, via Facebook, ou par authentification biométrique (Passkey) ;
+  \item Protéger les formulaires d'inscription et de connexion par un mécanisme CAPTCHA ;
+  \item Permettre au recruteur de publier, modifier et clôturer des offres d'emploi ;
+  \item Permettre au candidat de consulter les offres, de gérer son profil/CV et de postuler ;
+  \item Calculer automatiquement, via un module d'intelligence artificielle, un score de compatibilité (matching) entre un candidat et une offre ;
+  \item Fournir une analyse assistée du CV du candidat ;
+  \item Permettre au recruteur de gérer les candidatures reçues et de planifier des entretiens ;
+  \item Notifier les utilisateurs des évènements pertinents (nouvelle candidature, changement de statut, entretien planifié) ;
+  \item Fournir à chaque rôle (administrateur, recruteur, manager, candidat) un tableau de bord et des statistiques adaptés.
+\end{itemize}
+
+\subsection{Besoins non fonctionnels}
+
+\begin{itemize}[leftmargin=1.2cm]
+  \item \textbf{Sécurité} : mots de passe hachés, jetons JWT pour les échanges API, validation CAPTCHA côté serveur, secrets sensibles externalisés hors du code versionné ;
+  \item \textbf{Performance} : temps de réponse raisonnable des principales opérations (recherche d'offres, calcul du matching) ;
+  \item \textbf{Ergonomie} : interface claire et responsive, adaptée aux différents profils d'utilisateurs ;
+  \item \textbf{Maintenabilité} : architecture en couches, séparation claire entre le frontend et le backend, code structuré par modules métier ;
+  \item \textbf{Portabilité} : accessibilité de l'application depuis un simple navigateur web.
+\end{itemize}
+
+\section{Identification des acteurs}
+
+\begin{table}[H]
+\centering
+\caption{Acteurs du système}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Acteur} & \textbf{Rôle} \\ \hline
+Candidat & Consulte les offres, gère son profil/CV, postule, consulte son score de matching. \\ \hline
+Recruteur & Publie et gère les offres, traite les candidatures, planifie des entretiens. \\ \hline
+Manager & Supervise l'activité de recrutement et consulte les statistiques. \\ \hline
+Administrateur & Gère les comptes utilisateurs et la configuration générale de la plateforme. \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Backlog produit}
+
+\begin{table}[H]
+\centering
+\caption{Extrait du backlog produit}
+\begin{tabularx}{\textwidth}{|c|X|c|c|}
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Sprint} \\ \hline
+US01 & En tant qu'utilisateur, je veux créer un compte et m'authentifier de façon sécurisée (email, Google, Facebook, biométrie) afin d'accéder à la plateforme. & Haute & Sprint 1 \\ \hline
+US02 & En tant qu'utilisateur, je veux être protégé par un CAPTCHA lors de l'inscription et de la connexion afin d'éviter les robots. & Haute & Sprint 1 \\ \hline
+US03 & En tant que recruteur, je veux publier une offre d'emploi afin d'attirer des candidats. & Haute & Sprint 2 \\ \hline
+US04 & En tant que candidat, je veux postuler à une offre afin de soumettre ma candidature. & Haute & Sprint 2 \\ \hline
+US05 & En tant que recruteur, je veux gérer les candidatures reçues et planifier des entretiens. & Moyenne & Sprint 2 \\ \hline
+US06 & En tant que candidat, je veux connaître mon score de compatibilité avec une offre grâce à l'IA. & Haute & Sprint 3 \\ \hline
+US07 & En tant que manager, je veux consulter des statistiques sur l'activité de recrutement. & Moyenne & Sprint 3 \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Planification des sprints}
+
+Le stage s'est déroulé du lundi au vendredi : les samedis et dimanches n'ont pas été travaillés, de même que le jeudi 13 août (jour férié). Entre le 1\up{er} juillet et le 15 août 2026, cela représente \textbf{32 jours ouvrables}, répartis entre les sprints comme l'indique le tableau suivant.
+
+\begin{table}[htbp]
+\centering
+\caption{Planification des sprints}
+\begin{tabularx}{\textwidth}{|c|l|X|X|}
+\hline
+\textbf{Sprint} & \textbf{Période} & \textbf{Objectif} & \textbf{Contenu principal} \\ \hline
+Sprint 0 & \begin{tabular}[c]{@{}l@{}}01/07 -- 10/07\\(8 jours)\end{tabular} & Analyse et conception & Étude des besoins, backlog, architecture, environnement de travail \\ \hline
+Sprint 1 & \begin{tabular}[c]{@{}l@{}}13/07 -- 24/07\\(10 jours)\end{tabular} & Authentification et sécurité & Inscription/connexion, OAuth Google/Facebook, biométrie, CAPTCHA, JWT \\ \hline
+Sprint 2 & \begin{tabular}[c]{@{}l@{}}27/07 -- 07/08\\(10 jours)\end{tabular} & Offres et candidatures & Publication d'offres, candidatures, gestion des entretiens \\ \hline
+Sprint 3 & \begin{tabular}[c]{@{}l@{}}10/08 -- 14/08\\(4 jours)\end{tabular} & Matching IA et statistiques & Analyse de CV, matching candidat/offre, tableaux de bord, tests finaux et rapport \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Diagramme de cas d'utilisation global}
+
+La figure~\ref{fig:uc-global} présente le diagramme de cas d'utilisation global du système, regroupant les principales fonctionnalités accessibles à chaque acteur.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={rectangle, draw, minimum width=2.4cm, minimum height=0.9cm, align=center, fill=primaryblue!10},
+  usecase/.style={ellipse, draw, minimum width=3.6cm, minimum height=1.1cm, align=center, fill=accentgreen!8, text width=2.9cm, font=\footnotesize},
+  >=Stealth
+]
+\node[actor] (candidat) at (0,8) {Candidat};
+\node[actor] (recruteur) at (0,4) {Recruteur};
+\node[actor] (manager) at (0,0) {Manager};
+\node[actor] (admin) at (0,-4) {Administrateur};
+
+\node[draw, rounded corners, minimum width=11.5cm, minimum height=15cm] (system) at (8.5,2) {};
+\node[above] at (8.5,9.6) {\textbf{Plateforme de recrutement intelligente}};
+
+\node[usecase] (uc1) at (6,8.4) {S'authentifier\\(email/Google/\\Facebook/biométrie)};
+\node[usecase] (uc2) at (11,8.4) {Gérer son profil / CV};
+\node[usecase] (uc3) at (6,5.7) {Consulter les offres};
+\node[usecase] (uc4) at (11,5.7) {Postuler à une offre};
+\node[usecase] (uc5) at (6,3) {Publier une offre};
+\node[usecase] (uc6) at (11,3) {Gérer les candidatures};
+\node[usecase] (uc7) at (6,0.3) {Planifier un entretien};
+\node[usecase] (uc8) at (11,0.3) {Consulter le matching IA};
+\node[usecase] (uc9) at (6,-2.7) {Consulter les statistiques};
+\node[usecase] (uc10) at (11,-2.7) {Gérer les utilisateurs};
+
+\draw (candidat) -- (uc1);
+\draw (candidat) -- (uc2);
+\draw (candidat) -- (uc3);
+\draw (candidat) -- (uc4);
+\draw (candidat) -- (uc8);
+
+\draw (recruteur) -- (uc1);
+\draw (recruteur) -- (uc5);
+\draw (recruteur) -- (uc6);
+\draw (recruteur) -- (uc7);
+\draw (recruteur) -- (uc8);
+
+\draw (manager) -- (uc1);
+\draw (manager) -- (uc9);
+\draw (manager) -- (uc6);
+
+\draw (admin) -- (uc1);
+\draw (admin) -- (uc10);
+\draw (admin) -- (uc9);
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation global}
+\label{fig:uc-global}
+\end{figure}
+
+\section{Diagramme de classes}
+
+La figure~\ref{fig:class-diagram} présente un diagramme de classes simplifié des principales entités métier de l'application.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  classe/.style={rectangle split, rectangle split parts=3, draw, text width=3.6cm, font=\footnotesize, rectangle split part align={center,left,left}},
+  >=Stealth
+]
+\node[classe] (utilisateur) at (0,0) {
+  \textbf{Utilisateur}
+  \nodepart{second} id : Long\\nom : String\\prenom : String\\email : String\\motDePasse : String\\role : Role\\actif : boolean
+  \nodepart{third} s'authentifier()\\modifierProfil()
+};
+
+\node[classe] (offre) at (6.5,3) {
+  \textbf{Offre}
+  \nodepart{second} id : Long\\titre : String\\description : String\\competencesRequises : String\\datePublication : Date\\statut : String
+  \nodepart{third} publier()\\cloturer()
+};
+
+\node[classe] (candidature) at (13,0) {
+  \textbf{Candidature}
+  \nodepart{second} id : Long\\dateCandidature : Date\\statut : String\\scoreMatching : double
+  \nodepart{third} postuler()\\calculerMatching()
+};
+
+\node[classe] (entretien) at (13,-4.3) {
+  \textbf{Entretien}
+  \nodepart{second} id : Long\\dateEntretien : Date\\lieu : String\\statut : String
+  \nodepart{third} planifier()
+};
+
+\node[classe] (notification) at (0,-4.3) {
+  \textbf{Notification}
+  \nodepart{second} id : Long\\message : String\\dateEnvoi : Date\\lue : boolean
+  \nodepart{third} envoyer()
+};
+
+\draw (utilisateur) -- node[fill=white, font=\scriptsize, pos=0.35]{publie 0..*} (offre);
+\draw (offre) -- node[fill=white, font=\scriptsize, pos=0.65]{reçoit 0..*} (candidature);
+\draw (utilisateur) -- node[fill=white, font=\scriptsize, pos=0.5]{soumet 0..*} (candidature);
+\draw (candidature) -- node[fill=white, font=\scriptsize, pos=0.5]{0..1} (entretien);
+\draw (utilisateur) -- node[fill=white, font=\scriptsize, pos=0.5]{reçoit 0..*} (notification);
+\end{tikzpicture}}
+\caption{Diagramme de classes simplifié}
+\label{fig:class-diagram}
+\end{figure}
+
+\section{Architecture logicielle}
+
+L'application repose sur une architecture \textbf{3-tiers}, déclinée côté backend selon le patron \textbf{MVC} (Modèle-Vue-Contrôleur), adapté ici en architecture REST (Contrôleur-Service-Repository) :
+
+\begin{itemize}[leftmargin=1.2cm]
+  \item \textbf{Couche présentation} : application \textbf{Angular} (composants, services HTTP, formulaires réactifs), exécutée côté client dans le navigateur ;
+  \item \textbf{Couche application/métier} : API REST développée avec \textbf{Spring Boot} (contrôleurs, services métier, sécurité Spring Security/JWT) ;
+  \item \textbf{Couche données} : base de données relationnelle \textbf{MySQL}, avec gestion des migrations de schéma via \textbf{Flyway}, accédée par les repositories Spring Data JPA.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  couche/.style={rectangle, draw, rounded corners, minimum width=9cm, minimum height=1.6cm, align=center, font=\small},
+  >=Stealth
+]
+\node[couche, fill=primaryblue!12] (presentation) at (0,4) {\textbf{Couche présentation}\\Angular (composants, services, formulaires réactifs)};
+\node[couche, fill=accentgreen!12] (metier) at (0,1.5) {\textbf{Couche application / métier}\\Spring Boot -- Contrôleurs REST, Services, Spring Security (JWT, OAuth2, CAPTCHA)};
+\node[couche, fill=primaryblue!12] (donnees) at (0,-1) {\textbf{Couche données}\\MySQL + Flyway -- Repositories Spring Data JPA};
+
+\draw[<->, >=Stealth, thick] (presentation) -- node[right, font=\scriptsize]{HTTP / REST (JSON)} (metier);
+\draw[<->, >=Stealth, thick] (metier) -- node[right, font=\scriptsize]{JDBC / JPA} (donnees);
+\end{tikzpicture}
+\caption{Architecture logicielle en 3 couches}
+\end{figure}
+
+\section{Environnement de travail}
+
+\subsection{Environnement matériel}
+
+Le développement a été réalisé sur un ordinateur portable dont les caractéristiques sont résumées dans le tableau suivant.
+
+\begin{table}[H]
+\centering
+\caption{Environnement matériel utilisé}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Composant} & \textbf{Caractéristique} \\ \hline
+Modèle & Dell G15 5510 \\ \hline
+Processeur & Intel Core i5-10500H, 2,50 GHz \\ \hline
+Mémoire vive (RAM) & 8 Go (DDR4, 3200 MHz) \\ \hline
+Carte graphique & NVIDIA GeForce GTX 1650 (4 Go) et Intel UHD Graphics \\ \hline
+Stockage & SSD NVMe Samsung de 256 Go \\ \hline
+Système d'exploitation & Windows 10 Éducation N, version 22H2 (64 bits) \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Environnement logiciel}
+
+\begin{table}[H]
+\centering
+\caption{Environnement logiciel utilisé}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Outil} & \textbf{Usage} \\ \hline
+IntelliJ IDEA & Développement du backend Spring Boot \\ \hline
+Visual Studio Code & Développement du frontend Angular \\ \hline
+Angular CLI & Génération et gestion du projet Angular \\ \hline
+Maven & Gestion des dépendances et build du projet Spring Boot \\ \hline
+MySQL Workbench & Conception et administration de la base de données \\ \hline
+Postman & Test des endpoints de l'API REST \\ \hline
+Git / GitHub & Gestion de versions et travail collaboratif \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+
+Ce chapitre a permis de poser les bases du projet : besoins fonctionnels et non fonctionnels, acteurs, backlog, architecture logicielle et environnement de travail. Les trois chapitres suivants détaillent respectivement la réalisation des sprints 1, 2 et 3.
+
+% ============================================================
+% CHAPITRE 3 : SPRINT 1
+% ============================================================
+\chapter{Sprint 1 : Authentification et sécurité}
+
+Ce chapitre décrit le premier sprint de réalisation, consacré à l'authentification des utilisateurs et à la sécurisation de la plateforme.
+
+\section{Backlog du sprint}
+
+\begin{table}[H]
+\centering
+\caption{Backlog du Sprint 1}
+\begin{tabularx}{\textwidth}{|c|X|c|}
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Statut} \\ \hline
+US01 & En tant qu'utilisateur, je veux créer un compte et me connecter par email/mot de passe. & Fait \\ \hline
+US02 & En tant qu'utilisateur, je veux être protégé par un CAPTCHA lors de l'inscription et de la connexion. & Fait \\ \hline
+US08 & En tant qu'utilisateur, je veux pouvoir me connecter avec mon compte Google. & Fait \\ \hline
+US09 & En tant qu'utilisateur, je veux pouvoir me connecter avec mon compte Facebook. & Fait \\ \hline
+US10 & En tant qu'utilisateur, je veux pouvoir m'authentifier par biométrie (Passkey). & Fait \\ \hline
+US11 & En tant que système, les échanges entre le frontend et l'API doivent être sécurisés par jeton JWT. & Fait \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Conception}
+
+\subsection{Diagramme de séquence : connexion classique avec CAPTCHA}
+
+\begin{figure}[H]
+\centering
+\begin{sequencediagram}
+\newinst{candidat}{Utilisateur}
+\newinst[1]{ui}{Interface Angular}
+\newinst[2]{recaptcha}{Google reCAPTCHA}
+\newinst[2]{api}{API Spring Boot}
+
+\begin{call}{candidat}{1. Saisit email/mot de passe}{ui}{}
+\end{call}
+\mess{ui}{2. Résout le challenge CAPTCHA}{recaptcha}
+\mess{recaptcha}{3. Jeton CAPTCHA}{ui}
+\begin{call}{ui}{4. login(email, mdp, jetonCaptcha)}{api}{7. Jeton JWT}
+\mess{api}{5. Vérifie le jeton CAPTCHA}{recaptcha}
+\mess{recaptcha}{6. Résultat de la vérification}{api}
+\end{call}
+\mess{api}{8. Session authentifiée}{ui}
+\end{sequencediagram}
+\caption{Connexion classique avec vérification CAPTCHA}
+\end{figure}
+
+\subsection{Diagramme de séquence : connexion via Google OAuth}
+
+\begin{figure}[H]
+\centering
+\begin{sequencediagram}
+\newinst{candidat}{Utilisateur}
+\newinst[1]{ui}{Interface Angular}
+\newinst[2]{google}{Serveur Google OAuth}
+\newinst[2]{api}{API Spring Boot}
+
+\begin{call}{candidat}{1. Clique "Continuer avec Google"}{ui}{}
+\end{call}
+\mess{ui}{2. Redirection vers Google}{google}
+\mess{google}{3. Authentification et consentement}{candidat}
+\mess{candidat}{4. Validation}{google}
+\mess{google}{5. Code d'autorisation}{ui}
+\begin{call}{ui}{6. Transmet le code d'autorisation}{api}{7. Jeton JWT}
+\end{call}
+\mess{api}{8. Session authentifiée}{ui}
+\end{sequencediagram}
+\caption{Connexion via Google OAuth 2.0}
+\end{figure}
+
+\section{Réalisation}
+
+Cette section illustre les principaux écrans réalisés lors de ce sprint.
+
+\capture{inscription.png}{Page d'inscription -- formulaire, CAPTCHA et boutons Google/Facebook}
+
+\capture{connexion.png}{Page de connexion -- formulaire, CAPTCHA et boutons Google/Facebook/Passkey}
+
+Côté backend, le contrôle du CAPTCHA a été implémenté au niveau du service d'authentification, en vérifiant le jeton transmis par le frontend auprès de l'API Google reCAPTCHA avant de poursuivre le traitement de l'inscription ou de la connexion. Les identifiants d'application (client OAuth Google, application Facebook, clés reCAPTCHA) sont stockés en dehors du code source versionné, sous forme de variables d'environnement / propriétés externes, afin d'éviter toute exposition de secrets dans le dépôt Git.
+
+\section{Conclusion}
+
+Ce sprint a permis de mettre en place un socle d'authentification complet et sécurisé : connexion classique, connexion via des fournisseurs tiers, authentification biométrique et protection anti-robot. Le sprint suivant porte sur la gestion des offres d'emploi et des candidatures.
+
+% ============================================================
+% CHAPITRE 4 : SPRINT 2
+% ============================================================
+\chapter{Sprint 2 : Offres et candidatures}
+
+Ce chapitre présente le deuxième sprint, consacré à la gestion des offres d'emploi et des candidatures.
+
+\section{Backlog du sprint}
+
+\begin{table}[H]
+\centering
+\caption{Backlog du Sprint 2}
+\begin{tabularx}{\textwidth}{|c|X|c|}
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Statut} \\ \hline
+US03 & En tant que recruteur, je veux publier une offre d'emploi. & Fait \\ \hline
+US12 & En tant que recruteur, je veux modifier ou clôturer une offre. & Fait \\ \hline
+US04 & En tant que candidat, je veux consulter les offres et postuler. & Fait \\ \hline
+US05 & En tant que recruteur, je veux consulter et traiter les candidatures reçues. & Fait \\ \hline
+US13 & En tant que recruteur, je veux planifier un entretien avec un candidat. & Fait \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Conception}
+
+\subsection{Diagramme de cas d'utilisation}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.85\textwidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={rectangle, draw, minimum width=2.4cm, minimum height=0.9cm, align=center, fill=primaryblue!10},
+  usecase/.style={ellipse, draw, minimum width=3.8cm, minimum height=1.1cm, align=center, fill=accentgreen!8, text width=3cm, font=\footnotesize},
+  >=Stealth
+]
+\node[actor] (recruteur) at (0,3.5) {Recruteur};
+\node[actor] (candidat) at (0,-2.5) {Candidat};
+
+\node[draw, rounded corners, minimum width=10cm, minimum height=9cm] (system) at (7,0.5) {};
+\node[above] at (7,5.3) {\textbf{Gestion des offres et candidatures}};
+
+\node[usecase] (uc1) at (4.7,4) {Publier une offre};
+\node[usecase] (uc2) at (9.3,4) {Modifier / clôturer une offre};
+\node[usecase] (uc3) at (4.7,0.5) {Consulter les offres};
+\node[usecase] (uc4) at (9.3,0.5) {Postuler à une offre};
+\node[usecase] (uc5) at (4.7,-3) {Gérer les candidatures};
+\node[usecase] (uc6) at (9.3,-3) {Planifier un entretien};
+
+\draw (recruteur) -- (uc1);
+\draw (recruteur) -- (uc2);
+\draw (recruteur) -- (uc5);
+\draw (recruteur) -- (uc6);
+\draw (candidat) -- (uc3);
+\draw (candidat) -- (uc4);
+\end{tikzpicture}}
+\caption{Cas d'utilisation -- Offres et candidatures}
+\end{figure}
+
+\subsection{Diagramme de séquence : postuler à une offre}
+
+\begin{figure}[H]
+\centering
+\begin{sequencediagram}
+\newinst{candidat}{Candidat}
+\newinst[1]{ui}{Interface Angular}
+\newinst[2]{api}{API Spring Boot}
+\newinst[2]{db}{Base de données}
+
+\begin{call}{candidat}{1. Consulte une offre}{ui}{}
+\end{call}
+\begin{call}{candidat}{2. Clique "Postuler"}{ui}{}
+\begin{call}{ui}{3. POST /candidatures}{api}{6. Confirmation}
+\begin{call}{api}{4. Enregistre la candidature}{db}{5. OK}
+\end{call}
+\end{call}
+\end{call}
+\mess{ui}{7. Affiche la confirmation}{candidat}
+\end{sequencediagram}
+\caption{Postuler à une offre}
+\end{figure}
+
+\section{Réalisation}
+
+\capture{offres_candidat.png}{Liste des offres d'emploi (vue candidat)}
+
+\capture{form_offre.png}{Formulaire de publication d'une offre en plusieurs étapes (vue recruteur)}
+
+\capture{candidatures_recruteur.png}{Tableau de gestion des candidatures (vue recruteur)}
+
+\section{Conclusion}
+
+Ce sprint a permis de mettre en place le cœur métier de la plateforme : publication des offres, candidature et suivi des candidatures. Le dernier sprint aborde le matching par intelligence artificielle et les statistiques.
+
+% ============================================================
+% CHAPITRE 5 : SPRINT 3
+% ============================================================
+\chapter{Sprint 3 : Matching IA et statistiques}
+
+Ce chapitre présente le troisième et dernier sprint de réalisation, portant sur le module d'intelligence artificielle et les tableaux de bord statistiques.
+
+\section{Backlog du sprint}
+
+\begin{table}[H]
+\centering
+\caption{Backlog du Sprint 3}
+\begin{tabularx}{\textwidth}{|c|X|c|}
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Statut} \\ \hline
+US06 & En tant que candidat, je veux connaître mon score de compatibilité avec une offre grâce à l'IA. & Fait \\ \hline
+US14 & En tant que candidat, je veux obtenir une analyse assistée de mon CV. & Fait \\ \hline
+US07 & En tant que manager, je veux consulter des statistiques sur l'activité de recrutement. & Fait \\ \hline
+US15 & En tant qu'administrateur, je veux disposer d'un tableau de bord global de la plateforme. & Fait \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Conception}
+
+\subsection{Diagramme de séquence : calcul du matching par IA}
+
+\begin{figure}[H]
+\centering
+\begin{sequencediagram}
+\newinst{candidat}{Candidat}
+\newinst[1]{ui}{Interface Angular}
+\newinst[2]{api}{API Spring Boot}
+\newinst[2]{ia}{Service IA (Gemini)}
+
+\begin{call}{candidat}{1. Consulte une offre}{ui}{}
+\end{call}
+\begin{call}{ui}{2. GET /matching?offre\&candidat}{api}{5. Score de matching}
+\begin{call}{api}{3. Analyse profil / offre}{ia}{4. Score + explication}
+\end{call}
+\end{call}
+\mess{ui}{6. Affiche le score de compatibilité}{candidat}
+\end{sequencediagram}
+\caption{Calcul du score de matching par intelligence artificielle}
+\end{figure}
+
+\section{Réalisation}
+
+\capture{dashboard_candidat.png}{Tableau de bord candidat -- offres recommandées, score de matching et analyse IA du CV}
+
+\capture{dashboard_admin.png}{Tableau de bord de l'administrateur -- indicateurs, évolution et répartition des candidatures}
+
+\capture{analyse_ia_manager.png}{Analyse IA (vue manager) -- score de compatibilité et compétences manquantes par candidature}
+
+\capture{decisions_manager.png}{Décisions manager -- file d'attente des candidatures après entretien}
+
+Le module de matching s'appuie sur un modèle d'intelligence artificielle générative auquel sont transmis le profil du candidat et le contenu de l'offre, afin de produire un score de compatibilité ainsi qu'une brève explication. Les résultats affichés dans certains tableaux de bord (par exemple les recommandations d'offres ou l'analyse détaillée du CV) reposent actuellement en partie sur des données de démonstration, clairement identifiées dans l'interface par un badge dédié, en attendant leur raccordement complet aux données réelles de production.
+
+\section{Conclusion}
+
+Ce dernier sprint a permis d'enrichir la plateforme avec des fonctionnalités à forte valeur ajoutée : matching intelligent, analyse de CV et tableaux de bord statistiques par rôle.
+
+% ============================================================
+% CONCLUSION GENERALE
+% ============================================================
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+Ce stage effectué au sein d'Al Ryeda Consulting, d'une durée d'un mois et demi, a porté sur la conception et le développement d'une plateforme de recrutement intelligente, destinée à automatiser une partie du processus de mise en relation entre candidats, recruteurs et managers.
+
+Le travail a été mené selon une démarche agile Scrum, organisée en un sprint d'analyse (Sprint 0) suivi de trois sprints de réalisation portant respectivement sur l'authentification et la sécurité, la gestion des offres et des candidatures, puis le matching par intelligence artificielle et les statistiques. Cette organisation a permis de livrer progressivement un produit fonctionnel, tout en consolidant à chaque étape la sécurité de la plateforme (CAPTCHA, connexion via des fournisseurs tiers, authentification biométrique, gestion externalisée des secrets).
+
+Sur le plan personnel, ce stage a été l'occasion de mettre en pratique et d'approfondir des compétences techniques (développement full-stack avec Angular et Spring Boot, intégration de services d'authentification tiers, intégration d'un service d'intelligence artificielle) ainsi que des compétences transversales liées au travail en entreprise et à la gestion de projet en méthode agile.
+
+Plusieurs perspectives d'amélioration se dégagent de ce travail : le remplacement des données de démonstration encore présentes dans certains tableaux de bord par des données réelles, la finalisation de l'intégration de la connexion Facebook, le renforcement des tests automatisés, ainsi que l'ajout de fonctionnalités complémentaires telles que la messagerie interne entre recruteurs et candidats.
+
+% ============================================================
+% BIBLIOGRAPHIE ET NEOGRAPHIE
+% ============================================================
+\chapter*{Bibliographie et Néographie}
+\addcontentsline{toc}{chapter}{Bibliographie et Néographie}
+
+\begin{itemize}[leftmargin=1.2cm]
+  \item Documentation officielle Spring Boot -- \url{https://spring.io/projects/spring-boot}
+  \item Documentation officielle Spring Security -- \url{https://spring.io/projects/spring-security}
+  \item Documentation officielle Angular -- \url{https://angular.dev/}
+  \item Google Identity -- Sign in with Google -- \url{https://developers.google.com/identity}
+  \item Google reCAPTCHA -- \url{https://developers.google.com/recaptcha}
+  \item Meta for Developers -- Facebook Login -- \url{https://developers.facebook.com/docs/facebook-login}
+  \item Introduction à JSON Web Token (JWT) -- \url{https://jwt.io/introduction}
+  \item WebAuthn / Passkeys -- \url{https://www.w3.org/TR/webauthn-2/}
+  \item Site officiel d'Al Ryeda Consulting -- \url{https://ryeda.com/}
+  \item Scrum Guide officiel -- \url{https://scrumguides.org/}
+\end{itemize}
+
+\end{document}
