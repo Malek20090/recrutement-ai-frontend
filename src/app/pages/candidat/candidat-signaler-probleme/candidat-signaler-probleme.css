@@ -1,0 +1,247 @@
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.state-message {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.loading-state {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 40px 0;
+  color: var(--text-secondary);
+}
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-top-color: var(--primary);
+  border-radius: 999px;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- Formulaire ---- */
+
+.signalement-form-card {
+  padding: 22px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.signalement-form-card h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.signalement-form-intro {
+  margin: 6px 0 18px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.signalement-confirmation {
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.signalement-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.signalement-form-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.signalement-form-grid label {
+  margin-bottom: 0;
+}
+
+.signalement-field-full {
+  width: 100%;
+}
+
+.optionnel {
+  color: var(--text-secondary);
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.signalement-form-card input[type="text"],
+.signalement-form-card select,
+.signalement-form-card textarea {
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg, var(--card-bg));
+  color: var(--text-primary);
+  font-weight: 600;
+  font-family: inherit;
+  outline: none;
+}
+
+.signalement-form-card input[type="text"],
+.signalement-form-card select {
+  min-height: 42px;
+}
+
+.signalement-form-card textarea {
+  padding: 12px 14px;
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.5;
+}
+
+.signalement-form-card input:focus,
+.signalement-form-card select:focus,
+.signalement-form-card textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.signalement-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+/* ---- Historique ---- */
+
+.signalements-historique h2 {
+  margin: 0 0 14px;
+  color: var(--text-primary);
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.signalements-list {
+  display: grid;
+  gap: 14px;
+}
+
+.signalement-card {
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.signalement-titre-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.signalement-titre-row h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.signalement-description {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.signalement-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.signalement-date {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.statut-badge {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.statut-nouveau {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.statut-en_cours {
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: var(--warning);
+}
+
+.statut-resolu {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: var(--success);
+}
+
+@media (max-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .signalement-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .signalement-titre-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

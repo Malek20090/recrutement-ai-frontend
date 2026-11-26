@@ -31,6 +31,10 @@ interface EntrepriseApi {
   description?: string | null;
   taille?: string | null;
   anneeCreation?: number | null;
+  contactNom?: string | null;
+  contactEmail?: string | null;
+  contactTelephone?: string | null;
+  contactPoste?: string | null;
 }
 
 interface OffreApi {
@@ -284,21 +288,64 @@ export class OffreService {
       localisation: entreprise.localisation ?? null,
       description: entreprise.description ?? null,
       taille: entreprise.taille ?? null,
-      anneeCreation: entreprise.anneeCreation ?? null
+      anneeCreation: entreprise.anneeCreation ?? null,
+      contactNom: entreprise.contactNom ?? null,
+      contactEmail: entreprise.contactEmail ?? null,
+      contactTelephone: entreprise.contactTelephone ?? null,
+      contactPoste: entreprise.contactPoste ?? null
     };
+  }
+
+  uploaderLogo(fichier: File): Observable<{ url: string }> {
+    const formData = new FormData();
+    formData.append('file', fichier);
+
+    return this.http
+      .post<{ url: string }>(`${environment.apiBaseUrl}/entreprises/logo`, formData)
+      .pipe(timeout(DELAI_MS));
   }
 
   private versApi(offre: Offre): OffreApi {
     return {
       id: offre.id,
       titre: offre.titre,
-      entreprise: offre.entreprise,
+      entreprise: offre.entrepriseInfo?.nom
+        ? {
+            id: offre.entrepriseInfo.id,
+            nom: offre.entrepriseInfo.nom,
+            logoUrl: offre.entrepriseInfo.logoUrl,
+            secteur: offre.entrepriseInfo.secteur,
+            siteWeb: offre.entrepriseInfo.siteWeb,
+            localisation: offre.entrepriseInfo.localisation,
+            description: offre.entrepriseInfo.description,
+            taille: offre.entrepriseInfo.taille,
+            anneeCreation: offre.entrepriseInfo.anneeCreation,
+            contactNom: offre.entrepriseInfo.contactNom,
+            contactEmail: offre.entrepriseInfo.contactEmail,
+            contactTelephone: offre.entrepriseInfo.contactTelephone,
+            contactPoste: offre.entrepriseInfo.contactPoste
+          }
+        : offre.entreprise,
       ville: offre.lieu,
       lieu: offre.lieu,
       salaire: this.normaliserSalaire(offre.salaire),
+      salaireMin: offre.salaireMin ?? null,
+      salaireMax: offre.salaireMax ?? null,
       description: offre.description,
       departement: offre.departement,
       typeContrat: offre.typeContrat,
+      modeTravail: offre.modeTravail ?? null,
+      niveauExperience: offre.niveauExperience ?? null,
+      experienceMinAnnees: offre.experienceMinAnnees ?? null,
+      niveauEtudes: offre.niveauEtudes ?? null,
+      responsabilites: offre.responsabilites ?? [],
+      prerequis: offre.prerequis ?? [],
+      competencesObligatoires: offre.competencesObligatoires ?? [],
+      competencesSouhaitees: offre.competencesSouhaitees ?? [],
+      languesRequises: offre.languesRequises ?? [],
+      avantages: offre.avantages ?? [],
+      dateExpiration: offre.dateExpiration ?? null,
+      reference: offre.reference ?? null,
       candidatures: offre.candidatures,
       statut: offre.statut,
       datePublication: offre.datePublication ?? null

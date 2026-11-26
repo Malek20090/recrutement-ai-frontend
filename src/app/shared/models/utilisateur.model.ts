@@ -15,6 +15,7 @@ export interface Utilisateur {
   dateCreation?: string | null;
   derniereActivite?: string | null;
   telephone?: string;
+  entrepriseId?: number | null;
 }
 
 export interface LoginRequest {
@@ -25,4 +26,5 @@ export interface LoginRequest {
 export interface LoginResponse {
   utilisateur: Utilisateur;
   token?: string;
+  refreshToken?: string;
 }

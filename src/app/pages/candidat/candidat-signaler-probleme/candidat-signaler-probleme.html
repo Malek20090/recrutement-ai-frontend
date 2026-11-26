@@ -1,0 +1,108 @@
+<app-page-header
+  title="Signaler un problème"
+  subtitle="Aidez-nous à améliorer la plateforme en nous décrivant ce qui ne va pas">
+</app-page-header>
+
+<div class="stats-grid">
+  <app-stat-card
+    label="Signalements envoyés"
+    [value]="totalSignalements.toString()"
+    icon="clipboard-check"
+    tone="primary">
+  </app-stat-card>
+
+  <app-stat-card
+    label="En cours de traitement"
+    [value]="signalementsEnCours.toString()"
+    icon="calendar"
+    tone="warning">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Résolus"
+    [value]="signalementsResolus.toString()"
+    icon="badge"
+    tone="success">
+  </app-stat-card>
+</div>
+
+<div *ngIf="erreur" class="state-message">{{ erreur }}</div>
+
+<section class="signalement-form-card">
+  <h2>Nouveau signalement</h2>
+  <p class="signalement-form-intro">
+    Décrivez le problème le plus précisément possible : plus les détails sont clairs, plus vite nous pourrons agir.
+  </p>
+
+  <div *ngIf="confirmationVisible" class="signalement-confirmation">
+    ✓ Merci, votre signalement a bien été enregistré. Nous allons l'examiner.
+  </div>
+
+  <form (ngSubmit)="envoyerSignalement()">
+    <div class="signalement-form-grid">
+      <label>
+        Catégorie
+        <select [(ngModel)]="signalementForm.categorie" name="categorie">
+          <option *ngFor="let categorie of categories" [ngValue]="categorie.value">{{ categorie.label }}</option>
+        </select>
+      </label>
+
+      <label>
+        Où avez-vous rencontré ce problème ? <span class="optionnel">(optionnel)</span>
+        <input type="text" [(ngModel)]="signalementForm.pageConcernee" name="pageConcernee" placeholder="Ex : Page 'Mes candidatures'">
+      </label>
+    </div>
+
+    <label class="signalement-field-full">
+      Sujet
+      <input type="text" [(ngModel)]="signalementForm.sujet" name="sujet" maxlength="150" required placeholder="Résumez le problème en quelques mots">
+    </label>
+
+    <label class="signalement-field-full">
+      Description détaillée
+      <textarea [(ngModel)]="signalementForm.description" name="description" rows="5" required placeholder="Que s'est-il passé ? Que vous attendiez-vous à voir à la place ?"></textarea>
+    </label>
+
+    <div class="signalement-form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="envoiEnCours || !signalementForm.sujet.trim() || !signalementForm.description.trim()">
+        {{ envoiEnCours ? 'Envoi…' : 'Envoyer le signalement' }}
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="signalements-historique">
+  <h2>Historique de vos signalements</h2>
+
+  <div *ngIf="chargement" class="loading-state">
+    <span class="spinner" aria-hidden="true"></span>
+    <p>Chargement...</p>
+  </div>
+
+  <app-empty-state
+    *ngIf="!chargement && mesSignalements.length === 0"
+    title="Aucun signalement envoyé"
+    description="Vos signalements apparaîtront ici une fois envoyés.">
+  </app-empty-state>
+
+  <div class="signalements-list" *ngIf="!chargement && mesSignalements.length > 0">
+    <article class="signalement-card" *ngFor="let signalement of mesSignalements; trackBy: trackBySignalement">
+      <div class="signalement-main">
+        <div class="signalement-titre-row">
+          <h3>{{ signalement.sujet }}</h3>
+          <span class="statut-badge" [class]="'statut-badge statut-' + statutClass(signalement.statut)">
+            {{ statutLabel(signalement.statut) }}
+          </span>
+        </div>
+
+        <p class="signalement-description">{{ signalement.description }}</p>
+
+        <div class="signalement-meta">
+          <span class="chip">{{ categorieLabel(signalement.categorie) }}</span>
+          <span class="chip" *ngIf="signalement.pageConcernee">📍 {{ signalement.pageConcernee }}</span>
+          <span class="signalement-date">Envoyé le {{ dateFormatee(signalement.dateCreation) }}</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

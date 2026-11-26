@@ -13,6 +13,7 @@ import {
   CandidatFilters,
   CandidatService
 } from '../../../core/services/candidat.service';
+import { PreferencesService } from '../../../core/services/preferences.service';
 import {
   Candidat,
   StatutCandidat
@@ -98,8 +99,13 @@ export class CandidatList implements OnInit {
 
   constructor(
     private candidatService: CandidatService,
+    private preferencesService: PreferencesService,
     private changeDetector: ChangeDetectorRef
-  ) {}
+  ) {
+    // Taille de page par défaut (Admin > Paramètres > Préférences), adaptée
+    // aux options réellement proposées par le sélecteur de cette page.
+    this.pageSize = this.preferencesService.tailleAdaptee(this.pageSizes);
+  }
 
   ngOnInit(): void {
     this.lireNotificationNavigation();

@@ -1,0 +1,316 @@
+.analyse-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- Cartes stats ---------- */
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1180px) {
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Passe de finition : échelle légèrement plus grande, réservée à cette page
+   (les règles ci-dessous surchargent les classes partagées de styles.css
+   uniquement dans le gabarit Analyse IA grâce à l'encapsulation Angular ;
+   le Dashboard n'est pas affecté). */
+
+.page-header-left h1 {
+  font-size: 1.65rem;
+}
+
+.page-header-left p {
+  color: color-mix(in srgb, var(--text-secondary) 80%, var(--text-primary) 20%);
+}
+
+.page-icon {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+}
+
+.page-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.insight-banner {
+  flex: 0 1 340px;
+  padding: 14px 20px;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.stat-card {
+  padding: 22px 24px;
+  min-height: 116px;
+  border-color: color-mix(in srgb, var(--border-color) 88%, var(--primary) 12%);
+}
+
+.stat-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+}
+
+.stat-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.stat-card strong {
+  font-size: 1.65rem;
+}
+
+.stat-sparkline {
+  width: 60px;
+  height: 24px;
+  flex: 0 0 60px;
+}
+
+/* Filtres : .filtres-row / .champ / .champ-recherche / .export-button sont
+   maintenant partagés dans styles.css (réutilisés par Notifications). */
+
+/* ---------- Tableau ---------- */
+
+.analyse-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: visible;
+}
+
+.analyse-row {
+  display: grid;
+  grid-template-columns: 28px 1.5fr 1.1fr 0.85fr 1.4fr 1.6fr 116px;
+  gap: 14px;
+  align-items: center;
+  padding: 19px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-color) 65%, var(--surface));
+  transition: background-color 0.14s ease;
+}
+
+.analyse-row:last-child {
+  border-bottom: none;
+}
+
+.analyse-row:not(.analyse-row--header):hover {
+  background: color-mix(in srgb, var(--hover-bg) 70%, var(--surface));
+}
+
+.analyse-row--header {
+  padding: 14px 18px;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: color-mix(in srgb, var(--border-color) 34%, var(--surface));
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 12px 12px 0 0;
+}
+
+.cell-actions-header {
+  text-align: right;
+}
+
+.cell-candidat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cell-candidat .candidate-avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  font-size: 0.82rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cell-candidat .candidate-avatar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.cell-candidat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cell-candidat-info strong {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-candidat-info small {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-offre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.cell-offre svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.cell-score {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cell-score .score-bar {
+  height: 9px;
+}
+
+.cell-competences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.competence-manquante {
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--border-color) 75%, var(--text-secondary) 15%);
+  border-radius: 7px;
+  background: var(--hover-bg);
+  color: color-mix(in srgb, var(--text-secondary) 85%, var(--text-primary) 15%);
+  font-size: 0.7rem;
+  font-weight: 700;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.competence-manquante:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border-color));
+  color: var(--text-primary);
+}
+
+.competence-manquante--reste {
+  border-style: dashed;
+  background: transparent;
+}
+
+.aucune-competence-manquante {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* ---------- Actions ---------- */
+
+.cell-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.cell-actions .icon-action {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 7px;
+  border-color: color-mix(in srgb, var(--border-color) 82%, var(--text-secondary) 12%);
+}
+
+.cell-actions .icon-action:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(var(--primary-rgb), 0.08);
+}
+
+.cell-actions .icon-action--disabled:hover {
+  border-color: color-mix(in srgb, var(--border-color) 82%, var(--text-secondary) 12%);
+  color: var(--text-secondary);
+  background: var(--surface);
+}
+
+/* ---------- Pagination ---------- */
+
+.pagination-row {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-secondary) 45%, var(--surface));
+}
+
+.pagination-button {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .analyse-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .analyse-row--header {
+    display: none;
+  }
+
+  .cell-actions {
+    justify-content: flex-start;
+  }
+
+  .page-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .insight-banner {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}

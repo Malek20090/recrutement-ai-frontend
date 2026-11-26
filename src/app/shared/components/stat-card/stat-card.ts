@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 
-export type StatCardIcon = 'users' | 'user-plus' | 'calendar' | 'badge' | 'briefcase' | 'sparkles' | 'building' | 'clipboard-check';
+export type StatCardIcon = 'users' | 'user-plus' | 'calendar' | 'badge' | 'briefcase' | 'sparkles' | 'building' | 'clipboard-check' | 'pause-circle' | 'x-circle';
 
 @Component({
   selector: 'app-stat-card',
@@ -15,5 +15,5 @@ export class StatCard {
   @Input({ required: true }) value = '';
   @Input() variation = '';
   @Input() icon: StatCardIcon = 'users';
-  @Input() tone: 'primary' | 'success' | 'warning' | 'info' = 'primary';
+  @Input() tone: 'primary' | 'success' | 'warning' | 'info' | 'danger' = 'primary';
 }

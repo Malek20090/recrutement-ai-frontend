@@ -85,10 +85,9 @@ h2 {
 
 .qr-frame {
   display: grid;
+  place-items: center;
   width: min(72vw, 260px);
   aspect-ratio: 1;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 4px;
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border-color));
   border-radius: 8px;
@@ -96,13 +95,12 @@ h2 {
   box-shadow: inset 0 0 36px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
-.qr-frame span {
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
-}
-
-.qr-frame span.active {
-  background: var(--text-primary);
+.qr-frame img {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: #fff;
+  padding: 8px;
 }
 
 .qr-frame.loading {

@@ -1,17 +1,6 @@
-export interface WebAuthnRegisterOptions {
-  sessionId: string;
-  publicKey: WebAuthnPublicKeyCreationOptionsJson;
-}
-
-export interface WebAuthnPublicKeyCreationOptionsJson {
-  challenge: string;
-  rp: PublicKeyCredentialRpEntity;
-  user: WebAuthnUserEntityJson;
-  pubKeyCredParams: PublicKeyCredentialParameters[];
-  timeout?: number;
-  attestation?: AttestationConveyancePreference;
-  authenticatorSelection?: AuthenticatorSelectionCriteria;
-  excludeCredentials?: WebAuthnCredentialDescriptorJson[];
+export interface WebAuthnRpEntityJson {
+  id: string;
+  name: string;
 }
 
 export interface WebAuthnUserEntityJson {
@@ -21,16 +10,42 @@ export interface WebAuthnUserEntityJson {
 }
 
 export interface WebAuthnCredentialDescriptorJson {
+  type: 'public-key';
   id: string;
-  type: PublicKeyCredentialType;
   transports?: AuthenticatorTransport[];
 }
 
-export interface WebAuthnCredentialResponse {
+export interface WebAuthnPublicKeyCreationOptionsJson {
+  rp: WebAuthnRpEntityJson;
+  user: WebAuthnUserEntityJson;
+  challenge: string;
+  pubKeyCredParams: Array<{ type: 'public-key'; alg: number }>;
+  timeout?: number;
+  attestation?: AttestationConveyancePreference;
+  authenticatorSelection?: AuthenticatorSelectionCriteria;
+  excludeCredentials?: WebAuthnCredentialDescriptorJson[];
+}
+
+export interface WebAuthnRegistrationOptions {
+  publicKey: WebAuthnPublicKeyCreationOptionsJson;
+}
+
+export interface WebAuthnPublicKeyRequestOptionsJson {
+  challenge: string;
+  rpId: string;
+  timeout?: number;
+  userVerification?: UserVerificationRequirement;
+  allowCredentials?: WebAuthnCredentialDescriptorJson[];
+}
+
+export interface WebAuthnAuthenticationOptions {
+  publicKey: WebAuthnPublicKeyRequestOptionsJson;
+}
+
+export interface WebAuthnRegistrationCredentialJson {
   id: string;
   rawId: string;
   type: string;
-  sessionId: string;
   response: {
     clientDataJSON: string;
     attestationObject: string;
@@ -39,7 +54,21 @@ export interface WebAuthnCredentialResponse {
   clientExtensionResults: AuthenticationExtensionsClientOutputs;
 }
 
-export interface WebAuthnVerificationResponse {
-  verified: boolean;
-  message?: string;
+export interface WebAuthnAuthenticationCredentialJson {
+  id: string;
+  rawId: string;
+  type: string;
+  response: {
+    clientDataJSON: string;
+    authenticatorData: string;
+    signature: string;
+    userHandle?: string | null;
+  };
+  clientExtensionResults: AuthenticationExtensionsClientOutputs;
+}
+
+export interface WebAuthnVerifyRequest<T> {
+  challenge: string;
+  origin: string;
+  credential: T;
 }

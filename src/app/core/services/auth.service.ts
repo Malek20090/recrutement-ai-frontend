@@ -18,24 +18,25 @@ import {
 } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { PreferencesService } from './preferences.service';
 import {
   LoginResponse,
   RoleUtilisateur,
   Utilisateur
 } from '../../shared/models/utilisateur.model';
-import {
-  QrAuthSession,
-  QrAuthStatusResponse
-} from '../models/qr-auth-session.model';
+import { QrAuthSession } from '../models/qr-auth-session.model';
 import {
   RegisterRequest,
   RegisterResponse
 } from '../models/register-request.model';
 import {
-  WebAuthnCredentialResponse,
+  WebAuthnAuthenticationCredentialJson,
+  WebAuthnAuthenticationOptions,
   WebAuthnPublicKeyCreationOptionsJson,
-  WebAuthnRegisterOptions,
-  WebAuthnVerificationResponse
+  WebAuthnPublicKeyRequestOptionsJson,
+  WebAuthnRegistrationCredentialJson,
+  WebAuthnRegistrationOptions,
+  WebAuthnVerifyRequest
 } from '../models/webauthn.model';
 
 type AuthApiResponse = LoginResponse | Utilisateur;
@@ -49,6 +50,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly preferencesService = inject(PreferencesService);
   private readonly apiBaseUrl = `${environment.apiBaseUrl}/auth`;
   private readonly authUrl = `${this.apiBaseUrl}/login`;
   private readonly session = signal<LoginResponse | null>(this.loadSession());
@@ -59,14 +61,16 @@ export class AuthService {
 
   login(
     email: string,
-    motDePasse: string
+    motDePasse: string,
+    captchaToken?: string | null
   ): Observable<LoginResponse> {
     return this.http
       .post<AuthApiResponse>(
         this.authUrl,
         {
           email,
-          motDePasse
+          motDePasse,
+          captchaToken: captchaToken ?? ''
         }
       )
       .pipe(
@@ -74,6 +78,51 @@ export class AuthService {
         map(response => this.normaliserResponse(response)),
         tap(response => this.saveSession(response))
       );
+  }
+
+  refresh(): Observable<LoginResponse> {
+    const refreshToken = this.session()?.refreshToken;
+
+    if (!refreshToken) {
+      return throwError(() => new Error('Aucun refresh token disponible.'));
+    }
+
+    return this.http
+      .post<AuthApiResponse>(`${this.apiBaseUrl}/refresh`, { refreshToken })
+      .pipe(
+        timeout(10000),
+        map(response => this.normaliserResponse(response)),
+        tap(response => this.saveSession(response))
+      );
+  }
+
+  get accessToken(): string | null {
+    return this.session()?.token ?? null;
+  }
+
+  /**
+   * Fonctionnalité ajoutée : mot de passe oublié. Répond toujours 204 côté
+   * backend, qu'un compte corresponde à l'email ou non — on ne montre donc
+   * jamais d'erreur "email inconnu" côté frontend non plus.
+   */
+  demanderReinitialisationMotDePasse(email: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.apiBaseUrl}/mot-de-passe-oublie`, { email })
+      .pipe(timeout(10000));
+  }
+
+  reinitialiserMotDePasse(
+    token: string,
+    nouveauMotDePasse: string,
+    confirmationMotDePasse: string
+  ): Observable<void> {
+    return this.http
+      .post<void>(`${this.apiBaseUrl}/reinitialiser-mot-de-passe`, {
+        token,
+        nouveauMotDePasse,
+        confirmationMotDePasse
+      })
+      .pipe(timeout(10000));
   }
 
   register(request: RegisterRequest): Observable<RegisterResponse> {
@@ -112,34 +161,101 @@ export class AuthService {
     this.redirectToAuthProvider('facebook');
   }
 
+  /**
+   * Echange le code opaque recu sur /oauth/callback?code=... (redirection
+   * effectuee par le backend apres une connexion Google/Facebook reussie)
+   * contre une vraie session, exactement comme un login classique.
+   */
+  exchangeOAuthCode(code: string): Observable<LoginResponse> {
+    return this.http
+      .post<AuthApiResponse>(`${this.apiBaseUrl}/oauth/exchange`, { code })
+      .pipe(
+        timeout(10000),
+        map(response => this.normaliserResponse(response)),
+        tap(response => this.saveSession(response))
+      );
+  }
+
   createQrSession(): Observable<QrAuthSession> {
     return this.http
-      .post<QrAuthSession>(`${this.apiBaseUrl}/qr/session`, {})
+      .post<QrAuthSession>(`${this.apiBaseUrl}/qr/sessions`, {})
       .pipe(timeout(10000));
   }
 
-  getQrSessionStatus(sessionId: string): Observable<QrAuthStatusResponse> {
+  getQrSessionStatus(sessionId: string): Observable<QrAuthSession> {
     return this.http
-      .get<QrAuthStatusResponse>(
-        `${this.apiBaseUrl}/qr/session/${encodeURIComponent(sessionId)}/status`
+      .get<QrAuthSession>(
+        `${this.apiBaseUrl}/qr/sessions/${encodeURIComponent(sessionId)}`
       )
       .pipe(timeout(10000));
   }
 
-  registerWithPasskey(email: string): Observable<WebAuthnVerificationResponse> {
+  /**
+   * Appelee depuis l'appareil deja connecte qui scanne le QR Code
+   * (page /qr-auth) pour approuver la connexion demandee par l'appareil
+   * qui affiche le QR Code.
+   */
+  approveQrSession(
+    sessionId: string,
+    token: string
+  ): Observable<QrAuthSession> {
+    return this.http
+      .post<QrAuthSession>(
+        `${this.apiBaseUrl}/qr/sessions/${encodeURIComponent(sessionId)}/approve`,
+        { token }
+      )
+      .pipe(timeout(10000));
+  }
+
+  /**
+   * Appelee depuis l'appareil qui affiche le QR Code une fois que celui-ci a
+   * ete approuve : echange le token contre une vraie session (identique a un
+   * login classique).
+   */
+  exchangeQrSession(
+    sessionId: string,
+    token: string
+  ): Observable<LoginResponse> {
+    return this.http
+      .post<AuthApiResponse>(
+        `${this.apiBaseUrl}/qr/sessions/${encodeURIComponent(sessionId)}/exchange`,
+        { token }
+      )
+      .pipe(
+        timeout(10000),
+        map(response => this.normaliserResponse(response)),
+        tap(response => this.saveSession(response))
+      );
+  }
+
+  rejectQrSession(sessionId: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiBaseUrl}/qr/sessions/${encodeURIComponent(sessionId)}`)
+      .pipe(timeout(10000));
+  }
+
+  /**
+   * Enregistre une Passkey (Face ID / empreinte / cle de securite) pour le
+   * compte qui vient d'etre cree (appele juste apres un register() reussi,
+   * le mot de passe reste donc toujours utilisable comme methode de
+   * connexion de secours).
+   */
+  registerWithPasskey(email: string): Observable<void> {
     const view = this.document.defaultView;
 
     if (!view?.PublicKeyCredential || !view.navigator.credentials) {
       return throwError(() => new Error('Biometrie non disponible sur cet appareil.'));
     }
 
+    const origin = view.location.origin;
+
     return this.http
-      .post<WebAuthnRegisterOptions>(
+      .post<WebAuthnRegistrationOptions>(
         `${this.apiBaseUrl}/webauthn/register/options`,
-        { email }
+        { email, origin }
       )
       .pipe(
-        timeout(10000),
+        timeout(15000),
         switchMap(options =>
           from(
             view.navigator.credentials.create({
@@ -151,16 +267,69 @@ export class AuthService {
                 return throwError(() => new Error('Creation Passkey annulee.'));
               }
 
-              return this.http.post<WebAuthnVerificationResponse>(
-                `${this.apiBaseUrl}/webauthn/register/verify`,
-                this.serializeCredential(
-                  credential as PublicKeyCredential,
-                  options.sessionId
-                )
-              );
+              const payload: WebAuthnVerifyRequest<WebAuthnRegistrationCredentialJson> = {
+                challenge: options.publicKey.challenge,
+                origin,
+                credential: this.serializeRegistrationCredential(credential as PublicKeyCredential)
+              };
+
+              return this.http
+                .post<void>(`${this.apiBaseUrl}/webauthn/register/verify`, payload)
+                .pipe(timeout(15000));
             })
           )
         )
+      );
+  }
+
+  /**
+   * Connexion via Passkey (Face ID / empreinte / cle de securite), a la
+   * place du mot de passe. Necessite qu'au moins une Passkey ait deja ete
+   * enregistree pour ce compte via registerWithPasskey().
+   */
+  loginWithPasskey(email: string): Observable<LoginResponse> {
+    const view = this.document.defaultView;
+
+    if (!view?.PublicKeyCredential || !view.navigator.credentials) {
+      return throwError(() => new Error('Biometrie non disponible sur cet appareil.'));
+    }
+
+    const origin = view.location.origin;
+
+    return this.http
+      .post<WebAuthnAuthenticationOptions>(
+        `${this.apiBaseUrl}/webauthn/authenticate/options`,
+        { email, origin }
+      )
+      .pipe(
+        timeout(15000),
+        switchMap(options =>
+          from(
+            view.navigator.credentials.get({
+              publicKey: this.toPublicKeyRequestOptions(options.publicKey)
+            })
+          ).pipe(
+            switchMap(credential => {
+              if (!credential) {
+                return throwError(() => new Error('Connexion Passkey annulee.'));
+              }
+
+              const payload: WebAuthnVerifyRequest<WebAuthnAuthenticationCredentialJson> = {
+                challenge: options.publicKey.challenge,
+                origin,
+                credential: this.serializeAuthenticationCredential(credential as PublicKeyCredential)
+              };
+
+              return this.http.post<AuthApiResponse>(
+                `${this.apiBaseUrl}/webauthn/authenticate/verify`,
+                payload
+              );
+            })
+          )
+        ),
+        timeout(15000),
+        map(response => this.normaliserResponse(response)),
+        tap(response => this.saveSession(response))
       );
   }
 
@@ -231,7 +400,9 @@ export class AuthService {
   routeParDefaut(role: RoleUtilisateur | null = this.role()): string {
     switch (role) {
       case 'ADMIN':
-        return '/admin/dashboard';
+        // Page d'accueil par défaut (Admin > Paramètres > Préférences) :
+        // n'affecte que le rôle ADMIN, seul rôle disposant de ce réglage.
+        return this.preferencesService.routePourPageParDefaut();
       case 'RECRUTEUR':
         return '/recruteur/dashboard';
       case 'MANAGER':
@@ -249,10 +420,39 @@ export class AuthService {
     return Boolean(role && roles.includes(role));
   }
 
+  /**
+   * Construit l'URL de demarrage du flux OAuth2 cote serveur (Spring
+   * Security). Attention : ce chemin est expose a la racine du serveur
+   * (`/oauth2/authorization/{registrationId}`), PAS sous le prefixe `/api`
+   * utilise par le reste de l'API REST.
+   */
   private redirectToAuthProvider(provider: 'google' | 'facebook'): void {
+    const serverRoot = this.resolveServerRoot();
+
     this.document.defaultView?.location.assign(
-      `${this.apiBaseUrl}/oauth2/${provider}`
+      `${serverRoot}/oauth2/authorization/${provider}`
     );
+  }
+
+  /**
+   * Determine l'origine (protocole + hote + port) du backend a partir de
+   * environment.apiBaseUrl, qu'il s'agisse d'une URL absolue (dev :
+   * "http://localhost:8081/api") ou d'un chemin relatif (prod : "/api",
+   * suppose servi depuis la meme origine que le frontend via un reverse
+   * proxy).
+   */
+  private resolveServerRoot(): string {
+    const origin = this.document.defaultView?.location.origin;
+
+    if (!origin) {
+      return '';
+    }
+
+    try {
+      return new URL(environment.apiBaseUrl, origin).origin;
+    } catch {
+      return origin;
+    }
   }
 
   private saveSession(session: LoginResponse): void {
@@ -281,7 +481,8 @@ export class AuthService {
     if ('utilisateur' in response && response.utilisateur) {
       return {
         utilisateur: this.normaliserUtilisateur(response.utilisateur),
-        token: response.token
+        token: response.token,
+        refreshToken: response.refreshToken
       };
     }
 
@@ -332,21 +533,53 @@ export class AuthService {
     };
   }
 
-  private serializeCredential(
-    credential: PublicKeyCredential,
-    sessionId: string
-  ): WebAuthnCredentialResponse {
+  private toPublicKeyRequestOptions(
+    publicKey: WebAuthnPublicKeyRequestOptionsJson
+  ): PublicKeyCredentialRequestOptions {
+    return {
+      ...publicKey,
+      challenge: this.base64UrlToArrayBuffer(publicKey.challenge),
+      allowCredentials: publicKey.allowCredentials?.map(credential => ({
+        ...credential,
+        id: this.base64UrlToArrayBuffer(credential.id)
+      }))
+    };
+  }
+
+  private serializeRegistrationCredential(
+    credential: PublicKeyCredential
+  ): WebAuthnRegistrationCredentialJson {
     const response = credential.response as AuthenticatorAttestationResponse;
 
     return {
       id: credential.id,
       rawId: this.arrayBufferToBase64Url(credential.rawId),
       type: credential.type,
-      sessionId,
       response: {
         clientDataJSON: this.arrayBufferToBase64Url(response.clientDataJSON),
         attestationObject: this.arrayBufferToBase64Url(response.attestationObject),
         transports: response.getTransports?.()
+      },
+      clientExtensionResults: credential.getClientExtensionResults()
+    };
+  }
+
+  private serializeAuthenticationCredential(
+    credential: PublicKeyCredential
+  ): WebAuthnAuthenticationCredentialJson {
+    const response = credential.response as AuthenticatorAssertionResponse;
+
+    return {
+      id: credential.id,
+      rawId: this.arrayBufferToBase64Url(credential.rawId),
+      type: credential.type,
+      response: {
+        clientDataJSON: this.arrayBufferToBase64Url(response.clientDataJSON),
+        authenticatorData: this.arrayBufferToBase64Url(response.authenticatorData),
+        signature: this.arrayBufferToBase64Url(response.signature),
+        userHandle: response.userHandle
+          ? this.arrayBufferToBase64Url(response.userHandle)
+          : null
       },
       clientExtensionResults: credential.getClientExtensionResults()
     };

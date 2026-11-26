@@ -1,0 +1,380 @@
+.notifications-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- Cartes stats (grille — la carte elle-même vient de styles.css) ---------- */
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1180px) {
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.insight-banner {
+  flex: 0 1 360px;
+}
+
+/* PHASE 3 : le bandeau ne devient cliquable (curseur + focus visible) que
+   lorsqu'il a un filtre réel à proposer (voir resumeIntelligent côté TS). */
+.insight-banner.clickable {
+  cursor: pointer;
+}
+
+.insight-banner.clickable:hover,
+.insight-banner.clickable:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+}
+
+/* ---------- Chips de filtre ---------- */
+
+.notif-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.notif-chip {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  white-space: nowrap;
+}
+
+.notif-chip:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border-color));
+  color: var(--text-primary);
+}
+
+.notif-chip.active {
+  border-color: transparent;
+  background: var(--primary-gradient);
+  color: #fff;
+}
+
+/* ---------- Sélection multiple / actions groupées (fonctionnalité ajoutée) ---------- */
+
+.notif-select-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.notif-select-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notif-select-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-select-cancel {
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notif-select-cancel:hover {
+  color: var(--text-primary);
+}
+
+.notif-check-wrapper {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding-top: 2px;
+}
+
+/* ---------- Liste groupée par date ---------- */
+
+.notif-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notif-groupe-titre {
+  margin: 14px 2px 6px;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.notif-groupe-titre:first-child {
+  margin-top: 0;
+}
+
+.notif-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.notif-item:hover {
+  border-color: color-mix(in srgb, var(--primary) 26%, var(--border-color));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.notif-item.non-lue {
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 22%, var(--border-color));
+}
+
+.notif-dot {
+  position: absolute;
+  top: 16px;
+  left: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.notif-icon {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.notif-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.notif-icon--candidat {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--info) 24%, var(--surface)), color-mix(in srgb, var(--info) 12%, var(--surface)));
+  color: var(--info);
+}
+
+.notif-icon--entretien {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--warning) 26%, var(--surface)), color-mix(in srgb, var(--warning) 14%, var(--surface)));
+  color: var(--warning);
+}
+
+.notif-icon--offre {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--success) 24%, var(--surface)), color-mix(in srgb, var(--success) 12%, var(--surface)));
+  color: var(--success);
+}
+
+.notif-icon--systeme {
+  background: color-mix(in srgb, var(--border-color) 45%, var(--surface));
+  color: var(--text-secondary);
+}
+
+.notif-icon--alerte {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--danger) 24%, var(--surface)), color-mix(in srgb, var(--danger) 12%, var(--surface)));
+  color: var(--danger);
+}
+
+.notif-corps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notif-titre-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-titre-ligne strong {
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.notif-item.non-lue .notif-titre-ligne strong {
+  font-weight: 900;
+}
+
+.notif-badge-type {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border-color) 45%, var(--surface));
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.notif-badge-priorite {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.notif-badge-priorite.priorite-important {
+  background: color-mix(in srgb, var(--warning) 18%, var(--surface));
+  color: var(--warning);
+}
+
+.notif-badge-priorite.priorite-urgent {
+  background: color-mix(in srgb, var(--danger) 16%, var(--surface));
+  color: var(--danger);
+}
+
+.notif-message {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.notif-date {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.notif-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.notif-action-btn {
+  padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border-color));
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.notif-action-btn:hover {
+  background: rgba(var(--primary-rgb), 0.16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.notif-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.notif-action-btn--danger {
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--border-color));
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}
+
+.notif-action-btn--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 20%, var(--surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+/* ---------- Erreur avec bouton Réessayer ---------- */
+
+.notif-erreur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .page-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .insight-banner {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .notif-item {
+    flex-wrap: wrap;
+  }
+
+  .notif-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .notif-item {
+    padding: 14px;
+  }
+
+  .notif-corps {
+    flex-basis: 100%;
+  }
+}

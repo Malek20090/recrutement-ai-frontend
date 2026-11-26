@@ -105,10 +105,15 @@
           <path d="m9 18-6-6 6-6" />
           <path d="m15 6 6 6-6 6" />
         </svg>
+        <svg *ngIf="item.icon === 'alert'" viewBox="0 0 24 24">
+          <path d="m10.29 3.86-8.18 14.14A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
       </span>
 
       <span class="nav-label">{{ item.label }}</span>
-      <span *ngIf="item.badge" class="nav-badge">{{ item.badge }}</span>
+      <span *ngIf="badgeForItem(item) > 0" class="nav-badge">{{ badgeForItem(item) }}</span>
       <span *ngIf="item.badgeText" class="nav-badge-text">{{ item.badgeText }}</span>
       </a>
     </ng-container>
@@ -143,6 +148,14 @@
   </div>
 
   <div class="sidebar-footer">
+    <div class="sidebar-ia-card" *ngIf="!collapsed && !estCandidat">
+      <span class="sidebar-ia-icon" aria-hidden="true">🤖</span>
+      <div>
+        <strong>L'IA au service de votre recrutement</strong>
+        <p>Des décisions plus rapides, plus justes.</p>
+      </div>
+    </div>
+
     <button
       class="theme-toggle"
       type="button"

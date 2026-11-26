@@ -1,0 +1,535 @@
+<div class="statistiques-page" (scroll)="masquerTooltip()">
+  <div class="page-header-row">
+    <div class="page-header-left">
+      <span class="page-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 3v18h18" />
+          <path d="M7 15l4-5 3 3 5-7" />
+        </svg>
+      </span>
+      <div>
+        <p class="dashboard-greeting" *ngIf="prenomUtilisateur">Bonjour {{ prenomUtilisateur }} 👋</p>
+        <h1>Statistiques globales</h1>
+        <p>Suivez la santé complète de la plateforme.</p>
+      </div>
+    </div>
+
+    <div class="stats-hero-actions">
+      <div class="hero-banner">
+        <span class="hero-banner-decor" aria-hidden="true"></span>
+        <p class="hero-banner-quote">
+          « Des données claires<br>pour de meilleures décisions. »
+        </p>
+      </div>
+
+      <button type="button" class="export-button" (click)="exporterCsv()" [disabled]="!data || chargement">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 21h14" />
+        </svg>
+        Exporter le rapport
+      </button>
+    </div>
+  </div>
+
+  <div class="periode-bar">
+    <div class="periode-toggle">
+      <button
+        type="button"
+        *ngFor="let preset of presets"
+        [class.active]="presetActif === preset.id"
+        (click)="appliquerPreset(preset.id)">{{ preset.label }}</button>
+    </div>
+
+    <div class="periode-dates" *ngIf="presetActif === 'personnalise'">
+      <input type="date" [(ngModel)]="dateDebut" (change)="onDateManuelleChange()" [max]="dateFin" />
+      <span>→</span>
+      <input type="date" [(ngModel)]="dateFin" (change)="onDateManuelleChange()" [min]="dateDebut" />
+    </div>
+  </div>
+
+  <app-loading-spinner *ngIf="chargement" label="Chargement des statistiques..."></app-loading-spinner>
+
+  <div class="erreur-bloc" *ngIf="erreur && !chargement">
+    <p class="erreur-message">Impossible de charger les statistiques.</p>
+    <button type="button" class="pagination-button" (click)="reessayer()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!chargement && !erreur && data">
+    <p class="avertissements" *ngIf="data.meta.avertissements?.length">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v5" /><path d="M12 16h.01" /></svg>
+      {{ data.meta.avertissements[0] }}
+    </p>
+
+    <!-- ============ Ligne 1 : 5 KPI ============ -->
+    <section class="kpi-grid-stats">
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-primary" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ data.kpis.candidats.valeur }}</strong>
+            <p>Candidats</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="data.kpis.candidats.tendance === 'up'"
+              [class.down]="data.kpis.candidats.tendance === 'down'"
+              [class.flat]="data.kpis.candidats.tendance === 'flat'">
+              {{ formaterVariation(data.kpis.candidats) }}
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="sparklinePoints(data.kpis.candidats.sparkline)" fill="none" stroke="var(--primary)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-warning" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="7" width="18" height="13" rx="2" />
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <path d="M3 13h18" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ data.kpis.offres.valeur }}</strong>
+            <p>Offres publiées</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="data.kpis.offres.tendance === 'up'"
+              [class.down]="data.kpis.offres.tendance === 'down'"
+              [class.flat]="data.kpis.offres.tendance === 'flat'">
+              {{ formaterVariation(data.kpis.offres) }}
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="sparklinePoints(data.kpis.offres.sparkline)" fill="none" stroke="var(--warning)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card" [class.stat-card--clickable]="true" [routerLink]="['/admin/recruteurs']" title="Voir la gestion des recruteurs">
+        <span class="stat-icon stat-icon-success" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="m17 11 2 2 4-4" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ data.kpis.recruteurs.valeur }}</strong>
+            <p>Recruteurs</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="data.kpis.recruteurs.tendance === 'up'"
+              [class.down]="data.kpis.recruteurs.tendance === 'down'"
+              [class.flat]="data.kpis.recruteurs.tendance === 'flat'">
+              {{ formaterVariation(data.kpis.recruteurs) }}
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="sparklinePoints(data.kpis.recruteurs.sparkline)" fill="none" stroke="var(--success)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-info" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4" />
+            <path d="M8 2v4" />
+            <path d="M3 10h18" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ data.kpis.entretiens.valeur }}</strong>
+            <p>Entretiens</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="data.kpis.entretiens.tendance === 'up'"
+              [class.down]="data.kpis.entretiens.tendance === 'down'"
+              [class.flat]="data.kpis.entretiens.tendance === 'flat'">
+              {{ formaterVariation(data.kpis.entretiens) }}
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="sparklinePoints(data.kpis.entretiens.sparkline)" fill="none" stroke="var(--info)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-embauches" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+            <path d="m9 12 2 2 4-5" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ data.kpis.embauches.valeur }}</strong>
+            <p>Embauches</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="data.kpis.embauches.tendance === 'up'"
+              [class.down]="data.kpis.embauches.tendance === 'down'"
+              [class.flat]="data.kpis.embauches.tendance === 'flat'">
+              {{ formaterVariation(data.kpis.embauches) }}
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="sparklinePoints(data.kpis.embauches.sparkline)" fill="none" stroke="var(--danger)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+        <p class="stat-secondaire" *ngIf="data.kpis.embauches.secondaireValeur !== null">
+          {{ data.kpis.embauches.secondaireLabel }} : <strong>{{ data.kpis.embauches.secondaireValeur }}%</strong>
+        </p>
+      </article>
+    </section>
+
+    <!-- ============ Ligne 2 : évolution + donut + insights ============ -->
+    <section class="analytics-row-stats">
+      <article class="dashboard-card evo-chart">
+        <div class="card-heading">
+          <div>
+            <h2>Évolution</h2>
+            <p>Candidatures, entretiens et embauches sur la période.</p>
+          </div>
+          <ul class="legende-compacte">
+            <li *ngFor="let serie of seriesEvolution"><span [style.background]="serie.couleur"></span>{{ serie.label }}</li>
+          </ul>
+        </div>
+
+        <app-empty-state
+          *ngIf="data.evolution.points.length === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Choisissez une autre période pour afficher l'évolution."
+        ></app-empty-state>
+
+        <div class="chart-wrapper" *ngIf="data.evolution.points.length > 0">
+          <svg [attr.viewBox]="'0 0 ' + chartLargeur + ' ' + chartHauteur" class="line-chart" preserveAspectRatio="none">
+            <line *ngFor="let y of lignesGrilleY" x1="0" [attr.y1]="y" [attr.x2]="chartLargeur" [attr.y2]="y" class="chart-grid-line" />
+
+            <defs>
+              <linearGradient id="aireEvolutionGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="var(--primary)" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <ng-container *ngFor="let serie of seriesEvolution">
+              <path *ngIf="serie.cle === 'candidatures'" [attr.d]="serie.aire" fill="url(#aireEvolutionGradient)" stroke="none" />
+              <path
+                [attr.d]="serie.ligne"
+                fill="none"
+                [attr.stroke]="serie.couleur"
+                [attr.stroke-width]="serie.cle === 'candidatures' ? 2.6 : 2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                [class.serie-secondaire]="serie.cle !== 'candidatures'" />
+
+              <circle
+                *ngFor="let point of serie.points"
+                [attr.cx]="point.x"
+                [attr.cy]="point.y"
+                [attr.r]="serie.cle === 'candidatures' ? 3.4 : 2.6"
+                fill="var(--surface)"
+                [attr.stroke]="serie.couleur"
+                stroke-width="2"
+                class="chart-point"
+                (mouseenter)="afficherTooltip($event, point.label, [serie.label + ' : ' + point.valeur])"
+                (mouseleave)="masquerTooltip()" />
+            </ng-container>
+          </svg>
+
+          <div class="chart-labels">
+            <span *ngFor="let point of data.evolution.points">{{ point.label }}</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="dashboard-card donut-card-stats">
+        <div class="card-heading">
+          <div>
+            <h2>Répartition des candidatures</h2>
+            <p>Par statut, sur la période.</p>
+          </div>
+        </div>
+
+        <app-empty-state
+          *ngIf="donutTotal === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Aucune candidature reçue sur la période sélectionnée."
+        ></app-empty-state>
+
+        <ng-container *ngIf="donutTotal > 0">
+          <div class="donut-wrapper">
+            <svg viewBox="0 0 140 140" class="donut-chart">
+              <circle cx="70" cy="70" [attr.r]="donutRayon" class="donut-track" />
+              <circle
+                *ngFor="let segment of donutSegments"
+                cx="70" cy="70"
+                [attr.r]="donutRayon"
+                class="donut-segment"
+                [attr.stroke]="segment.couleur"
+                [attr.stroke-dasharray]="segment.dashArray"
+                [attr.stroke-dashoffset]="segment.dashOffset"
+                (mouseenter)="afficherTooltip($event, segment.libelle, [segment.valeur + ' candidatures', segment.pourcentage + '%'])"
+                (mouseleave)="masquerTooltip()" />
+            </svg>
+            <div class="donut-center">
+              <strong>{{ donutTotal }}</strong>
+              <span>candidatures</span>
+            </div>
+          </div>
+
+          <ul class="donut-legend">
+            <li *ngFor="let segment of donutSegments">
+              <span class="legend-dot" [style.background]="segment.couleur"></span>
+              <span class="legend-label">{{ segment.libelle }}</span>
+              <span class="legend-count">{{ segment.valeur }} · {{ segment.pourcentage }}%</span>
+            </li>
+          </ul>
+        </ng-container>
+      </article>
+
+      <article class="insight-ia-card-stats">
+        <div class="insight-ia-header">
+          <span class="insight-ia-icon" aria-hidden="true">💡</span>
+          <strong>Insights IA</strong>
+        </div>
+
+        <app-empty-state
+          *ngIf="data.insights.length === 0"
+          title="Aucun insight pour le moment."
+          description="Revenez plus tard, ou changez de période."
+        ></app-empty-state>
+
+        <ul class="insights-liste" *ngIf="data.insights.length > 0">
+          <li *ngFor="let insight of data.insights" [class]="'niveau-' + insight.niveau.toLowerCase()">
+            <strong>{{ insight.titre }}</strong>
+            <p>{{ insight.texte }}</p>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ============ Ligne 3 : top offres / top recruteurs / type de contrat / funnel ============ -->
+    <section class="secondary-row-stats">
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <div>
+            <h2>Top 5 des offres</h2>
+            <p>Par nombre de candidatures reçues.</p>
+          </div>
+        </div>
+
+        <app-empty-state
+          *ngIf="data.topOffres.length === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Aucune candidature reçue sur une offre durant cette période."
+        ></app-empty-state>
+
+        <ul class="classement-liste" *ngIf="data.topOffres.length > 0">
+          <li *ngFor="let offre of data.topOffres; let i = index">
+            <span class="rang">{{ i + 1 }}</span>
+            <span class="classement-info">
+              <strong>{{ offre.titre || ('Offre #' + offre.id) }}</strong>
+              <small>{{ offre.entrepriseNom || 'Entreprise inconnue' }}</small>
+              <span class="mini-bar"><span class="mini-bar-fill" [style.width.%]="(offre.candidatures / maxValeur(data.topOffres)) * 100"></span></span>
+            </span>
+            <span class="classement-valeur">{{ offre.candidatures }}</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <div>
+            <h2>Top 5 des recruteurs</h2>
+            <p>Entretiens organisés + candidatures traitées.</p>
+          </div>
+          <a [routerLink]="['/admin/recruteurs']" class="pagination-button">Voir tous</a>
+        </div>
+
+        <app-empty-state
+          *ngIf="data.topRecruteurs.length === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Aucun recruteur actif détecté sur cette période."
+        ></app-empty-state>
+
+        <ul class="classement-liste" *ngIf="data.topRecruteurs.length > 0">
+          <li *ngFor="let recruteur of data.topRecruteurs; let i = index">
+            <span class="rang">{{ i + 1 }}</span>
+            <span class="candidate-avatar avatar-c{{ (i % 5) + 1 }}" aria-hidden="true">{{ recruteur.initiales }}</span>
+            <span class="classement-info">
+              <strong>{{ recruteur.nom }}</strong>
+              <small>{{ recruteur.entrepriseNom || '—' }}</small>
+              <span class="mini-bar"><span class="mini-bar-fill" [style.width.%]="(recruteur.total / maxValeur(data.topRecruteurs)) * 100"></span></span>
+            </span>
+            <span class="classement-valeur">{{ recruteur.total }}</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <div>
+            <h2>Répartition par type de contrat</h2>
+            <p>Offres publiées sur la période.</p>
+          </div>
+        </div>
+
+        <app-empty-state
+          *ngIf="data.repartitionTypeContrat.length === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Aucune offre publiée durant cette période."
+        ></app-empty-state>
+
+        <ul class="barres-horizontales" *ngIf="data.repartitionTypeContrat.length > 0">
+          <li *ngFor="let item of data.repartitionTypeContrat">
+            <span class="barre-label">{{ item.libelle }}</span>
+            <span class="barre-piste"><span class="barre-remplissage" [style.width.%]="item.pourcentage"></span></span>
+            <span class="barre-valeur">{{ item.valeur }}</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="dashboard-card funnel-card">
+        <div class="card-heading">
+          <div>
+            <h2>Entonnoir de conversion</h2>
+            <p>Candidatures → Présélections → Entretiens → Embauches.</p>
+          </div>
+        </div>
+
+        <app-empty-state
+          *ngIf="!data.funnel.length || data.funnel[0].valeur === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Aucune candidature reçue sur la période sélectionnée."
+        ></app-empty-state>
+
+        <div class="funnel-liste" *ngIf="data.funnel.length && data.funnel[0].valeur > 0">
+          <div
+            class="funnel-etape"
+            *ngFor="let etape of data.funnel"
+            (mouseenter)="afficherTooltip($event, etape.libelle, [etape.valeur + ' (' + etape.pourcentageDuTotal + '% du total)'])"
+            (mouseleave)="masquerTooltip()">
+            <span class="funnel-label">{{ etape.libelle }}</span>
+            <span class="funnel-forme" [style.width.%]="largeurFunnel(etape)">{{ etape.valeur }}</span>
+            <span class="funnel-conversion" *ngIf="etape.pourcentageEtapePrecedente !== null">{{ etape.pourcentageEtapePrecedente }}%</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ Ligne 4 : activité plateforme / entreprises / compétences ============ -->
+    <section class="tertiary-row-stats">
+      <article class="dashboard-card activite-card">
+        <div class="card-heading">
+          <div>
+            <h2>Activité de la plateforme</h2>
+            <p>Connexions et actions administratives réelles.</p>
+          </div>
+          <ul class="legende-compacte">
+            <li><span style="background: var(--primary)"></span>Connexions</li>
+            <li><span style="background: var(--info)"></span>Actions</li>
+          </ul>
+        </div>
+
+        <app-empty-state
+          *ngIf="data.activitePlateforme.length === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Aucune activité enregistrée sur cette période."
+        ></app-empty-state>
+
+        <div class="barres-groupees" *ngIf="data.activitePlateforme.length > 0">
+          <div
+            class="barre-groupe"
+            *ngFor="let point of data.activitePlateforme"
+            (mouseenter)="afficherTooltip($event, point.label, ['Connexions : ' + point.connexions, 'Actions : ' + point.actions])"
+            (mouseleave)="masquerTooltip()">
+            <div class="barre-duo">
+              <span class="barre-conn" [style.height.%]="(point.connexions / maxActivite(data.activitePlateforme)) * 100"></span>
+              <span class="barre-act" [style.height.%]="(point.actions / maxActivite(data.activitePlateforme)) * 100"></span>
+            </div>
+            <span class="barre-groupe-label">{{ point.label }}</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <div>
+            <h2>Répartition par entreprise</h2>
+            <p>Top 5 par candidatures reçues.</p>
+          </div>
+        </div>
+
+        <app-empty-state
+          *ngIf="data.topEntreprises.length === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Aucune candidature rattachée à une entreprise sur cette période."
+        ></app-empty-state>
+
+        <ul class="barres-horizontales" *ngIf="data.topEntreprises.length > 0">
+          <li *ngFor="let item of data.topEntreprises">
+            <span class="barre-label">{{ item.libelle }}</span>
+            <span class="barre-piste"><span class="barre-remplissage barre-remplissage--success" [style.width.%]="item.pourcentage"></span></span>
+            <span class="barre-valeur">{{ item.valeur }}</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <div>
+            <h2>Compétences les plus recherchées</h2>
+            <p>Offres publiées sur la période.</p>
+          </div>
+        </div>
+
+        <app-empty-state
+          *ngIf="data.competencesTop.length === 0"
+          title="Aucune donnée disponible pour cette période."
+          description="Aucune compétence obligatoire renseignée sur les offres de cette période."
+        ></app-empty-state>
+
+        <ul class="barres-horizontales" *ngIf="data.competencesTop.length > 0">
+          <li *ngFor="let item of data.competencesTop">
+            <span class="barre-label">{{ item.libelle }}</span>
+            <span class="barre-piste"><span class="barre-remplissage barre-remplissage--info" [style.width.%]="item.pourcentage"></span></span>
+            <span class="barre-valeur">{{ item.valeur }}</span>
+          </li>
+        </ul>
+      </article>
+    </section>
+  </ng-container>
+
+  <div class="tooltip-flottant" *ngIf="tooltip" [style.left.px]="tooltip.x" [style.top.px]="tooltip.y">
+    <strong>{{ tooltip.titre }}</strong>
+    <span *ngFor="let ligne of tooltip.lignes">{{ ligne }}</span>
+  </div>
+</div>

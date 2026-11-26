@@ -23,21 +23,36 @@
         name="globalSearch"
         placeholder="Rechercher (candidats, offres...)"
         [(ngModel)]="globalSearch">
+      <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
     </label>
   </div>
 
   <div class="navbar-actions">
-    <button
+    <div class="theme-quick-switch" role="group" aria-label="Changer de thème">
+      <button
+        *ngFor="let theme of themes"
+        type="button"
+        class="theme-dot"
+        [class.active]="isThemeActive(theme.id)"
+        [style.background]="theme.colors.primary"
+        [attr.aria-pressed]="isThemeActive(theme.id)"
+        [attr.aria-label]="'Thème ' + theme.name"
+        [title]="theme.name"
+        (click)="selectTheme(theme.id)">
+      </button>
+    </div>
+
+    <a
       class="icon-button with-badge"
-      type="button"
+      [routerLink]="notificationsRoute"
       aria-label="Notifications"
       title="Notifications">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
         <path d="M10 21h4" />
       </svg>
-      <span>8</span>
-    </button>
+      <span *ngIf="notificationService.unreadCount() > 0">{{ notificationService.unreadCount() }}</span>
+    </a>
 
     <button
       class="icon-button with-badge"

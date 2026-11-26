@@ -1,0 +1,98 @@
+<app-page-header
+  title="Documents"
+  subtitle="Gérez votre CV, vos lettres de motivation, diplômes et certificats">
+</app-page-header>
+
+<div class="stats-grid">
+  <app-stat-card
+    label="Documents"
+    [value]="totalDocuments.toString()"
+    icon="clipboard-check"
+    tone="primary">
+  </app-stat-card>
+
+  <app-stat-card
+    label="CV ajouté"
+    [value]="cvPresent"
+    icon="badge"
+    tone="success">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Espace utilisé"
+    [value]="espaceUtilise"
+    icon="building"
+    tone="info">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Dernier ajout"
+    [value]="dernierAjout"
+    icon="calendar"
+    tone="warning">
+  </app-stat-card>
+</div>
+
+<div *ngIf="erreur" class="state-message">{{ erreur }}</div>
+
+<section class="upload-card">
+  <div class="upload-info">
+    <h2>Ajouter un document</h2>
+    <p>Formats acceptés : PDF, DOC, DOCX, PNG, JPG — 5 Mo maximum.</p>
+  </div>
+
+  <div class="upload-controls">
+    <select [(ngModel)]="categorieChoisie" [disabled]="envoiEnCours">
+      <option *ngFor="let categorie of categories" [ngValue]="categorie.value">{{ categorie.label }}</option>
+    </select>
+
+    <label class="btn btn-primary upload-btn" [class.disabled]="envoiEnCours">
+      {{ envoiEnCours ? 'Envoi en cours…' : '+ Choisir un fichier' }}
+      <input type="file" [accept]="formatsAcceptes" [disabled]="envoiEnCours" (change)="onFichierChoisi($event)" hidden>
+    </label>
+  </div>
+</section>
+
+<app-loading-spinner *ngIf="chargement" label="Chargement de vos documents..."></app-loading-spinner>
+
+<ng-container *ngIf="!chargement">
+  <app-empty-state
+    *ngIf="documents.length === 0"
+    title="Aucun document ajouté"
+    description="Ajoutez votre CV, une lettre de motivation ou vos diplômes pour les retrouver ici.">
+  </app-empty-state>
+
+  <div class="documents-list" *ngIf="documents.length > 0">
+    <article class="document-card" *ngFor="let document of documents; trackBy: trackByDocument">
+      <span class="document-icone" aria-hidden="true">{{ categorieIcone(document.categorie) }}</span>
+
+      <div class="document-main">
+        <h3>{{ document.nomOriginal }}</h3>
+        <div class="document-meta">
+          <span class="chip">{{ categorieLabel(document.categorie) }}</span>
+          <span class="document-taille">{{ formaterTaille(document.tailleOctets) }}</span>
+          <span class="document-date">Ajouté le {{ dateFormatee(document.dateAjout) }}</span>
+        </div>
+      </div>
+
+      <div class="document-actions">
+        <a [href]="lienTelechargement(document)" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
+          Télécharger
+        </a>
+        <button type="button" class="btn-supprimer" (click)="demanderSuppression(document)">
+          Supprimer
+        </button>
+      </div>
+    </article>
+  </div>
+</ng-container>
+
+<app-confirmation-modal
+  [open]="documentASupprimer !== null"
+  title="Supprimer le document"
+  [message]="messageConfirmationSuppression"
+  confirmLabel="Supprimer"
+  cancelLabel="Annuler"
+  (confirmed)="confirmerSuppression()"
+  (cancelled)="annulerSuppression()">
+</app-confirmation-modal>

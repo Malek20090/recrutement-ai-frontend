@@ -18,20 +18,20 @@ import {
   Router,
   RouterLink
 } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, switchMap } from 'rxjs';
 
-import { environment } from '../../../../environments/environment';
 import {
   PublicRegisterRole,
   RegisterRequest
 } from '../../../core/models/register-request.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
+import { Recaptcha } from '../../../shared/components/recaptcha/recaptcha';
 import {
   AppTheme,
   ThemeId
 } from '../../../shared/models/theme.model';
-import { QrAuthModal } from '../qr-auth-modal/qr-auth-modal';
+import { RoleUtilisateur } from '../../../shared/models/utilisateur.model';
 
 type PasswordStrength = 'weak' | 'medium' | 'strong';
 
@@ -42,7 +42,7 @@ type PasswordStrength = 'weak' | 'medium' | 'strong';
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
-    QrAuthModal
+    Recaptcha
   ],
   templateUrl: './register.html',
   styleUrl: './register.css'
@@ -120,7 +120,6 @@ export class Register implements OnInit {
 
   readonly themes = this.themeService.getThemes();
   readonly currentTheme = this.themeService.currentTheme;
-  readonly captchaDevPlaceholder = !environment.recaptchaSiteKey;
 
   chargement = false;
   submitted = false;
@@ -130,7 +129,6 @@ export class Register implements OnInit {
   captchaToken: string | null = null;
   messageErreur: string | null = null;
   messageSucces: string | null = null;
-  qrModalOuverte = false;
   passkeySupported = false;
   passkeyLoading = false;
   passkeyMessage: string | null = null;
@@ -213,54 +211,98 @@ export class Register implements OnInit {
     this.authService.loginWithFacebook();
   }
 
-  ouvrirQrModal(): void {
-    this.qrModalOuverte = true;
-  }
-
-  fermerQrModal(): void {
-    this.qrModalOuverte = false;
-  }
-
-  gererQrAuthSuccess(destination: string): void {
-    this.qrModalOuverte = false;
-    void this.router.navigateByUrl(destination);
-  }
-
+  /**
+   * "Face ID" cree le compte exactement comme "Creer mon compte" (memes
+   * validations : mot de passe, CAPTCHA, conditions), puis enregistre en
+   * plus une Passkey pour ce compte tout juste cree. Le mot de passe reste
+   * ainsi toujours utilisable comme methode de connexion de secours, et la
+   * Passkey s'ajoute comme methode de connexion alternative (Face ID,
+   * empreinte, cle de securite...) depuis la page de connexion.
+   */
   registerWithPasskey(): void {
     this.passkeyMessage = null;
+    this.submitted = true;
+    this.messageErreur = null;
+    this.messageSucces = null;
 
-    if (!this.passkeySupported || this.passkeyLoading) {
+    if (!this.passkeySupported || this.passkeyLoading || this.chargement) {
       return;
     }
 
-    const emailControl = this.registerForm.controls.email;
-
-    if (emailControl.invalid) {
-      emailControl.markAsTouched();
-      this.passkeyMessage = 'Saisissez un email valide avant de creer une Passkey.';
+    if (this.registerForm.invalid || !this.captchaValide) {
+      this.registerForm.markAllAsTouched();
+      this.passkeyMessage = this.captchaValide
+        ? 'Corrigez les champs du formulaire avant de creer une Passkey.'
+        : 'Validez le CAPTCHA avant de creer une Passkey.';
       return;
     }
+
+    const formValue = this.registerForm.getRawValue();
+    const request: RegisterRequest = {
+      prenom: formValue.prenom.trim(),
+      nom: formValue.nom.trim(),
+      email: formValue.email.trim(),
+      telephone: formValue.telephone.trim(),
+      motDePasse: formValue.motDePasse,
+      confirmationMotDePasse: formValue.confirmationMotDePasse,
+      role: formValue.role as PublicRegisterRole,
+      accepteConditions: formValue.accepteConditions,
+      accepteConfidentialite: formValue.accepteConfidentialite,
+      captchaToken: this.captchaToken ?? ''
+    };
 
     this.passkeyLoading = true;
+    this.chargement = true;
 
-    this.authService.registerWithPasskey(emailControl.value.trim())
-      .pipe(finalize(() => {
-        this.passkeyLoading = false;
-        this.changeDetector.detectChanges();
-      }))
+    this.authService.register(request)
+      .pipe(
+        switchMap(() => this.authService.registerWithPasskey(request.email)),
+        finalize(() => {
+          this.passkeyLoading = false;
+          this.chargement = false;
+          this.changeDetector.detectChanges();
+        })
+      )
       .subscribe({
-        next: response => {
-          this.passkeyMessage = response.message ?? 'Passkey enregistree. Validation serveur terminee.';
+        next: () => {
+          this.messageSucces =
+            'Compte cree et Passkey enregistree : vous pouvez desormais vous connecter avec Face ID.';
+          setTimeout(
+            () => void this.router.navigateByUrl(
+              this.authService.routeParDefaut(request.role as unknown as RoleUtilisateur)
+            ),
+            900
+          );
         },
-        error: () => {
-          this.passkeyMessage = 'Passkey indisponible : configurez les endpoints WebAuthn cote backend.';
+        error: error => {
+          this.messageErreur = this.messageDepuisErreur(error);
+          this.passkeyMessage =
+            "Votre compte a ete cree, mais l'enregistrement de la Passkey a echoue. " +
+            'Vous pouvez vous connecter avec votre mot de passe et reessayer plus tard.';
         }
       });
   }
 
-  validerCaptchaDev(checked: boolean): void {
-    this.captchaValide = checked;
-    this.captchaToken = checked ? 'development-captcha-placeholder' : null;
+  /**
+   * Appele par le composant <app-recaptcha> une fois la verification
+   * validee (vrai reCAPTCHA si une cle est configuree, sinon case a
+   * cocher de secours en mode developpement).
+   */
+  onCaptchaVerified(token: string): void {
+    this.captchaValide = true;
+    this.captchaToken = token;
+    this.messageErreur = null;
+  }
+
+  onCaptchaExpired(): void {
+    this.captchaValide = false;
+    this.captchaToken = null;
+  }
+
+  onCaptchaErrored(): void {
+    this.captchaValide = false;
+    this.captchaToken = null;
+    this.messageErreur = 'La verification reCAPTCHA a rencontre un probleme. Veuillez reessayer.';
   }
 
   basculerMotDePasse(champ: 'motDePasse' | 'confirmationMotDePasse'): void {

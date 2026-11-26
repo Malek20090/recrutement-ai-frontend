@@ -11,6 +11,7 @@ import {
   RouterLinkActive
 } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { RoleUtilisateur } from '../../models/utilisateur.model';
 
@@ -44,6 +45,7 @@ export class Sidebar {
 
   private readonly themeService = inject(ThemeService);
   private readonly authService = inject(AuthService);
+  protected readonly notificationService = inject(NotificationService);
 
   private readonly navigation: NavigationByRole = {
     ADMIN: [
@@ -55,6 +57,7 @@ export class Sidebar {
     ],
     RECRUTEUR: [
       { label: 'Dashboard', route: '/recruteur/dashboard', icon: 'home' },
+      { label: 'Mon entreprise', route: '/recruteur/entreprise', icon: 'building' },
       { label: 'Candidats', route: '/recruteur/candidats', icon: 'users' },
       { label: 'Offres', route: '/recruteur/offres', icon: 'briefcase' },
       { label: 'Candidatures', route: '/recruteur/candidatures', icon: 'clipboard' },
@@ -63,8 +66,7 @@ export class Sidebar {
       {
         label: 'Notifications',
         route: '/recruteur/notifications',
-        icon: 'bell',
-        badge: 8
+        icon: 'bell'
       }
     ],
     CANDIDAT: [
@@ -127,10 +129,15 @@ export class Sidebar {
         section: 'Outils'
       },
       {
+        label: 'Signaler un problème',
+        route: '/candidat/signaler-probleme',
+        icon: 'alert',
+        section: 'Outils'
+      },
+      {
         label: 'Notifications',
         route: '/candidat/notifications',
-        icon: 'bell',
-        badge: 3
+        icon: 'bell'
       }
     ],
     MANAGER: [
@@ -141,8 +148,7 @@ export class Sidebar {
       {
         label: 'Notifications',
         route: '/manager/notifications',
-        icon: 'bell',
-        badge: 2
+        icon: 'bell'
       }
     ]
   };
@@ -151,6 +157,20 @@ export class Sidebar {
     const role = this.authService.role() ?? 'RECRUTEUR';
 
     return this.navigation[role];
+  }
+
+  /**
+   * Le badge "Notifications" est calculé en direct depuis le compteur réel
+   * de notifications non lues (NotificationService) plutôt que fixé en dur
+   * dans la config de navigation ci-dessus. Les autres badges (ex: "Nouveau"
+   * sur Assistant IA) restent statiques.
+   */
+  badgeForItem(item: NavigationItem): number {
+    if (item.route.endsWith('/notifications')) {
+      return this.notificationService.unreadCount();
+    }
+
+    return item.badge ?? 0;
   }
 
   estNouvelleSection(index: number): boolean {

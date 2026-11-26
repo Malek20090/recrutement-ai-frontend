@@ -1,0 +1,133 @@
+<app-page-header
+  title="Mes candidatures"
+  subtitle="Suivez l'avancement de vos candidatures envoyées">
+</app-page-header>
+
+<div class="stats-grid">
+  <app-stat-card
+    label="Total candidatures"
+    [value]="totalCandidatures.toString()"
+    icon="clipboard-check"
+    tone="primary">
+  </app-stat-card>
+
+  <app-stat-card
+    label="En cours"
+    [value]="candidaturesEnCours.toString()"
+    icon="calendar"
+    tone="info">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Entretiens"
+    [value]="candidaturesEntretien.toString()"
+    icon="badge"
+    tone="warning">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Acceptées"
+    [value]="candidaturesAcceptees.toString()"
+    icon="sparkles"
+    tone="success">
+  </app-stat-card>
+</div>
+
+<div *ngIf="erreur" class="state-message">{{ erreur }}</div>
+
+<div *ngIf="chargement" class="loading-state">
+  <span class="spinner" aria-hidden="true"></span>
+  <p>Chargement de vos candidatures...</p>
+</div>
+
+<ng-container *ngIf="!chargement">
+  <section class="filters-row">
+    <label class="search-field">
+      <span class="sr-only">Rechercher</span>
+      <input
+        type="text"
+        placeholder="Rechercher une offre, une entreprise..."
+        [(ngModel)]="texteRecherche"
+        (ngModelChange)="appliquerFiltres()">
+    </label>
+
+    <select [(ngModel)]="statutChoisi" (ngModelChange)="appliquerFiltres()">
+      <option value="">Tous les statuts</option>
+      <option *ngFor="let statut of statuts" [ngValue]="statut.value">{{ statut.label }}</option>
+    </select>
+
+    <select [(ngModel)]="tri" (ngModelChange)="appliquerFiltres()">
+      <option value="date-desc">Trier par : Plus récentes</option>
+      <option value="statut">Trier par : Statut</option>
+    </select>
+  </section>
+
+  <div *ngIf="candidaturesFiltrees.length === 0" class="empty-state">
+    <span aria-hidden="true">📭</span>
+    <h2>{{ mesCandidatures.length === 0 ? "Aucune candidature envoyée" : "Aucun résultat" }}</h2>
+    <p *ngIf="mesCandidatures.length === 0">
+      Découvrez les offres disponibles et postulez pour suivre leur avancement ici.
+    </p>
+    <a *ngIf="mesCandidatures.length === 0" routerLink="/candidat/offres" class="btn btn-primary">
+      Voir les offres
+    </a>
+  </div>
+
+  <div class="candidatures-list" *ngIf="candidaturesFiltrees.length > 0">
+    <article class="candidature-card" *ngFor="let candidature of candidaturesFiltrees; trackBy: trackByCandidature">
+      <span class="candidature-logo" aria-hidden="true">
+        <img
+          *ngIf="logoAffiche(candidature) as logo"
+          [src]="logo"
+          (error)="logoEchoue(candidature.offre?.entreprise ?? '')"
+          referrerpolicy="no-referrer"
+          loading="lazy"
+          alt="">
+        <span *ngIf="!logoAffiche(candidature)" class="candidature-logo-fallback">
+          {{ initiale(candidature.offre?.entreprise ?? candidature.offreTitre) }}
+        </span>
+      </span>
+
+      <div class="candidature-main">
+        <h3>
+          <a *ngIf="candidature.offreId" [routerLink]="['/candidat/offres', candidature.offreId]">{{ candidature.offreTitre }}</a>
+          <ng-container *ngIf="!candidature.offreId">{{ candidature.offreTitre }}</ng-container>
+        </h3>
+        <p class="candidature-entreprise">{{ candidature.offre?.entreprise || 'Entreprise non précisée' }}</p>
+        <p class="candidature-date">Envoyée le {{ ilYA(candidature.date) }}</p>
+      </div>
+
+      <div class="candidature-side">
+        <span class="statut-badge" [class]="'statut-badge statut-' + statutClass(candidature.statut)">
+          {{ statutLabel(candidature.statut) }}
+        </span>
+
+        <span class="candidature-score" *ngIf="candidature.score !== null">
+          Score IA : {{ candidature.score }}%
+        </span>
+
+        <div class="candidature-actions">
+          <a *ngIf="candidature.offreId" [routerLink]="['/candidat/offres', candidature.offreId]" class="btn btn-outline-primary btn-sm">
+            Voir l'offre
+          </a>
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            *ngIf="candidature.statut === 'ACCEPTEE'"
+            [disabled]="telechargementEnCoursId === candidature.id"
+            (click)="telechargerLettreOffre(candidature)">
+            {{ telechargementEnCoursId === candidature.id ? 'Téléchargement...' : 'Lettre d\'offre (PDF)' }}
+          </button>
+          <button
+            type="button"
+            class="btn-retirer"
+            *ngIf="candidature.statut === 'NOUVELLE' || candidature.statut === 'PRESELECTIONNEE'"
+            [disabled]="retraitEnCoursId === candidature.id"
+            (click)="retirerCandidature(candidature)">
+            Retirer
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+</ng-container>

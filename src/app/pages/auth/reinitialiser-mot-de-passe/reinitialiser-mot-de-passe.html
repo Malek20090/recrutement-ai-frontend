@@ -1,0 +1,87 @@
+<main class="reset-page">
+  <div class="reset-card">
+    <div class="security-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+    </div>
+
+    <ng-container *ngIf="tokenAbsent; else formulaireOuSucces">
+      <div class="card-heading">
+        <h1>Lien invalide</h1>
+        <p>Ce lien de réinitialisation est incomplet. Refaites une demande depuis la page de connexion.</p>
+      </div>
+    </ng-container>
+
+    <ng-template #formulaireOuSucces>
+      <ng-container *ngIf="!reussi; else succes">
+        <div class="card-heading">
+          <h1>Nouveau mot de passe</h1>
+          <p>Choisissez un nouveau mot de passe pour votre compte.</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="soumettre()">
+          <label for="new-password">Nouveau mot de passe</label>
+          <div class="input-shell" [class.invalid]="champInvalide('nouveauMotDePasse')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <input
+              id="new-password"
+              [type]="afficherMotDePasse ? 'text' : 'password'"
+              formControlName="nouveauMotDePasse"
+              placeholder="Votre nouveau mot de passe"
+              autocomplete="new-password">
+            <button
+              class="password-toggle"
+              type="button"
+              [attr.aria-label]="afficherMotDePasse ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              (click)="basculerMotDePasse()">
+              {{ afficherMotDePasse ? '🙈' : '👁' }}
+            </button>
+          </div>
+          <p *ngIf="champInvalide('nouveauMotDePasse')" class="field-error" role="alert">
+            8 caractères minimum, avec une majuscule, une minuscule et un chiffre.
+          </p>
+
+          <label for="confirm-password">Confirmer le mot de passe</label>
+          <div class="input-shell" [class.invalid]="confirmationInvalide()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <input
+              id="confirm-password"
+              [type]="afficherMotDePasse ? 'text' : 'password'"
+              formControlName="confirmationMotDePasse"
+              placeholder="Confirmez le mot de passe"
+              autocomplete="new-password">
+          </div>
+          <p *ngIf="confirmationInvalide()" class="field-error" role="alert">
+            Les mots de passe doivent correspondre.
+          </p>
+
+          <p *ngIf="messageErreur" class="error-message" role="alert">{{ messageErreur }}</p>
+
+          <button class="submit-button" type="submit" [disabled]="chargement || form.invalid">
+            <span *ngIf="chargement" class="spinner" aria-hidden="true"></span>
+            {{ chargement ? 'Enregistrement...' : 'Réinitialiser le mot de passe' }}
+          </button>
+        </form>
+      </ng-container>
+
+      <ng-template #succes>
+        <div class="card-heading">
+          <h1>Mot de passe réinitialisé</h1>
+          <p>Votre mot de passe a été mis à jour avec succès. Redirection vers la connexion...</p>
+        </div>
+      </ng-template>
+    </ng-template>
+
+    <p class="back-link">
+      <a routerLink="/login">← Retour à la connexion</a>
+    </p>
+  </div>
+</main>

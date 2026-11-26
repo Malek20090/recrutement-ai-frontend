@@ -1,0 +1,102 @@
+<div class="carrieres-page">
+  <div *ngIf="chargement" class="etat-chargement">
+    <span class="spinner" aria-hidden="true"></span>
+    <p>Chargement de la page carrières...</p>
+  </div>
+
+  <div *ngIf="!chargement && erreur" class="etat-erreur">
+    <span aria-hidden="true">🔍</span>
+    <h1>{{ erreur }}</h1>
+    <a routerLink="/" class="btn btn-primary">Retour à l'accueil</a>
+  </div>
+
+  <ng-container *ngIf="!chargement && !erreur && entreprise as ent">
+    <header class="carrieres-hero" [style.backgroundImage]="ent.coverImageUrl ? 'url(' + logoUrlComplete(ent.coverImageUrl) + ')' : null">
+      <div class="carrieres-hero-overlay">
+        <div class="carrieres-hero-content">
+          <span class="entreprise-logo" aria-hidden="true">
+            <img
+              *ngIf="logoUrlComplete(ent.logoUrl) as logo"
+              [src]="logo"
+              referrerpolicy="no-referrer"
+              loading="lazy"
+              alt="">
+            <span *ngIf="!logoUrlComplete(ent.logoUrl)" class="entreprise-logo-fallback">
+              {{ initiale(ent.nom) }}
+            </span>
+          </span>
+
+          <div class="entreprise-identite">
+            <h1>{{ ent.nom }}</h1>
+            <p class="entreprise-meta">
+              <span *ngIf="ent.secteur">{{ ent.secteur }}</span>
+              <span *ngIf="ent.secteur && ent.localisation" aria-hidden="true"> · </span>
+              <span *ngIf="ent.localisation">{{ ent.localisation }}</span>
+            </p>
+            <p class="entreprise-offres-count">
+              {{ ent.offresActivesCount }} offre{{ ent.offresActivesCount > 1 ? 's' : '' }} d'emploi ouverte{{ ent.offresActivesCount > 1 ? 's' : '' }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="carrieres-main">
+      <section class="entreprise-apropos" *ngIf="ent.description">
+        <h2>À propos de {{ ent.nom }}</h2>
+        <p>{{ ent.description }}</p>
+
+        <div class="entreprise-infos">
+          <span *ngIf="ent.taille">Taille : {{ ent.taille }}</span>
+          <span *ngIf="ent.anneeCreation">Fondée en {{ ent.anneeCreation }}</span>
+          <span *ngIf="ent.employeeCount">{{ ent.employeeCount }} employés</span>
+          <a *ngIf="ent.siteWeb" [href]="ent.siteWeb" target="_blank" rel="noopener noreferrer">Site web</a>
+        </div>
+
+        <div class="entreprise-technologies" *ngIf="ent.technologies?.length">
+          <span class="tech-chip" *ngFor="let techno of ent.technologies">{{ techno }}</span>
+        </div>
+      </section>
+
+      <section class="offres-section">
+        <h2>Offres d'emploi</h2>
+
+        <div *ngIf="offres.length === 0" class="offres-vide">
+          <p>Aucune offre ouverte pour le moment. Revenez bientôt !</p>
+        </div>
+
+        <div class="offres-grid" *ngIf="offres.length > 0">
+          <article class="offre-card" *ngFor="let offre of offres; trackBy: trackByOffre">
+            <h3>{{ offre.titre }}</h3>
+
+            <div class="offre-tags">
+              <span class="offre-tag" *ngIf="offre.ville">{{ offre.ville }}</span>
+              <span class="offre-tag" *ngIf="offre.typeContrat">{{ offre.typeContrat }}</span>
+              <span class="offre-tag" *ngIf="offre.modeTravail">{{ offre.modeTravail }}</span>
+            </div>
+
+            <p class="offre-description" *ngIf="offre.description">{{ offre.description }}</p>
+
+            <p class="offre-salaire" *ngIf="salaireAffiche(offre) as salaire">{{ salaire }}</p>
+
+            <p class="offre-date" *ngIf="offre.datePublication">
+              Publiée le {{ formatDate(offre.datePublication) }}
+            </p>
+
+            <a
+              *ngIf="peutPostulerDirectement(); else lienInscription"
+              [routerLink]="['/candidat/offres', offre.id]"
+              class="btn btn-primary btn-postuler">
+              Postuler
+            </a>
+            <ng-template #lienInscription>
+              <a routerLink="/register" class="btn btn-primary btn-postuler">
+                Postuler
+              </a>
+            </ng-template>
+          </article>
+        </div>
+      </section>
+    </main>
+  </ng-container>
+</div>

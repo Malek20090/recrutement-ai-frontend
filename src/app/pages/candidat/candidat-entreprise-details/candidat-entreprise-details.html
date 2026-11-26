@@ -1,0 +1,148 @@
+<div class="details-back">
+  <a routerLink="/candidat/entreprises">← Retour aux entreprises</a>
+</div>
+
+<div *ngIf="chargement" class="skeleton-wrap">
+  <div class="skeleton skeleton-cover"></div>
+  <div class="skeleton skeleton-line"></div>
+  <div class="skeleton skeleton-line short"></div>
+</div>
+
+<div *ngIf="!chargement && introuvable" class="empty-state">
+  <span aria-hidden="true">🔍</span>
+  <h2>Entreprise introuvable</h2>
+  <p>Cette entreprise n'existe plus ou a été retirée.</p>
+  <a routerLink="/candidat/entreprises" class="btn btn-primary">Voir toutes les entreprises</a>
+</div>
+
+<ng-container *ngIf="!chargement && !introuvable && entreprise">
+  <div class="cover" [style.background-image]="entreprise.coverImageUrl ? 'url(' + entreprise.coverImageUrl + ')' : null">
+    <div class="cover-overlay"></div>
+  </div>
+
+  <header class="details-header">
+    <span class="details-logo" aria-hidden="true">
+      <img
+        *ngIf="logoDisponible()"
+        [src]="logoUrl()"
+        (error)="logoEchoue()"
+        referrerpolicy="no-referrer"
+        loading="lazy"
+        [alt]="entreprise.nom">
+      <span *ngIf="!logoDisponible()" class="details-logo-fallback">{{ initiale() }}</span>
+    </span>
+
+    <div class="details-header-main">
+      <div class="details-title-row">
+        <h1>{{ entreprise.nom }}</h1>
+        <span class="badge-verifie" *ngIf="entreprise.verified" title="Entreprise vérifiée">✓ Vérifiée</span>
+      </div>
+      <p class="details-secteur">{{ entreprise.secteur || 'Secteur non précisé' }}</p>
+
+      <div class="details-meta">
+        <span *ngIf="entreprise.localisation">📍 {{ entreprise.localisation }}</span>
+        <span *ngIf="entreprise.taille">· {{ entreprise.taille }}</span>
+      </div>
+
+      <p class="details-offres-count">{{ offres.length }} offre{{ offres.length > 1 ? 's' : '' }} disponible{{ offres.length > 1 ? 's' : '' }}</p>
+    </div>
+
+    <div class="details-header-actions">
+      <button type="button" class="btn-suivre" [class.active]="entreprise.suivie" [disabled]="suiviEnCours" (click)="toggleSuivre()">
+        {{ entreprise.suivie ? '✓ Suivie' : '+ Suivre' }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="allerOffres()">Voir les offres</button>
+    </div>
+  </header>
+
+  <div class="details-layout">
+    <div class="details-main">
+      <section class="details-card" *ngIf="entreprise.description">
+        <h2>À propos de {{ entreprise.nom }}</h2>
+        <p class="details-description">{{ entreprise.description }}</p>
+      </section>
+
+      <section class="details-card">
+        <h2>Informations clés</h2>
+        <div class="infos-grid">
+          <div>
+            <span>Secteur</span>
+            <strong>{{ entreprise.secteur || 'Non précisé' }}</strong>
+          </div>
+          <div>
+            <span>Taille</span>
+            <strong>{{ entreprise.taille || 'Non précisée' }}</strong>
+          </div>
+          <div>
+            <span>Localisation</span>
+            <strong>{{ entreprise.localisation || 'Non précisée' }}</strong>
+          </div>
+          <div *ngIf="entreprise.anneeCreation">
+            <span>Fondée en</span>
+            <strong>{{ entreprise.anneeCreation }}</strong>
+          </div>
+          <div *ngIf="entreprise.employeeCount">
+            <span>Employés</span>
+            <strong>{{ entreprise.employeeCount }}</strong>
+          </div>
+          <div *ngIf="entreprise.siteWeb">
+            <span>Site web</span>
+            <a [href]="entreprise.siteWeb" target="_blank" rel="noopener noreferrer">{{ entreprise.siteWeb }} ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="details-card" *ngIf="entreprise.technologies.length">
+        <h2>Technologies</h2>
+        <div class="details-tags">
+          <span class="details-tag" *ngFor="let techno of entreprise.technologies">{{ techno }}</span>
+        </div>
+      </section>
+
+      <section class="details-card">
+        <h2>Offres disponibles chez {{ entreprise.nom }}</h2>
+
+        <div *ngIf="offres.length === 0" class="no-offres">
+          Aucune offre active pour le moment.
+        </div>
+
+        <div class="offre-mini" *ngFor="let offre of offres">
+          <div>
+            <a [routerLink]="['/candidat/offres', offre.id]"><strong>{{ offre.titre }}</strong></a>
+            <p class="offre-mini-meta">
+              <span *ngIf="offre.typeContrat">{{ offre.typeContrat }}</span>
+              <span *ngIf="offre.ville"> · {{ offre.ville }}</span>
+              <span *ngIf="offre.modeTravail"> · {{ labelModeTravail(offre.modeTravail) }}</span>
+            </p>
+            <p class="offre-mini-salaire">{{ formaterSalaire(offre) }}</p>
+            <div class="details-tags" *ngIf="offre.competencesObligatoires.length">
+              <span class="details-tag" *ngFor="let competence of offre.competencesObligatoires">{{ competence }}</span>
+            </div>
+          </div>
+          <a [routerLink]="['/candidat/offres', offre.id]" class="btn btn-outline-primary btn-sm">Voir l'offre</a>
+        </div>
+
+        <a *ngIf="offres.length > 0" (click)="allerOffres()" class="voir-toutes">Voir toutes les offres →</a>
+      </section>
+    </div>
+
+    <aside class="details-sidebar">
+      <div class="side-widget" *ngIf="entreprise.contactNom || entreprise.contactEmail">
+        <h3>Contact</h3>
+        <p class="contact-nom" *ngIf="entreprise.contactNom">{{ entreprise.contactNom }}</p>
+        <p class="contact-poste" *ngIf="entreprise.contactPoste">{{ entreprise.contactPoste }}</p>
+        <a class="contact-email" *ngIf="entreprise.contactEmail" [href]="'mailto:' + entreprise.contactEmail">{{ entreprise.contactEmail }}</a>
+      </div>
+
+      <div class="side-widget" *ngIf="entreprise.linkedinUrl || entreprise.facebookUrl || entreprise.instagramUrl || entreprise.twitterUrl">
+        <h3>Réseaux</h3>
+        <div class="reseaux-list">
+          <a *ngIf="entreprise.linkedinUrl" [href]="entreprise.linkedinUrl" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a *ngIf="entreprise.facebookUrl" [href]="entreprise.facebookUrl" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+          <a *ngIf="entreprise.instagramUrl" [href]="entreprise.instagramUrl" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a *ngIf="entreprise.twitterUrl" [href]="entreprise.twitterUrl" target="_blank" rel="noopener noreferrer">X / Twitter ↗</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</ng-container>

@@ -1,0 +1,274 @@
+<app-page-header
+  title="Tests techniques"
+  subtitle="Évaluez vos compétences avec des quiz corrigés automatiquement">
+</app-page-header>
+
+<div *ngIf="erreur" class="state-message">{{ erreur }}</div>
+
+<ng-container *ngIf="vue === 'CATEGORIES'">
+  <div class="stats-grid">
+    <app-stat-card
+      label="Catégories"
+      [value]="totalCategories.toString()"
+      icon="clipboard-check"
+      tone="primary">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Tests réussis (≥ 70%)"
+      [value]="categoriesReussies.toString()"
+      icon="badge"
+      tone="success">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Score moyen"
+      [value]="scoreMoyenGlobal"
+      icon="sparkles"
+      tone="info">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Badges obtenus"
+      [value]="badgesObtenus + ' / ' + badges.length"
+      icon="calendar"
+      tone="warning">
+    </app-stat-card>
+  </div>
+
+  <app-loading-spinner *ngIf="chargement" label="Chargement des catégories..."></app-loading-spinner>
+
+  <section class="badges-section" *ngIf="!chargement && badges.length > 0">
+    <h2>Vos badges</h2>
+    <div class="badges-grid">
+      <article class="badge-card" *ngFor="let badge of badges; trackBy: trackByBadge" [class.badge-obtenu]="badge.obtenu">
+        <span class="badge-icone">{{ badge.icone }}</span>
+        <div class="badge-texte">
+          <h3>{{ badge.label }}</h3>
+          <p>{{ badge.description }}</p>
+        </div>
+        <span class="badge-statut" *ngIf="badge.obtenu">Obtenu</span>
+      </article>
+    </div>
+  </section>
+
+  <div class="categories-grid" *ngIf="!chargement">
+    <article class="categorie-card" *ngFor="let categorie of categories; trackBy: trackByCategorie">
+      <div class="categorie-entete">
+        <h3>{{ categorie.label }}</h3>
+        <span class="chip">{{ categorie.nombreQuestions }} questions</span>
+      </div>
+
+      <div class="categorie-scores">
+        <div class="score-bloc">
+          <span class="score-label">Meilleur score</span>
+          <span class="score-valeur" [class.score-vide]="categorie.meilleurScore === null">
+            {{ categorie.meilleurScore !== null ? categorie.meilleurScore + '%' : '—' }}
+          </span>
+        </div>
+        <div class="score-bloc">
+          <span class="score-label">Dernier passage</span>
+          <span class="score-date">{{ dateFormatee(categorie.dernierePassage) }}</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-demarrer" (click)="choisirCategorie(categorie)" [disabled]="chargement">
+        {{ categorie.meilleurScore !== null ? 'Repasser le test' : 'Commencer le test' }}
+      </button>
+
+      <div class="categorie-actions-secondaires">
+        <button type="button" class="btn-lien" (click)="voirClassement(categorie.categorie, categorie.label)">
+          Classement
+        </button>
+        <button
+          type="button"
+          class="btn-lien"
+          *ngIf="categorie.certificatDisponible"
+          [disabled]="certificatEnCours"
+          (click)="telechargerCertificat(categorie.categorie)">
+          🎓 Certificat PDF
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <section class="historique-section" *ngIf="!chargement && historique.length > 0">
+    <h2>Historique des tentatives</h2>
+    <div class="historique-list">
+      <div class="historique-item" *ngFor="let item of historique; trackBy: trackByHistorique">
+        <span class="chip">{{ item.label }}</span>
+        <span class="chip chip-niveau">{{ item.niveau }}</span>
+        <span class="historique-score" [class.score-bon]="item.score >= 70" [class.score-faible]="item.score < 50">
+          {{ item.score }}%
+        </span>
+        <span class="historique-detail">{{ item.bonnesReponses }} / {{ item.totalQuestions }} bonnes réponses</span>
+        <span class="historique-date">{{ dateFormatee(item.datePassage) }}</span>
+      </div>
+    </div>
+  </section>
+
+  <app-empty-state
+    *ngIf="!chargement && categories.length === 0"
+    title="Aucun test disponible"
+    description="Revenez plus tard, de nouvelles catégories de tests seront ajoutées.">
+  </app-empty-state>
+</ng-container>
+
+<ng-container *ngIf="vue === 'NIVEAU' && categorieSelectionnee">
+  <section class="quiz-header">
+    <div>
+      <h2>{{ categorieSelectionnee.label }}</h2>
+      <p>Choisissez un niveau de difficulté</p>
+    </div>
+    <button type="button" class="btn btn-outline-primary" (click)="retourCategories()">Retour</button>
+  </section>
+
+  <div class="niveaux-grid">
+    <article class="niveau-card" *ngFor="let niveau of categorieSelectionnee.niveaux; trackBy: trackByNiveau">
+      <h3>{{ niveau.label }}</h3>
+      <p>{{ niveau.nombreQuestions }} questions</p>
+      <button
+        type="button"
+        class="btn btn-primary btn-demarrer"
+        [disabled]="chargement || niveau.nombreQuestions === 0"
+        (click)="demarrer(niveau)">
+        Démarrer
+      </button>
+    </article>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="vue === 'QUIZ'">
+  <section class="quiz-header">
+    <div>
+      <h2>{{ labelActif }}</h2>
+      <p>{{ nombreReponses }} / {{ questions.length }} questions répondues</p>
+    </div>
+    <div class="quiz-header-droite">
+      <span class="minuteur" [class.minuteur-critique]="tempsCritique">⏱ {{ tempsFormate }}</span>
+      <button type="button" class="btn btn-outline-primary" (click)="retourCategories()" [disabled]="envoiEnCours">
+        Quitter
+      </button>
+    </div>
+  </section>
+
+  <div class="quiz-progress">
+    <div class="quiz-progress-fill" [style.width.%]="questions.length ? (nombreReponses / questions.length) * 100 : 0"></div>
+  </div>
+
+  <div class="questions-list">
+    <article class="question-card" *ngFor="let question of questions; let indexQuestion = index; trackBy: trackByQuestion">
+      <h3>{{ indexQuestion + 1 }}. {{ question.enonce }}</h3>
+
+      <div class="options-list">
+        <button
+          type="button"
+          class="option-btn"
+          *ngFor="let option of question.options; let indexOption = index; trackBy: trackByOption"
+          [class.option-selectionnee]="estChoisi(question.id, indexOption)"
+          [disabled]="envoiEnCours"
+          (click)="choisir(question.id, indexOption)">
+          {{ option }}
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <div class="quiz-footer">
+    <button type="button" class="btn btn-primary btn-soumettre" [disabled]="!quizComplet || envoiEnCours" (click)="soumettre()">
+      {{ envoiEnCours ? 'Correction en cours…' : 'Valider mes réponses' }}
+    </button>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="vue === 'RESULTAT' && resultat">
+  <div class="confettis-conteneur" *ngIf="confettis.length > 0" aria-hidden="true">
+    <span
+      class="confetti"
+      *ngFor="let piece of confettis; trackBy: trackByConfetti"
+      [style.left.%]="piece.left"
+      [style.animation-delay.s]="piece.delay"
+      [style.animation-duration.s]="piece.duree"
+      [style.background]="piece.couleur"
+      [style.width.px]="piece.taille"
+      [style.height.px]="piece.taille"
+      [style.transform]="'rotate(' + piece.rotation + 'deg)'">
+    </span>
+  </div>
+
+  <section class="resultat-header" [class.resultat-succes]="resultat.reussite">
+    <div class="resultat-score-cercle" [class.score-bon]="resultat.score >= 70" [class.score-faible]="resultat.score < 50">
+      <span class="resultat-score-valeur">{{ resultat.score }}%</span>
+    </div>
+    <div class="resultat-info">
+      <h2>{{ resultat.reussite ? 'Bravo, test réussi 🎉' : 'Test terminé' }}</h2>
+      <p>{{ resultat.label }} — {{ resultat.bonnesReponses }} bonnes réponses sur {{ resultat.totalQuestions }}</p>
+    </div>
+    <div class="resultat-actions">
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        *ngIf="resultat.certificatDisponible"
+        [disabled]="certificatEnCours"
+        (click)="telechargerCertificat(resultat.categorie)">
+        🎓 Certificat PDF
+      </button>
+      <button type="button" class="btn btn-outline-primary" (click)="voirClassement(resultat.categorie, resultat.label)">
+        Classement
+      </button>
+      <button type="button" class="btn btn-outline-primary" (click)="refaireTest()">Repasser</button>
+      <button type="button" class="btn btn-primary" (click)="retourCategories()">Retour aux catégories</button>
+    </div>
+  </section>
+
+  <div class="corrections-list">
+    <article class="question-card" *ngFor="let correction of resultat.corrections; let indexQuestion = index">
+      <div class="correction-entete">
+        <h3>{{ indexQuestion + 1 }}. {{ correction.enonce }}</h3>
+        <span class="chip" [class.chip-bonne]="correction.correct" [class.chip-mauvaise]="!correction.correct">
+          {{ correction.correct ? 'Correct' : 'Incorrect' }}
+        </span>
+      </div>
+
+      <div class="options-list">
+        <div
+          class="option-static"
+          *ngFor="let option of correction.options; let indexOption = index"
+          [ngClass]="optionClasses(correction, indexOption)">
+          {{ option }}
+        </div>
+      </div>
+
+      <p class="explication" *ngIf="correction.explication">{{ correction.explication }}</p>
+    </article>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="vue === 'CLASSEMENT'">
+  <section class="quiz-header">
+    <div>
+      <h2>Classement — {{ classementLabel }}</h2>
+      <p>Meilleurs scores parmi tous les candidats</p>
+    </div>
+    <button type="button" class="btn btn-outline-primary" (click)="retourCategories()">Retour</button>
+  </section>
+
+  <app-loading-spinner *ngIf="classementChargement" label="Chargement du classement..."></app-loading-spinner>
+
+  <div class="classement-list" *ngIf="!classementChargement && classementActif.length > 0">
+    <div
+      class="classement-item"
+      *ngFor="let entree of classementActif; trackBy: trackByClassement"
+      [class.classement-vous]="entree.vousMeme">
+      <span class="classement-rang">#{{ entree.rang }}</span>
+      <span class="classement-label">{{ entree.label }}</span>
+      <span class="classement-score">{{ entree.score }}%</span>
+    </div>
+  </div>
+
+  <app-empty-state
+    *ngIf="!classementChargement && classementActif.length === 0"
+    title="Aucun classement disponible"
+    description="Personne n'a encore passé de test dans cette catégorie.">
+  </app-empty-state>
+</ng-container>

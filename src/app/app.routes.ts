@@ -18,10 +18,40 @@ export const routes: Routes = [
         .then(component => component.Register)
   },
   {
+    path: 'mot-de-passe-oublie',
+    loadComponent: () =>
+      import('./pages/auth/mot-de-passe-oublie/mot-de-passe-oublie')
+        .then(component => component.MotDePasseOublie)
+  },
+  {
+    path: 'reinitialiser-mot-de-passe',
+    loadComponent: () =>
+      import('./pages/auth/reinitialiser-mot-de-passe/reinitialiser-mot-de-passe')
+        .then(component => component.ReinitialiserMotDePasse)
+  },
+  {
+    path: 'oauth/callback',
+    loadComponent: () =>
+      import('./pages/auth/oauth-callback/oauth-callback')
+        .then(component => component.OauthCallback)
+  },
+  {
+    path: 'legal/:type',
+    loadComponent: () =>
+      import('./pages/public/legal/legal')
+        .then(component => component.Legal)
+  },
+  {
     path: 'splash',
     loadComponent: () =>
       import('./pages/splash/splash.component')
         .then(component => component.SplashComponent)
+  },
+  {
+    path: 'carrieres/:entrepriseId',
+    loadComponent: () =>
+      import('./pages/public/carrieres/carrieres')
+        .then(component => component.Carrieres)
   },
   {
     path: 'choix-theme',
@@ -71,19 +101,15 @@ export const routes: Routes = [
         path: 'recruteurs',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Gestion des recruteurs',
-          description: 'Administrez les recruteurs et leurs responsabilités.'
-        }
+            './pages/admin/admin-recruteurs/admin-recruteurs'
+          ).then(component => component.AdminRecruteurs)
       },
       {
         path: 'statistiques',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
+            './pages/admin/admin-statistiques/admin-statistiques'
+          ).then(component => component.AdminStatistiques),
         data: {
           title: 'Statistiques globales',
           description: 'Suivez la santé complète de la plateforme.'
@@ -186,37 +212,30 @@ export const routes: Routes = [
           ).then(component => component.CandidatureList)
       },
       {
+        path: 'entreprise',
+        loadComponent: () =>
+          import(
+            './pages/mon-entreprise/mon-entreprise'
+          ).then(component => component.MonEntreprise)
+      },
+      {
         path: 'entretiens',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Entretiens',
-          description: 'Planifiez les rendez-vous candidats et les échanges.'
-        }
+            './pages/entretiens/entretien-list/entretien-list'
+          ).then(component => component.EntretienList)
       },
       {
         path: 'analyse-ia',
         loadComponent: () =>
-          import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Analyse IA',
-          description: 'Préparez les recommandations et scores candidats.'
-        }
+          import('./pages/analyse-ia/analyse-ia')
+            .then(component => component.AnalyseIa)
       },
       {
         path: 'notifications',
         loadComponent: () =>
-          import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Notifications',
-          description: 'Consultez les alertes de votre activité recrutement.'
-        }
+          import('./pages/notifications/notifications')
+            .then(component => component.Notifications)
       }
     ]
   },
@@ -257,8 +276,8 @@ export const routes: Routes = [
         path: 'mes-candidatures',
         loadComponent: () =>
           import(
-            './pages/candidatures/candidature-list/candidature-list'
-          ).then(component => component.CandidatureList)
+            './pages/candidat/candidat-mes-candidatures/candidat-mes-candidatures'
+          ).then(component => component.CandidatMesCandidatures)
       },
       {
         path: 'offres',
@@ -277,79 +296,64 @@ export const routes: Routes = [
       {
         path: 'notifications',
         loadComponent: () =>
-          import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Mes notifications',
-          description: 'Recevez les mises à jour de vos candidatures.'
-        }
+          import('./pages/notifications/notifications')
+            .then(component => component.Notifications)
       },
       {
         path: 'entreprises',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Entreprises',
-          description: 'Découvrez bientôt les entreprises qui recrutent sur la plateforme.'
-        }
+            './pages/candidat/candidat-entreprises/candidat-entreprises'
+          ).then(component => component.CandidatEntreprises)
+      },
+      {
+        path: 'entreprises/:id',
+        loadComponent: () =>
+          import(
+            './pages/candidat/candidat-entreprise-details/candidat-entreprise-details'
+          ).then(component => component.CandidatEntrepriseDetails)
       },
       {
         path: 'alertes',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Alertes emploi',
-          description: 'Recevez bientôt une notification dès qu\'une offre correspond à votre profil.'
-        }
+            './pages/candidat/candidat-alertes/candidat-alertes'
+          ).then(component => component.CandidatAlertes)
       },
       {
         path: 'statistiques',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Statistiques',
-          description: 'Suivez bientôt vos statistiques de candidature en un coup d\'œil.'
-        }
+            './pages/candidat/candidat-statistiques/candidat-statistiques'
+          ).then(component => component.CandidatStatistiques)
       },
       {
         path: 'tableaux-de-bord',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Tableaux de bord',
-          description: 'Des tableaux de bord personnalisés arrivent bientôt.'
-        }
+            './pages/candidat/candidat-tableaux-de-bord/candidat-tableaux-de-bord'
+          ).then(component => component.CandidatTableauxDeBord)
       },
       {
         path: 'documents',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Documents',
-          description: 'Gérez bientôt vos documents (CV, lettres de motivation, diplômes) au même endroit.'
-        }
+            './pages/candidat/candidat-documents/candidat-documents'
+          ).then(component => component.CandidatDocuments)
       },
       {
         path: 'tests-techniques',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Tests techniques',
-          description: 'Passez bientôt des tests techniques pour valoriser vos compétences.'
-        }
+            './pages/candidat/candidat-tests-techniques/candidat-tests-techniques'
+          ).then(component => component.CandidatTestsTechniques)
+      },
+      {
+        path: 'signaler-probleme',
+        loadComponent: () =>
+          import(
+            './pages/candidat/candidat-signaler-probleme/candidat-signaler-probleme'
+          ).then(component => component.CandidatSignalerProbleme)
       }
     ]
   },
@@ -389,34 +393,20 @@ export const routes: Routes = [
         path: 'decisions',
         loadComponent: () =>
           import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Décisions manager',
-          description: 'Validez ou refusez les recrutements proposés.'
-        }
+            './pages/manager/manager-decisions/manager-decisions'
+          ).then(component => component.ManagerDecisions)
       },
       {
         path: 'analyse-ia',
         loadComponent: () =>
-          import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Analyse IA',
-          description: 'Consultez les scores, risques et recommandations.'
-        }
+          import('./pages/analyse-ia/analyse-ia')
+            .then(component => component.AnalyseIa)
       },
       {
         path: 'notifications',
         loadComponent: () =>
-          import(
-            './pages/section-placeholder/section-placeholder'
-          ).then(component => component.SectionPlaceholder),
-        data: {
-          title: 'Notifications manager',
-          description: 'Suivez les décisions en attente.'
-        }
+          import('./pages/notifications/notifications')
+            .then(component => component.Notifications)
       }
     ]
   },

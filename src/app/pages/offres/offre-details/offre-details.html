@@ -1,114 +1,157 @@
-<div class="page-header">
-
-  <div>
-    <h1>Détails de l'offre</h1>
-
-    <p>
-      Consultez les informations de l'offre.
-    </p>
-  </div>
-
-  <a
-    routerLink="/offres"
-    class="btn btn-outline-secondary">
-    Retour
-  </a>
-
+<div class="details-back">
+  <a routerLink="/offres">← Retour aux offres</a>
 </div>
 
-<div
-  *ngIf="message"
-  class="alert alert-danger">
-  {{ message }}
+<div *ngIf="chargement" class="loading-state">
+  <span class="spinner" aria-hidden="true"></span>
+  <p>Chargement de l'offre...</p>
 </div>
 
-<div
-  *ngIf="chargement"
-  class="text-center py-5">
-
-  <div
-    class="spinner-border"
-    role="status">
-  </div>
-
-  <p class="mt-2">
-    Chargement de l'offre...
-  </p>
-
+<div *ngIf="!chargement && introuvable" class="empty-state">
+  <span aria-hidden="true">🔍</span>
+  <h2>Offre introuvable</h2>
+  <p>Cette offre n'existe plus ou a été retirée.</p>
+  <a routerLink="/offres" class="btn btn-primary">Voir toutes les offres</a>
 </div>
 
-<div
-  *ngIf="!chargement && offre"
-  class="card shadow-sm">
+<ng-container *ngIf="!chargement && !introuvable && offre">
+  <div *ngIf="message" class="state-message">{{ message }}</div>
 
-  <div class="card-body">
+  <header class="details-header">
+    <span class="details-logo" aria-hidden="true">
+      <img
+        *ngIf="logoAffiche() as logo"
+        [src]="logo"
+        (error)="logoEchoue(offre.entreprise)"
+        referrerpolicy="no-referrer"
+        loading="lazy"
+        alt="">
+      <span *ngIf="!logoAffiche()" class="details-logo-fallback">{{ initiale(offre.entreprise) }}</span>
+    </span>
 
-    <div class="details-header">
+    <div class="details-header-main">
+      <h1>{{ offre.titre }}</h1>
+      <p class="details-entreprise">{{ offre.entreprise || 'Entreprise non précisée' }}</p>
 
-      <div>
-        <p class="details-label">
-          Offre
-        </p>
-
-        <h2>
-          {{ offre.titre }}
-        </h2>
+      <div class="details-meta">
+        <span>📍 {{ offre.lieu || 'Lieu non précisé' }}</span>
+        <span *ngIf="offre.typeContrat">· {{ offre.typeContrat }}</span>
+        <span *ngIf="offre.modeTravail">· {{ labelModeTravail(offre.modeTravail) }}</span>
       </div>
 
-      <span class="badge text-bg-light">
-        #{{ offre.id }}
+      <p class="details-salaire">💰 {{ formaterSalaire() }}</p>
+    </div>
+
+    <div class="details-header-actions">
+      <span class="statut-chip" [class]="'statut-chip statut-' + (offre.statut ?? 'active').toLowerCase()">
+        {{ offre.statut === 'BROUILLON' ? 'En pause' : (offre.statut === 'INACTIVE' ? 'Fermée' : 'Active') }}
+      </span>
+      <a class="btn btn-outline-primary" [routerLink]="['/offres', offre.id, 'modifier']">Modifier</a>
+      <button class="btn-supprimer" type="button" (click)="supprimer()">Supprimer</button>
+    </div>
+  </header>
+
+  <div class="details-layout">
+    <div class="details-main">
+      <section class="details-card" *ngIf="offre.description">
+        <h2>À propos de l'offre</h2>
+        <p class="details-description">{{ offre.description }}</p>
+      </section>
+
+      <div class="details-two-col" *ngIf="offre.responsabilites?.length || offre.prerequis?.length">
+        <section class="details-card" *ngIf="offre.responsabilites?.length">
+          <h2>Missions</h2>
+          <ul class="details-list">
+            <li *ngFor="let mission of offre.responsabilites">{{ mission }}</li>
+          </ul>
+        </section>
+
+        <section class="details-card" *ngIf="offre.prerequis?.length">
+          <h2>Profil recherché</h2>
+          <ul class="details-checklist">
+            <li *ngFor="let prerequis of offre.prerequis"><span aria-hidden="true">✓</span> {{ prerequis }}</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="details-card" *ngIf="offre.competencesObligatoires?.length || offre.competencesSouhaitees?.length">
+        <h2>Compétences requises</h2>
+        <div class="competences-cols">
+          <div *ngIf="offre.competencesObligatoires?.length">
+            <span class="competences-label">Obligatoires</span>
+            <div class="details-tags">
+              <span class="details-tag obligatoire" *ngFor="let competence of offre.competencesObligatoires">{{ competence }}</span>
+            </div>
+          </div>
+          <div *ngIf="offre.competencesSouhaitees?.length">
+            <span class="competences-label">Appréciées</span>
+            <div class="details-tags">
+              <span class="details-tag" *ngFor="let competence of offre.competencesSouhaitees">{{ competence }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="details-card" *ngIf="offre.avantages?.length">
+        <h2>Avantages</h2>
+        <div class="details-tags">
+          <span class="details-tag" *ngFor="let avantage of offre.avantages">🎁 {{ avantage }}</span>
+        </div>
+      </section>
+    </div>
+
+    <aside class="details-sidebar">
+      <div class="side-widget">
+        <h3>En bref</h3>
+        <ul class="infos-list">
+          <li><span>Référence</span><strong>{{ offre.reference || '—' }}</strong></li>
+          <li><span>Publiée le</span><strong>{{ offre.datePublication ? (offre.datePublication | date: 'dd/MM/yyyy') : '—' }}</strong></li>
+          <li><span>Expire le</span><strong>{{ offre.dateExpiration ? (offre.dateExpiration | date: 'dd/MM/yyyy') : '—' }}</strong></li>
+          <li><span>Candidatures</span><strong>{{ candidatures.length }}</strong></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="candidatures-section">
+    <div class="candidatures-heading">
+      <h2>Candidatures reçues ({{ candidatures.length }})</h2>
+      <span class="candidatures-sub" *ngIf="candidatures.length > 0">{{ candidaturesEnCours }} en cours de traitement</span>
+    </div>
+
+    <div *ngIf="candidatures.length === 0" class="empty-message">
+      Aucune candidature reçue pour le moment sur cette offre.
+    </div>
+
+    <div class="candidature-row" *ngFor="let candidature of candidatures">
+      <span class="avatar" aria-hidden="true">{{ initiale(candidature.candidatNom) }}</span>
+
+      <div class="candidature-info">
+        <strong>{{ candidature.candidatNom }}</strong>
+        <p>{{ candidature.candidatEmail }}</p>
+      </div>
+
+      <span class="candidature-date">
+        {{ candidature.date ? (candidature.date | date: 'dd/MM/yyyy') : 'Date non précisée' }}
       </span>
 
+      <span class="candidature-score" *ngIf="candidature.score !== null">Score IA : {{ candidature.score }}%</span>
+
+      <select
+        class="statut-select"
+        [class]="'statut-select statut-' + statutClass(candidature.statut)"
+        [ngModel]="candidature.statut"
+        [disabled]="statutEnCoursId === candidature.id"
+        (ngModelChange)="changerStatutCandidature(candidature, $event)">
+        <option *ngFor="let statut of statuts" [ngValue]="statut">{{ statutLabel(statut) }}</option>
+      </select>
+
+      <a
+        *ngIf="candidature.candidatId"
+        [routerLink]="['/candidats', candidature.candidatId]"
+        class="btn btn-outline-primary btn-sm">
+        Voir le profil
+      </a>
     </div>
-
-    <div class="details-grid">
-
-      <div class="details-item">
-        <span>Entreprise</span>
-        <strong>{{ offre.entreprise }}</strong>
-      </div>
-
-      <div class="details-item">
-        <span>Lieu</span>
-        <strong>{{ offre.lieu }}</strong>
-      </div>
-
-      <div class="details-item">
-        <span>Salaire</span>
-        <strong>{{ offre.salaire }}</strong>
-      </div>
-
-    </div>
-
-    <div class="description-block">
-      <span>Description</span>
-
-      <p>
-        {{ offre.description }}
-      </p>
-    </div>
-
-  </div>
-
-  <div class="card-footer bg-white">
-
-    <a
-      class="btn btn-primary"
-      [routerLink]="[
-        '/offres',
-        offre.id,
-        'modifier'
-      ]">
-      Modifier
-    </a>
-
-    <button
-      class="btn btn-outline-danger ms-2"
-      type="button"
-      (click)="supprimer()">
-      Supprimer
-    </button>
-
-  </div>
-
-</div>
+  </section>
+</ng-container>

@@ -69,3 +69,8 @@ small {
   background: color-mix(in srgb, var(--info) 14%, var(--surface));
   color: var(--info);
 }
+
+.tone-danger .icon-wrap {
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  color: var(--danger);
+}

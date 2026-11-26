@@ -95,13 +95,13 @@
         <div class="offre-card-top">
           <span class="offre-logo" aria-hidden="true">
             <img
-              *ngIf="logoDisponible(item.offre.entreprise)"
-              [src]="logoUrl(item.offre.entreprise)"
+              *ngIf="logoAffiche(item.offre) as logo"
+              [src]="logo"
               (error)="logoEchoue(item.offre.entreprise)"
               referrerpolicy="no-referrer"
               loading="lazy"
               alt="">
-            <span *ngIf="!logoDisponible(item.offre.entreprise)" class="offre-logo-fallback">
+            <span *ngIf="!logoAffiche(item.offre)" class="offre-logo-fallback">
               {{ initiale(item.offre.entreprise) }}
             </span>
           </span>
@@ -200,13 +200,13 @@
         <a class="mini-offre" *ngFor="let item of offresRecentes" [routerLink]="['/candidat/offres', item.offre.id]">
           <span class="mini-offre-logo" aria-hidden="true">
             <img
-              *ngIf="logoDisponible(item.offre.entreprise)"
-              [src]="logoUrl(item.offre.entreprise)"
+              *ngIf="logoAffiche(item.offre) as logo"
+              [src]="logo"
               (error)="logoEchoue(item.offre.entreprise)"
               referrerpolicy="no-referrer"
               loading="lazy"
               alt="">
-            <span *ngIf="!logoDisponible(item.offre.entreprise)">{{ initiale(item.offre.entreprise) }}</span>
+            <span *ngIf="!logoAffiche(item.offre)">{{ initiale(item.offre.entreprise) }}</span>
           </span>
           <div class="mini-offre-info">
             <strong>{{ item.offre.titre }}</strong>

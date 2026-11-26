@@ -18,6 +18,7 @@ import { catchError } from 'rxjs/operators';
 import { CandidatService } from '../../../core/services/candidat.service';
 import { CandidatureService } from '../../../core/services/candidature.service';
 import { OffreService } from '../../../core/services/offre.service';
+import { PreferencesService } from '../../../core/services/preferences.service';
 import {
   Candidat,
   StatutCandidat
@@ -111,8 +112,13 @@ export class CandidatureList implements OnInit {
     private candidatService: CandidatService,
     private candidatureService: CandidatureService,
     private offreService: OffreService,
+    private preferencesService: PreferencesService,
     private changeDetector: ChangeDetectorRef
-  ) {}
+  ) {
+    // Taille de page par défaut (Admin > Paramètres > Préférences), adaptée
+    // aux options réellement proposées par le sélecteur de cette page.
+    this.pageSize = this.preferencesService.tailleAdaptee(this.pageSizes);
+  }
 
   ngOnInit(): void {
     this.chargerCandidatures();

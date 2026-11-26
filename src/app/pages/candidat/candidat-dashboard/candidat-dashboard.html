@@ -42,7 +42,7 @@
   <app-stat-card
     label="Entretiens planifiés"
     [value]="entretiensPlanifies.toString()"
-    [variation]="'Prochain : ' + prochainEntretien"
+    [variation]="'Prochain : ' + prochainEntretien + ' · démo'"
     icon="calendar"
     tone="warning">
   </app-stat-card>
@@ -50,6 +50,7 @@
   <app-stat-card
     label="Compatibilité moyenne"
     [value]="compatibiliteMoyenne + '%'"
+    variation="Données de démonstration"
     icon="user-plus"
     tone="info">
   </app-stat-card>
@@ -57,6 +58,7 @@
   <app-stat-card
     label="Score CV (IA)"
     [value]="scoreCv + '/100'"
+    variation="Données de démonstration"
     icon="users"
     tone="success">
   </app-stat-card>
@@ -67,7 +69,7 @@
     <section class="dashboard-card">
       <div class="card-heading">
         <div>
-          <h2>Offres recommandées pour vous <span class="ai-badge">IA</span></h2>
+          <h2>Offres recommandées pour vous <span class="ai-badge">IA</span><span class="demo-badge">Score démo</span></h2>
         </div>
 
         <a routerLink="/candidat/offres" class="card-link">Voir toutes les offres →</a>
@@ -102,7 +104,7 @@
 
     <section class="dashboard-card">
       <div class="card-heading">
-        <h2>Analyse IA de mon CV <span class="ai-badge">IA</span></h2>
+        <h2>Analyse IA de mon CV <span class="ai-badge">IA</span><span class="demo-badge">Démo</span></h2>
         <button type="button" class="card-link as-button" (click)="actionRapide('Relancer l\'analyse')">
           Relancer l'analyse →
         </button>
@@ -189,7 +191,7 @@
   <aside class="dashboard-side">
     <section class="side-card coach-card">
       <div class="card-heading">
-        <h2>Coach IA <span class="ai-badge">IA</span></h2>
+        <h2>Coach IA <span class="ai-badge">IA</span><span class="demo-badge">Démo</span></h2>
       </div>
 
       <div class="coach-messages">
@@ -217,7 +219,7 @@
 
     <section class="side-card">
       <div class="card-heading">
-        <h2>Compétences à développer <span class="ai-badge">IA</span></h2>
+        <h2>Compétences à développer <span class="ai-badge">IA</span><span class="demo-badge">Démo</span></h2>
       </div>
 
       <ul class="skill-gap-list">
@@ -251,7 +253,7 @@
 
     <section class="side-card">
       <div class="card-heading">
-        <h2>Compétences les mieux évaluées</h2>
+        <h2>Compétences les mieux évaluées <span class="demo-badge">Démo</span></h2>
       </div>
 
       <ul class="skill-bar-list">
@@ -269,7 +271,7 @@
 
     <section class="side-card">
       <div class="card-heading">
-        <h2>Activité récente</h2>
+        <h2>Activité récente <span class="demo-badge">Démo</span></h2>
       </div>
 
       <ul class="activity-list">

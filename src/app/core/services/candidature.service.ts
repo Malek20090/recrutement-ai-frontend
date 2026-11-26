@@ -12,7 +12,7 @@ import {
   StatutCandidature
 } from '../../shared/models/candidature.model';
 import { Candidat } from '../../shared/models/candidat.model';
-import { Offre } from '../../shared/components/models/offre.model';
+import { MatchResult, Offre } from '../../shared/components/models/offre.model';
 
 type ApiCandidature = {
   id?: number;
@@ -39,6 +39,63 @@ export class CandidatureService {
   getAll(): Observable<Candidature[]> {
     return this.http
       .get<ApiCandidature[]>(this.apiUrl)
+      .pipe(
+        timeout(10000),
+        map(candidatures =>
+          Array.isArray(candidatures)
+            ? candidatures.map(candidature =>
+                this.depuisApi(candidature)
+              )
+            : []
+        )
+      );
+  }
+
+  getByOffre(offreId: number): Observable<Candidature[]> {
+    return this.http
+      .get<ApiCandidature[]>(`${this.apiUrl}/offre/${offreId}`)
+      .pipe(
+        timeout(10000),
+        map(candidatures =>
+          Array.isArray(candidatures)
+            ? candidatures.map(candidature =>
+                this.depuisApi(candidature)
+              )
+            : []
+        )
+      );
+  }
+
+  /**
+   * Toutes les candidatures d'un candidat donné (onglet Candidatures de la
+   * fiche détail recruteur) — réutilise GET /api/candidatures/candidat/{id},
+   * déjà exposé côté backend pour l'espace candidat.
+   */
+  getByCandidat(candidatId: number): Observable<Candidature[]> {
+    return this.http
+      .get<ApiCandidature[]>(`${this.apiUrl}/candidat/${candidatId}`)
+      .pipe(
+        timeout(10000),
+        map(candidatures =>
+          Array.isArray(candidatures)
+            ? candidatures.map(candidature =>
+                this.depuisApi(candidature)
+              )
+            : []
+        )
+      );
+  }
+
+  /**
+   * Correctif : "Mes candidatures" (espace candidat) — le candidat n'a pas
+   * besoin de connaître son propre candidatId, contrairement à
+   * getByCandidat (utilisé côté recruteur, fiche candidat). Appelle
+   * GET /api/candidatures/moi, qui ne renvoie jamais que les candidatures
+   * du compte connecté.
+   */
+  getMesCandidatures(): Observable<Candidature[]> {
+    return this.http
+      .get<ApiCandidature[]>(`${this.apiUrl}/moi`)
       .pipe(
         timeout(10000),
         map(candidatures =>
@@ -97,6 +154,27 @@ export class CandidatureService {
     return this.http
       .delete<void>(`${this.apiUrl}/${id}`)
       .pipe(timeout(10000));
+  }
+
+  /**
+   * Score de compatibilité IA (calculé côté backend par MatchingService)
+   * entre le candidat de cette candidature et l'offre correspondante.
+   */
+  getMatch(candidatureId: number): Observable<MatchResult> {
+    return this.http
+      .get<MatchResult>(`${this.apiUrl}/${candidatureId}/match`)
+      .pipe(timeout(10000));
+  }
+
+  /**
+   * Lettre d'offre PDF téléchargeable, disponible uniquement pour une
+   * candidature au statut ACCEPTEE (voir CandidatureController côté
+   * backend pour les vérifications d'accès et de statut).
+   */
+  telechargerLettreOffre(candidatureId: number): Observable<Blob> {
+    return this.http
+      .get(`${this.apiUrl}/${candidatureId}/lettre-offre`, { responseType: 'blob' })
+      .pipe(timeout(15000));
   }
 
   private depuisApi(candidature: ApiCandidature): Candidature {

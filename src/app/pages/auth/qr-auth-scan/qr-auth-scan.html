@@ -1,0 +1,64 @@
+<main class="qr-scan-page">
+  <div class="qr-scan-card">
+    <div class="qr-scan-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <path d="M14 14h2v2h-2zM18 14h3v3M14 18h3v3M20 20h1" />
+      </svg>
+    </div>
+
+    <ng-container [ngSwitch]="etat">
+      <ng-container *ngSwitchCase="'chargement'">
+        <h1>Verification...</h1>
+        <p>Un instant, nous verifions ce QR Code.</p>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'confirmation'">
+        <h1>Confirmer la connexion ?</h1>
+        <p>
+          Un autre appareil essaie de se connecter a votre compte avec ce
+          QR Code. Approuvez uniquement si c'est bien vous.
+        </p>
+
+        <div class="qr-scan-actions">
+          <button
+            class="secondary-button"
+            type="button"
+            [disabled]="chargementAction"
+            (click)="refuser()">
+            Refuser
+          </button>
+          <button
+            class="primary-button"
+            type="button"
+            [disabled]="chargementAction"
+            (click)="approuver()">
+            <span *ngIf="chargementAction" class="spinner" aria-hidden="true"></span>
+            Approuver
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'approuve'">
+        <h1>Connexion approuvee</h1>
+        <p>Vous pouvez retourner sur votre autre appareil : la connexion va se finaliser automatiquement.</p>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'refuse'">
+        <h1>Connexion refusee</h1>
+        <p>Cette demande de connexion a ete refusee.</p>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'erreur'">
+        <h1>Lien invalide</h1>
+        <p>{{ erreur }}</p>
+      </ng-container>
+    </ng-container>
+
+    <p class="qr-scan-back">
+      <a routerLink="/login">Retour a la connexion</a>
+    </p>
+  </div>
+</main>

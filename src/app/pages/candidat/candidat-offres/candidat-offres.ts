@@ -6,7 +6,7 @@ import {
   inject
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   finalize,
   forkJoin,
@@ -21,6 +21,7 @@ import { Candidature } from '../../../shared/models/candidature.model';
 import { Offre } from '../../../shared/components/models/offre.model';
 import { StatCard } from '../../../shared/components/stat-card/stat-card';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { environment } from '../../../../environments/environment';
 
 const TECHNOLOGIES_CONNUES = [
   'React', 'Angular', 'Vue.js', 'Node.js', 'TypeScript', 'JavaScript', 'Python', 'Java',
@@ -66,6 +67,7 @@ export class CandidatOffres implements OnInit {
   private readonly offreService = inject(OffreService);
   private readonly candidatureService = inject(CandidatureService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly route = inject(ActivatedRoute);
 
   chargement = false;
   erreur: string | null = null;
@@ -85,6 +87,11 @@ export class CandidatOffres implements OnInit {
   private readonly offresSauvegardees = new Set<number>();
 
   ngOnInit(): void {
+    const entreprise = this.route.snapshot.queryParamMap.get('entreprise');
+    if (entreprise) {
+      this.texteRecherche = entreprise;
+    }
+
     this.charger();
   }
 
@@ -418,6 +425,18 @@ export class CandidatOffres implements OnInit {
 
   logoDisponible(nom: string): boolean {
     return nom.trim().length >= 3 && !this.logosEnEchec.has(nom);
+  }
+
+  logoAffiche(offre: Offre): string | null {
+    const logoUploade = offre.entrepriseInfo?.logoUrl;
+
+    if (logoUploade) {
+      return logoUploade.startsWith('http') || logoUploade.startsWith('data:')
+        ? logoUploade
+        : `${environment.apiBaseUrl.replace(/\/api$/, '')}${logoUploade}`;
+    }
+
+    return this.logoDisponible(offre.entreprise) ? this.logoUrl(offre.entreprise) : null;
   }
 
   logoEchoue(nom: string): void {

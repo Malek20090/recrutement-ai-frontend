@@ -1,0 +1,29 @@
+<main class="legal-page">
+  <div class="legal-container">
+    <nav class="legal-tabs" aria-label="Documents légaux">
+      <a routerLink="/legal/cgu" routerLinkActive="active">CGU</a>
+      <a routerLink="/legal/mentions-legales" routerLinkActive="active">Mentions légales</a>
+      <a routerLink="/legal/confidentialite" routerLinkActive="active">Confidentialité</a>
+    </nav>
+
+    <ng-container *ngIf="doc; else nonTrouve">
+      <article class="legal-document">
+        <h1>{{ doc.titre }}</h1>
+        <p class="legal-updated">Plateforme de Recrutement IA</p>
+
+        <section *ngFor="let section of doc.sections" class="legal-section">
+          <h2>{{ section.titre }}</h2>
+          <p *ngFor="let paragraphe of section.paragraphes">{{ paragraphe }}</p>
+        </section>
+      </article>
+    </ng-container>
+
+    <ng-template #nonTrouve>
+      <p class="legal-not-found">Document introuvable.</p>
+    </ng-template>
+
+    <p class="back-link">
+      <a routerLink="/login">← Retour à la connexion</a>
+    </p>
+  </div>
+</main>

@@ -1,0 +1,18 @@
+<main class="oauth-callback-page">
+  <div class="oauth-card">
+    <ng-container *ngIf="chargement; else resultat">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Connexion en cours...</p>
+    </ng-container>
+
+    <ng-template #resultat>
+      <ng-container *ngIf="erreur; else succes">
+        <p class="oauth-error" role="alert">{{ erreur }}</p>
+        <a routerLink="/login" class="oauth-link">Retour a la connexion</a>
+      </ng-container>
+      <ng-template #succes>
+        <p>Connexion reussie, redirection...</p>
+      </ng-template>
+    </ng-template>
+  </div>
+</main>

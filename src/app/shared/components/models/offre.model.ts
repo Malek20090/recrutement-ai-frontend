@@ -14,6 +14,10 @@ export interface EntrepriseInfo {
   description?: string | null;
   taille?: string | null;
   anneeCreation?: number | null;
+  contactNom?: string | null;
+  contactEmail?: string | null;
+  contactTelephone?: string | null;
+  contactPoste?: string | null;
 }
 
 export interface LangueRequise {

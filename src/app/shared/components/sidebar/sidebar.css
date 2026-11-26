@@ -1,10 +1,10 @@
 .sidebar {
   position: sticky;
-  top: 72px;
+  top: var(--navbar-height);
   z-index: 40;
   display: flex;
   width: 264px;
-  height: calc(100vh - 72px);
+  height: calc(100vh - var(--navbar-height));
   flex: 0 0 264px;
   flex-direction: column;
   padding: 18px 14px;
@@ -55,24 +55,25 @@
 
 nav {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 a,
 .theme-toggle {
   display: flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   gap: 12px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
   color: var(--sidebar-text);
   font-size: 0.88rem;
   font-weight: 750;
   text-align: left;
   text-decoration: none;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
 }
 
 a:hover,
@@ -82,9 +83,11 @@ a:hover,
 }
 
 a.active {
-  background: var(--sidebar-active);
+  background: linear-gradient(135deg, var(--sidebar-active), color-mix(in srgb, var(--sidebar-active) 60%, var(--secondary)) 65%, color-mix(in srgb, var(--sidebar-active) 45%, var(--secondary)));
   color: var(--sidebar-active-text);
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--sidebar-active) 28%, transparent);
+  box-shadow:
+    0 10px 22px color-mix(in srgb, var(--sidebar-active) 26%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--sidebar-active-text) 12%, transparent);
 }
 
 .nav-icon {
@@ -92,6 +95,7 @@ a.active {
   width: 22px;
   flex: 0 0 22px;
   place-items: center;
+  line-height: 0;
 }
 
 .nav-label,
@@ -268,6 +272,45 @@ a.active .nav-badge {
   border-top: 1px solid color-mix(in srgb, var(--sidebar-text) 18%, transparent);
 }
 
+.sidebar-ia-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 14px 15px;
+  border: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--sidebar-active) 20%, transparent), color-mix(in srgb, var(--secondary) 10%, transparent));
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--sidebar-active) 16%, transparent);
+}
+
+.sidebar-ia-icon {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--sidebar-active-text) 14%, transparent);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.sidebar-ia-card strong {
+  display: block;
+  color: var(--sidebar-active-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.sidebar-ia-card p {
+  margin: 4px 0 0;
+  color: var(--sidebar-text);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
 .theme-toggle {
   width: 100%;
   cursor: pointer;
@@ -352,9 +395,9 @@ a.active .nav-badge {
 @media (max-width: 900px) {
   .sidebar {
     position: fixed;
-    top: 68px;
+    top: var(--navbar-height-mobile);
     left: 0;
-    height: calc(100vh - 68px);
+    height: calc(100vh - var(--navbar-height-mobile));
     transform: translateX(-104%);
     box-shadow: 24px 0 48px rgba(15, 23, 42, 0.22);
   }

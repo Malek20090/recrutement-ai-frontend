@@ -1,0 +1,80 @@
+<div class="dialog-backdrop" *ngIf="ouvert" (click)="fermer()" aria-hidden="true"></div>
+
+<section class="dialog" *ngIf="ouvert" role="dialog" aria-modal="true" aria-label="Planifier un entretien">
+  <header class="dialog-header">
+    <strong>{{ entretien ? "Modifier l'entretien" : 'Planifier un entretien' }}</strong>
+    <button type="button" class="dialog-close" (click)="fermer()" aria-label="Fermer">✕</button>
+  </header>
+
+  <div class="dialog-body">
+    <p class="dialog-error" *ngIf="message">{{ message }}</p>
+
+    <label class="field">
+      <span>Candidature *</span>
+      <select [(ngModel)]="formulaire.candidatureId" name="candidatureId">
+        <option [ngValue]="0">Sélectionner une candidature...</option>
+        <option *ngFor="let candidature of candidatures" [ngValue]="candidature.id">
+          {{ labelCandidature(candidature) }}
+        </option>
+      </select>
+      <small class="field-hint" *ngIf="candidatIdFiltre && candidatures.length === 0">
+        Ce candidat n'a encore aucune candidature. Ajoutez-le à une offre depuis sa fiche avant de planifier un entretien.
+      </small>
+    </label>
+
+    <div class="field-grid">
+      <label class="field">
+        <span>Date *</span>
+        <input type="date" [(ngModel)]="formulaire.dateEntretien" name="dateEntretien">
+      </label>
+
+      <label class="field">
+        <span>Heure de début</span>
+        <input type="time" [(ngModel)]="formulaire.heureDebut" name="heureDebut">
+      </label>
+
+      <label class="field">
+        <span>Heure de fin</span>
+        <input type="time" [(ngModel)]="formulaire.heureFin" name="heureFin">
+      </label>
+    </div>
+
+    <div class="type-toggle">
+      <button type="button" [class.active]="typeEstVisio" (click)="choisirType('VISIOCONFERENCE')">🎥 Visioconférence</button>
+      <button type="button" [class.active]="!typeEstVisio" (click)="choisirType('PRESENTIEL')">📍 Présentiel</button>
+    </div>
+
+    <label class="field" *ngIf="typeEstVisio">
+      <span>Outil de visioconférence</span>
+      <select [(ngModel)]="formulaire.lieuOuOutil" name="outil">
+        <option value="">Sélectionner...</option>
+        <option *ngFor="let outil of outilsVisio" [value]="outil">{{ outil }}</option>
+      </select>
+    </label>
+
+    <label class="field" *ngIf="!typeEstVisio">
+      <span>Lieu</span>
+      <input type="text" [(ngModel)]="formulaire.lieuOuOutil" name="lieu" placeholder="Ex : Bureau Tunis">
+    </label>
+
+    <label class="field" *ngIf="entretien">
+      <span>Statut</span>
+      <select [(ngModel)]="formulaire.statut" name="statut">
+        <option *ngFor="let statut of statutsDisponibles" [ngValue]="statut">{{ statutLabel(statut) }}</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Notes (optionnel)</span>
+      <textarea rows="3" [(ngModel)]="formulaire.notes" name="notes" placeholder="Points à aborder, remarques..."></textarea>
+    </label>
+  </div>
+
+  <footer class="dialog-footer">
+    <button type="button" class="btn-annuler" (click)="fermer()">Annuler</button>
+    <button type="button" class="btn-enregistrer" [disabled]="enregistrement" (click)="enregistrerEntretien()">
+      <span *ngIf="enregistrement" class="spinner" aria-hidden="true"></span>
+      {{ entretien ? 'Enregistrer' : "Planifier l'entretien" }}
+    </button>
+  </footer>
+</section>

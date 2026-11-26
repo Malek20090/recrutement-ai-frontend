@@ -1,0 +1,124 @@
+:host {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg-primary, #0b1120);
+}
+
+.qr-scan-page {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.qr-scan-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 420px);
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border-color));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card-bg) 88%, transparent);
+  color: var(--text-primary);
+  text-align: center;
+  box-shadow: 0 30px 90px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.qr-scan-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
+.qr-scan-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 950;
+}
+
+p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.qr-scan-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.primary-button,
+.secondary-button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border-radius: 10px;
+  font-weight: 950;
+}
+
+.primary-button {
+  border: 0;
+  background: var(--primary-gradient);
+  color: var(--sidebar-active-text);
+}
+
+.secondary-button {
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.secondary-button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--sidebar-active-text) 40%, transparent);
+  border-top-color: var(--sidebar-active-text);
+  animation: spin 0.7s linear infinite;
+}
+
+.qr-scan-back {
+  margin-top: 6px;
+}
+
+.qr-scan-back a {
+  color: var(--primary);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.qr-scan-back a:hover {
+  text-decoration: underline;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

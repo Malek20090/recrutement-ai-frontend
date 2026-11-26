@@ -1,0 +1,789 @@
+<div class="admin-recruteurs-page">
+  <div class="page-header-row">
+    <div class="page-header-left">
+      <span class="page-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      </span>
+      <div>
+        <p class="header-greeting" *ngIf="prenomAdmin">Bonjour {{ prenomAdmin }} 👋</p>
+        <h1>Gestion des recruteurs</h1>
+        <p>Administrez les recruteurs et leurs responsabilités.</p>
+      </div>
+    </div>
+
+    <button type="button" class="btn-gradient btn-gradient--header" (click)="ouvrirModalAjout()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </svg>
+      Ajouter un recruteur
+    </button>
+  </div>
+
+  <p
+    class="feedback-message"
+    *ngIf="message"
+    [class.success]="message.type === 'success'"
+    [class.error]="message.type === 'error'">
+    {{ message.text }}
+  </p>
+
+  <!-- ======================= Erreur + retry ======================= -->
+  <div class="erreur-bloc" *ngIf="erreur && !chargement">
+    <p class="erreur-message">Impossible de charger les recruteurs pour le moment. Réessayez dans quelques instants.</p>
+    <button type="button" class="pagination-button" (click)="chargerDonnees()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!erreur">
+    <!-- ======================= KPI ======================= -->
+    <section class="kpi-grid" *ngIf="!chargement; else kpiSkeleton">
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-primary" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ totalRecruteurs }}</strong>
+            <p>Total recruteurs</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="evolutionTotalRecruteurs.direction === 'up'"
+              [class.down]="evolutionTotalRecruteurs.direction === 'down'"
+              [class.flat]="evolutionTotalRecruteurs.direction === 'flat'">
+              <ng-container *ngIf="evolutionTotalRecruteurs.pct !== null; else nouveauTotal">
+                {{ (evolutionTotalRecruteurs.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionTotalRecruteurs.pct }}%
+              </ng-container>
+              <ng-template #nouveauTotal>{{ evolutionTotalRecruteurs.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="evolutionTotalRecruteurs.points" fill="none" stroke="var(--primary)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-success" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+            <path d="m9 12 2 2 4-5" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ recruteursActifsCount }}</strong>
+            <p>Recruteurs actifs</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-info" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4" />
+            <path d="M8 2v4" />
+            <path d="M3 10h18" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ nouveauxCeMois }}</strong>
+            <p>Nouveaux ce mois</p>
+          </div>
+          <div class="stat-trend">
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="sparklineNouveaux" fill="none" stroke="var(--info)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-warning" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ recruteursASurveillerCount }}</strong>
+            <p>À surveiller</p>
+            <p class="stat-caption" *ngIf="alertes.length > 0 || anomalies.length > 0">
+              {{ alertes.length }} alerte{{ alertes.length > 1 ? 's' : '' }} · {{ anomalies.length }} anomalie{{ anomalies.length > 1 ? 's' : '' }}
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <ng-template #kpiSkeleton>
+      <section class="kpi-grid">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4]"></div>
+      </section>
+    </ng-template>
+
+    <!-- ======================= Ligne principale : tableau + colonne analytics ======================= -->
+    <section class="ligne-principale">
+      <div class="tableau-principal">
+        <!-- Filtres -->
+        <div class="filtres-row" *ngIf="!chargement">
+          <label class="champ champ-recherche">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Rechercher un recruteur..."
+              [ngModel]="filtres.texte"
+              (ngModelChange)="onRechercheChange($event)"
+            />
+          </label>
+
+          <select [(ngModel)]="filtres.statut" (ngModelChange)="appliquerFiltres()">
+            <option value="TOUS">Tous les statuts</option>
+            <option value="ACTIF">Actif</option>
+            <option value="SUSPENDU">Suspendu</option>
+          </select>
+
+          <select [(ngModel)]="filtres.entrepriseId" (ngModelChange)="appliquerFiltres()">
+            <option [ngValue]="''">Toutes les entreprises</option>
+            <option [ngValue]="'NON_AFFECTEE'">Non affectée</option>
+            <option *ngFor="let entreprise of entreprisesDisponibles" [ngValue]="entreprise.id">{{ entreprise.nom }}</option>
+          </select>
+
+          <label class="champ champ-tri">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M7 12h10" />
+              <path d="M11 18h2" />
+            </svg>
+            <select [(ngModel)]="tri" (ngModelChange)="appliquerFiltres()">
+              <option value="date-desc">Date d'ajout (récent)</option>
+              <option value="date-asc">Date d'ajout (ancien)</option>
+              <option value="nom-asc">Nom (A → Z)</option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            class="export-button"
+            (click)="exporterCsv()"
+            [disabled]="recruteursFiltres.length === 0">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <path d="M7 10l5 5 5-5" />
+              <path d="M12 15V3" />
+            </svg>
+            Exporter en CSV
+          </button>
+        </div>
+
+        <!-- Skeleton tableau -->
+        <div class="recruteurs-table" *ngIf="chargement">
+          <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]"></div>
+        </div>
+
+        <!-- Vide : aucun recruteur du tout -->
+        <div class="empty-with-cta" *ngIf="!chargement && aucunRecruteurCharge && recruteursFiltres.length === 0">
+          <app-empty-state
+            title="Aucun recruteur pour le moment"
+            description="Ajoutez votre premier recruteur pour qu'il puisse gérer des offres et des candidatures."
+          ></app-empty-state>
+          <button type="button" class="btn-gradient" (click)="ouvrirModalAjout()">+ Ajouter un recruteur</button>
+        </div>
+
+        <!-- Vide : filtres trop restrictifs -->
+        <div class="empty-with-cta" *ngIf="!chargement && !aucunRecruteurCharge && recruteursFiltres.length === 0">
+          <app-empty-state
+            title="Aucun recruteur ne correspond à ces filtres"
+            description="Essayez d'élargir votre recherche ou réinitialisez les filtres."
+          ></app-empty-state>
+          <button type="button" class="pagination-button" (click)="reinitialiserFiltres()">Réinitialiser les filtres</button>
+        </div>
+
+        <!-- Tableau -->
+        <div class="recruteurs-table" *ngIf="!chargement && recruteursFiltres.length > 0">
+          <div class="recruteur-row recruteur-row--header">
+            <span>Recruteur</span>
+            <span>Entreprise</span>
+            <span>Rôle</span>
+            <span>Statut</span>
+            <span>Activité</span>
+            <span>Date d'ajout</span>
+            <span class="cell-actions-header">Actions</span>
+          </div>
+
+          <div class="recruteur-row" *ngFor="let recruteur of recruteursPage; trackBy: trackByRecruteur">
+            <span class="cell-recruteur">
+              <span class="candidate-avatar" [class]="avatarClasse(recruteur)" aria-hidden="true">
+                {{ initiales(recruteur) }}
+              </span>
+              <span class="cell-recruteur-info">
+                <strong>{{ recruteur.prenom }} {{ recruteur.nom }}</strong>
+                <small>{{ recruteur.email }}</small>
+              </span>
+            </span>
+
+            <span class="cell-entreprise" [class.cell-entreprise--vide]="recruteur.entrepriseId == null">
+              {{ nomEntreprise(recruteur) }}
+            </span>
+
+            <span class="cell-role">Recruteur</span>
+
+            <span class="statut-badge" [class]="statutClasse(recruteur)">
+              {{ statutLabel(recruteur) }}
+            </span>
+
+            <span class="cell-activite">
+              <ng-container *ngIf="activiteRecruteur(recruteur) as activite; else activiteIndisponible">
+                <span class="activite-label" [class]="activiteClasse(activite.score)">{{ activiteLabel(activite.score) }}</span>
+                <span class="score-bar activite-bar">
+                  <span class="score-bar-fill" [class]="activiteClasse(activite.score)" [style.width.%]="activite.score"></span>
+                </span>
+              </ng-container>
+              <ng-template #activiteIndisponible>
+                <span class="activite-indisponible">Pas de données</span>
+              </ng-template>
+            </span>
+
+            <span class="cell-date">{{ formaterDate(recruteur.dateCreation) }}</span>
+
+            <span class="cell-actions">
+              <button
+                type="button"
+                class="icon-action"
+                (click)="ouvrirModalEdition(recruteur)"
+                [disabled]="actionEnCoursId === recruteur.id"
+                aria-label="Modifier"
+                title="Modifier">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </button>
+
+              <span class="menu-wrapper">
+                <button
+                  type="button"
+                  class="icon-action"
+                  (click)="toggleMenu(recruteur, $event)"
+                  [disabled]="actionEnCoursId === recruteur.id"
+                  aria-label="Plus d'actions"
+                  title="Plus d'actions">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="5" r="1.5" />
+                    <circle cx="12" cy="12" r="1.5" />
+                    <circle cx="12" cy="19" r="1.5" />
+                  </svg>
+                </button>
+
+                <div class="actions-menu" *ngIf="menuOuvertId === recruteur.id" (click)="$event.stopPropagation()">
+                  <button type="button" *ngIf="!recruteur.actif" (click)="activerRecruteur(recruteur)">Activer le compte</button>
+                  <button type="button" *ngIf="recruteur.actif" (click)="demanderSuspension(recruteur)">Suspendre le compte</button>
+                  <hr />
+                  <button type="button" class="actions-menu-danger" (click)="demanderSuppression(recruteur)">Supprimer le recruteur</button>
+                </div>
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pagination-row" *ngIf="!chargement && totalPages > 1">
+          <button type="button" class="pagination-button" (click)="changerPage(page - 1)" [disabled]="page === 1">← Précédent</button>
+          <span class="pagination-info">Page {{ page }} / {{ totalPages }}</span>
+          <button type="button" class="pagination-button" (click)="changerPage(page + 1)" [disabled]="page === totalPages">Suivant →</button>
+        </div>
+      </div>
+
+      <div class="colonne-analytics">
+        <article class="donut-card" *ngIf="!chargement; else donutSkeleton">
+          <div class="card-heading">
+            <div>
+              <h2>Répartition des recruteurs</h2>
+              <p>Par statut de compte.</p>
+            </div>
+          </div>
+
+          <ng-container *ngIf="donutTotal > 0; else donutVide">
+            <div class="donut-wrapper">
+              <svg viewBox="0 0 140 140" class="donut-chart">
+                <circle cx="70" cy="70" r="60" class="donut-track" />
+                <circle
+                  *ngFor="let segment of donutSegments"
+                  cx="70" cy="70" r="60"
+                  class="donut-segment"
+                  [class]="'donut-' + segment.cle.toLowerCase()"
+                  [attr.stroke-dasharray]="segment.dashArray"
+                  [attr.stroke-dashoffset]="segment.dashOffset" />
+              </svg>
+              <div class="donut-center">
+                <strong>{{ donutTotal }}</strong>
+                <span>recruteurs</span>
+              </div>
+            </div>
+
+            <ul class="donut-legend">
+              <li *ngFor="let segment of donutSegments">
+                <span class="legend-dot" [class]="'donut-' + segment.cle.toLowerCase()"></span>
+                <span class="legend-label">{{ segment.label }}</span>
+                <span class="legend-count">{{ segment.count }} · {{ segment.pct }}%</span>
+              </li>
+            </ul>
+          </ng-container>
+          <ng-template #donutVide>
+            <p class="donut-vide">Aucune donnée à répartir pour le moment.</p>
+          </ng-template>
+        </article>
+
+        <ng-template #donutSkeleton>
+          <div class="skeleton-card skeleton-card--tall"></div>
+        </ng-template>
+
+        <article class="insight-ia-card" *ngIf="!chargement">
+          <div class="insight-ia-header">
+            <span class="insight-ia-icon" aria-hidden="true">💡</span>
+            <strong>Insight IA</strong>
+          </div>
+
+          <p *ngIf="recruteursSansEntreprise > 0">
+            {{ recruteursSansEntreprise }} recruteur{{ recruteursSansEntreprise > 1 ? 's' : '' }}
+            ne{{ recruteursSansEntreprise > 1 ? '' : '' }} {{ recruteursSansEntreprise > 1 ? 'sont' : 'est' }} rattaché{{ recruteursSansEntreprise > 1 ? 's' : '' }} à aucune entreprise.
+            Assignez-{{ recruteursSansEntreprise > 1 ? 'les' : 'le' }} pour qu'{{ recruteursSansEntreprise > 1 ? 'ils puissent' : 'il puisse' }} gérer des offres.
+          </p>
+          <p *ngIf="recruteursSansEntreprise === 0 && totalRecruteurs > 0">
+            Tous les recruteurs sont rattachés à une entreprise.
+          </p>
+          <p *ngIf="totalRecruteurs === 0">
+            Ajoutez un recruteur pour voir apparaître des insights ici.
+          </p>
+
+          <div class="insight-ia-metric" *ngIf="tauxActivite !== null">
+            <span>Taux d'activité</span>
+            <strong>{{ tauxActivite }}%</strong>
+          </div>
+
+          <div class="insight-ia-metric" *ngIf="recruteursASurveillerCount > 0">
+            <span>Comptes à surveiller</span>
+            <strong>{{ recruteursASurveillerCount }}</strong>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================= Alertes / Classement / Sécurité (3 cartes égales) ======================= -->
+    <section class="ligne-cartes-intelligentes">
+      <!-- ======================= Alertes intelligentes ======================= -->
+      <article class="panel-laterale panel-laterale--accent">
+        <div class="card-heading">
+          <div class="card-heading-titre card-heading-titre--avec-actions">
+            <span class="panel-icon panel-icon-warning" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+              </svg>
+            </span>
+            <div>
+              <h2>Alertes intelligentes</h2>
+              <p>Situations nécessitant votre attention.</p>
+            </div>
+          </div>
+          <div class="card-heading-actions">
+            <span class="panel-count panel-count-warning" *ngIf="alertes.length > 0">{{ alertes.length }}</span>
+            <button type="button" class="icon-action" (click)="chargerAlertes()" title="Rafraîchir" aria-label="Rafraîchir">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="skeleton-liste" *ngIf="alertesChargement">
+          <div class="skeleton-row skeleton-row--court" *ngFor="let i of [1,2,3]"></div>
+        </div>
+
+        <div class="panel-erreur" *ngIf="!alertesChargement && alertesErreur">
+          <p>Impossible de charger les données.</p>
+          <button type="button" class="pagination-button" (click)="chargerAlertes()">Réessayer</button>
+        </div>
+
+        <div class="panel-vide-riche" *ngIf="!alertesChargement && !alertesErreur && alertes.length === 0">
+          <span class="panel-vide-icone" aria-hidden="true">✓</span>
+          <strong>Tout est normal</strong>
+          <p>Aucune alerte nécessitant votre attention.</p>
+          <span class="panel-vide-verif" *ngIf="derniereVerificationAlertes">
+            Dernière vérification : aujourd'hui à {{ formaterVerification(derniereVerificationAlertes) }}
+          </span>
+          <button type="button" class="btn-secondary" (click)="chargerAlertes()">Actualiser</button>
+        </div>
+
+        <ul class="liste-alertes" *ngIf="!alertesChargement && !alertesErreur && alertes.length > 0">
+          <li *ngFor="let alerte of alertes; trackBy: trackByAlerte" [class]="niveauClasse(alerte.niveau)">
+            <div class="alerte-ligne">
+              <span class="niveau-pastille" [class]="niveauClasse(alerte.niveau)" aria-hidden="true"></span>
+              <div class="alerte-corps">
+                <strong>{{ alerte.titre }}</strong>
+                <p>{{ alerte.explication }}</p>
+                <div class="alerte-meta">
+                  <span *ngIf="alerte.recruteurNom">{{ alerte.recruteurNom }}</span>
+                  <span *ngIf="alerte.entrepriseNom">{{ alerte.entrepriseNom }}</span>
+                  <span>{{ formaterDateHeure(alerte.date) }}</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn-secondary btn-examiner" (click)="examinerAlerte(alerte)">Examiner</button>
+          </li>
+        </ul>
+      </article>
+
+      <!-- ======================= Classement des recruteurs ======================= -->
+      <article class="panel-laterale panel-laterale--accent">
+        <div class="card-heading">
+          <div class="card-heading-titre">
+            <span class="panel-icon panel-icon-primary" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M8 21h8" />
+                <path d="M12 17v4" />
+                <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+                <path d="M7 5H4a2 2 0 0 0 2 3.5" />
+                <path d="M17 5h3a2 2 0 0 1-2 3.5" />
+              </svg>
+            </span>
+            <div>
+              <h2>Classement des recruteurs</h2>
+              <p>Top 5 par activité réelle (entretiens organisés).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="periode-selecteur">
+          <button type="button" [class.actif]="periodeClassement === '7j'" (click)="changerPeriodeClassement('7j')">7j</button>
+          <button type="button" [class.actif]="periodeClassement === '30d'" (click)="changerPeriodeClassement('30d')">30j</button>
+          <button type="button" [class.actif]="periodeClassement === '3mois'" (click)="changerPeriodeClassement('3mois')">3 mois</button>
+        </div>
+
+        <div class="skeleton-liste" *ngIf="classementChargement">
+          <div class="skeleton-row skeleton-row--court" *ngFor="let i of [1,2,3]"></div>
+        </div>
+
+        <div class="panel-erreur" *ngIf="!classementChargement && classementErreur">
+          <p>Impossible de charger les données.</p>
+          <button type="button" class="pagination-button" (click)="chargerClassement()">Réessayer</button>
+        </div>
+
+        <p class="panel-vide" *ngIf="!classementChargement && !classementErreur && classement.length === 0">
+          Aucune activité mesurable sur cette période.
+        </p>
+
+        <ol class="liste-classement" *ngIf="!classementChargement && !classementErreur && classement.length > 0">
+          <li *ngFor="let entree of classement; trackBy: trackByClassement">
+            <span class="classement-rang">{{ entree.rang }}</span>
+            <span class="candidate-avatar" [class]="avatarClasse({ nom: entree.nom })" aria-hidden="true">
+              {{ entree.initiales }}
+            </span>
+            <div class="classement-info">
+              <strong>{{ entree.nom }}</strong>
+              <small>{{ entree.entrepriseNom ?? 'Non affectée' }}</small>
+              <div class="score-bar">
+                <div class="score-bar-fill" [style.width.%]="entree.score"></div>
+              </div>
+            </div>
+            <div class="classement-score">
+              <strong>{{ entree.score }}</strong>
+              <span
+                *ngIf="entree.evolutionPourcent !== null"
+                [class.up]="entree.evolutionPourcent! > 0"
+                [class.down]="entree.evolutionPourcent! < 0">
+                {{ entree.evolutionPourcent! > 0 ? '+' : '' }}{{ entree.evolutionPourcent }}%
+              </span>
+            </div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- ======================= Détection d'activité inhabituelle ======================= -->
+      <article class="panel-laterale panel-laterale--accent">
+        <div class="card-heading">
+          <div class="card-heading-titre card-heading-titre--avec-actions">
+            <span class="panel-icon panel-icon-danger" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z" />
+                <path d="m9.5 12 2 2 3.5-4" />
+              </svg>
+            </span>
+            <div>
+              <h2>Détection d'activité inhabituelle</h2>
+              <p>Connexions et actions hors norme.</p>
+            </div>
+          </div>
+          <div class="card-heading-actions">
+            <span class="panel-count panel-count-danger" *ngIf="anomalies.length > 0">{{ anomalies.length }}</span>
+            <button type="button" class="icon-action" (click)="chargerAnomalies()" title="Rafraîchir" aria-label="Rafraîchir">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="skeleton-liste" *ngIf="anomaliesChargement">
+          <div class="skeleton-row skeleton-row--court" *ngFor="let i of [1,2,3]"></div>
+        </div>
+
+        <div class="panel-erreur" *ngIf="!anomaliesChargement && anomaliesErreur">
+          <p>Impossible de charger les données.</p>
+          <button type="button" class="pagination-button" (click)="chargerAnomalies()">Réessayer</button>
+        </div>
+
+        <div class="panel-vide-riche" *ngIf="!anomaliesChargement && !anomaliesErreur && anomalies.length === 0">
+          <span class="panel-vide-icone" aria-hidden="true">✓</span>
+          <strong>Tout est normal</strong>
+          <p>Aucune activité inhabituelle détectée.</p>
+          <span class="panel-vide-verif" *ngIf="derniereVerificationAnomalies">
+            Dernière vérification : aujourd'hui à {{ formaterVerification(derniereVerificationAnomalies) }}
+          </span>
+          <button type="button" class="btn-secondary" (click)="chargerAnomalies()">Actualiser</button>
+        </div>
+
+        <ul class="liste-alertes" *ngIf="!anomaliesChargement && !anomaliesErreur && anomalies.length > 0">
+          <li *ngFor="let anomalie of anomalies; trackBy: trackByAnomalie" [class]="niveauClasse(anomalie.niveau)">
+            <div class="alerte-ligne">
+              <span class="niveau-pastille" [class]="niveauClasse(anomalie.niveau)" aria-hidden="true"></span>
+              <div class="alerte-corps">
+                <strong>{{ anomalie.description }}</strong>
+                <div class="alerte-meta">
+                  <span *ngIf="anomalie.utilisateurNom">{{ anomalie.utilisateurNom }}</span>
+                  <span>{{ formaterDateHeure(anomalie.date) }}</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn-secondary btn-examiner" (click)="examinerAnomalie(anomalie)">Examiner</button>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ======================= Graphique "Activité des recruteurs" (pleine largeur) ======================= -->
+    <section class="graphique-activite-carte chart-card">
+      <div class="card-heading">
+        <div>
+          <h2>Activité des recruteurs</h2>
+          <p>{{ sousTitreGraphique }}</p>
+        </div>
+        <div class="periode-selecteur periode-selecteur--graphique">
+          <button type="button" [class.actif]="periodeGraphique === '30j'" (click)="changerPeriodeGraphique('30j')">30 jours</button>
+          <button type="button" [class.actif]="periodeGraphique === '3mois'" (click)="changerPeriodeGraphique('3mois')">3 mois</button>
+          <button type="button" [class.actif]="periodeGraphique === '6mois'" (click)="changerPeriodeGraphique('6mois')">6 mois</button>
+        </div>
+      </div>
+
+      <div class="skeleton-card skeleton-card--graphique" *ngIf="activityTrendChargement"></div>
+
+      <div class="panel-erreur panel-erreur--graphique" *ngIf="!activityTrendChargement && activityTrendErreur">
+        <p>Impossible de charger les données.</p>
+        <button type="button" class="pagination-button" (click)="chargerActivityTrend()">Réessayer</button>
+      </div>
+
+      <div class="panel-vide-riche panel-vide-riche--graphique" *ngIf="!activityTrendChargement && !activityTrendErreur && activityTrendVide">
+        <span class="panel-vide-icone" aria-hidden="true">📈</span>
+        <strong>Aucune activité enregistrée</strong>
+        <p>Aucune donnée disponible sur cette période.</p>
+      </div>
+
+      <ng-container *ngIf="!activityTrendChargement && !activityTrendErreur && !activityTrendVide">
+        <ul class="legende-activite">
+          <li *ngFor="let serie of cheminsActivite">
+            <span class="legende-pastille" [class]="serie.classe"></span>
+            <span>{{ serie.label }}</span>
+          </li>
+        </ul>
+
+        <div class="graphique-activite-corps">
+          <svg [attr.viewBox]="'0 0 ' + chartLargeur + ' ' + chartHauteur" class="graphique-activite-svg" preserveAspectRatio="none">
+            <path
+              *ngFor="let serie of cheminsActivite"
+              [attr.d]="serie.chemin"
+              [class]="serie.classe"
+              class="graphique-activite-ligne"
+              fill="none" />
+          </svg>
+        </div>
+
+        <div class="graphique-activite-axe">
+          <span *ngFor="let label of axeXActivite">{{ label }}</span>
+        </div>
+      </ng-container>
+    </section>
+  </ng-container>
+
+  <!-- ======================= Modal ajout / édition ======================= -->
+  <div class="modal-backdrop" *ngIf="modalOuvert" (click)="fermerModal()">
+    <section class="modal-card--form" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h2>{{ modeEdition ? 'Modifier le recruteur' : 'Ajouter un recruteur' }}</h2>
+
+      <p class="modal-erreur" *ngIf="erreurFormulaire">{{ erreurFormulaire }}</p>
+
+      <div class="form-grid">
+        <label class="form-champ">
+          <span>Prénom</span>
+          <input type="text" [(ngModel)]="formulaire.prenom" placeholder="Prénom" />
+        </label>
+
+        <label class="form-champ">
+          <span>Nom</span>
+          <input type="text" [(ngModel)]="formulaire.nom" placeholder="Nom" />
+        </label>
+
+        <label class="form-champ form-champ--large">
+          <span>Email</span>
+          <input type="email" [(ngModel)]="formulaire.email" placeholder="email@entreprise.com" />
+        </label>
+
+        <label class="form-champ">
+          <span>Téléphone</span>
+          <input type="tel" [(ngModel)]="formulaire.telephone" placeholder="Optionnel" />
+        </label>
+
+        <label class="form-champ">
+          <span>Mot de passe{{ modeEdition ? ' (laisser vide pour ne pas changer)' : '' }}</span>
+          <input type="password" [(ngModel)]="formulaire.motDePasse" placeholder="6 caractères minimum" />
+        </label>
+
+        <label class="form-champ form-champ--large" *ngIf="!modeEdition">
+          <span>Entreprise</span>
+          <select [(ngModel)]="formulaire.entrepriseId">
+            <option [ngValue]="null">Non affectée</option>
+            <option *ngFor="let entreprise of entreprisesDisponibles" [ngValue]="entreprise.id">{{ entreprise.nom }}</option>
+          </select>
+        </label>
+
+        <label class="form-champ form-champ--large" *ngIf="modeEdition">
+          <span>Entreprise (non modifiable après création)</span>
+          <input type="text" [value]="nomEntreprise(formulaire)" disabled />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="fermerModal()">Annuler</button>
+        <button
+          type="button"
+          class="btn-gradient"
+          [disabled]="enregistrementEnCours"
+          (click)="enregistrerRecruteur()">
+          {{ enregistrementEnCours ? 'Enregistrement...' : (modeEdition ? 'Enregistrer' : 'Ajouter') }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================= Modal confirmation ======================= -->
+  <app-confirmation-modal
+    [open]="confirmationOuverte"
+    [title]="titreConfirmation"
+    [message]="messageConfirmation"
+    [confirmLabel]="labelConfirmation"
+    cancelLabel="Annuler"
+    (confirmed)="confirmerAction()"
+    (cancelled)="annulerConfirmation()"
+  ></app-confirmation-modal>
+
+  <!-- ======================= Drawer "Examiner" (alerte / anomalie) ======================= -->
+  <div class="drawer-backdrop" *ngIf="drawerOuvert" (click)="fermerDrawer()">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <ng-container *ngIf="drawerAlerte as alerte">
+        <div class="drawer-header">
+          <span class="niveau-pastille" [class]="niveauClasse(alerte.niveau)" aria-hidden="true"></span>
+          <div>
+            <span class="drawer-niveau-label" [class]="niveauClasse(alerte.niveau)">{{ niveauLabel(alerte.niveau) }}</span>
+            <h2>{{ alerte.titre }}</h2>
+          </div>
+          <button type="button" class="icon-action drawer-close" (click)="fermerDrawer()" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="drawer-body">
+          <p class="drawer-explication">{{ alerte.explication }}</p>
+
+          <div class="drawer-section" *ngIf="alerte.recruteurNom">
+            <span>Recruteur concerné</span>
+            <strong>{{ alerte.recruteurNom }}</strong>
+          </div>
+          <div class="drawer-section" *ngIf="alerte.entrepriseNom">
+            <span>Entreprise</span>
+            <strong>{{ alerte.entrepriseNom }}</strong>
+          </div>
+          <div class="drawer-section">
+            <span>Détectée le</span>
+            <strong>{{ formaterDateHeure(alerte.date) }}</strong>
+          </div>
+
+          <div class="drawer-donnees" *ngIf="donneesDrawerListe.length > 0">
+            <span class="drawer-donnees-titre">Données associées</span>
+            <div class="drawer-donnee-ligne" *ngFor="let donnee of donneesDrawerListe">
+              <span>{{ donnee.cle }}</span>
+              <strong>{{ donnee.valeur }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="drawer-actions" *ngIf="alerte.recruteurId">
+          <button type="button" class="btn-secondary" (click)="voirRecruteurDepuisDrawer()">Voir le recruteur</button>
+          <button type="button" class="btn-danger" *ngIf="peutSuspendreDepuisDrawer()" (click)="suspendreDepuisDrawer()">
+            Suspendre le compte
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="drawerAnomalie as anomalie">
+        <div class="drawer-header">
+          <span class="niveau-pastille" [class]="niveauClasse(anomalie.niveau)" aria-hidden="true"></span>
+          <div>
+            <span class="drawer-niveau-label" [class]="niveauClasse(anomalie.niveau)">{{ niveauLabel(anomalie.niveau) }}</span>
+            <h2>{{ anomalie.description }}</h2>
+          </div>
+          <button type="button" class="icon-action drawer-close" (click)="fermerDrawer()" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="drawer-body">
+          <div class="drawer-section" *ngIf="anomalie.utilisateurNom">
+            <span>Utilisateur concerné</span>
+            <strong>{{ anomalie.utilisateurNom }}</strong>
+          </div>
+          <div class="drawer-section">
+            <span>Détectée le</span>
+            <strong>{{ formaterDateHeure(anomalie.date) }}</strong>
+          </div>
+
+          <div class="drawer-donnees" *ngIf="donneesDrawerListe.length > 0">
+            <span class="drawer-donnees-titre">Données associées</span>
+            <div class="drawer-donnee-ligne" *ngFor="let donnee of donneesDrawerListe">
+              <span>{{ donnee.cle }}</span>
+              <strong>{{ donnee.valeur }}</strong>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </aside>
+  </div>
+</div>

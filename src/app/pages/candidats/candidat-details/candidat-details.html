@@ -1,1 +1,629 @@
-<p>candidat-details works!</p>
+<div class="candidat-details-page">
+
+  <div class="details-back">
+    <a routerLink="/candidats">← Retour aux candidats</a>
+  </div>
+
+  <nav class="breadcrumb" aria-label="Fil d'ariane">
+    <a routerLink="/candidats">Candidats</a>
+    <span>/</span>
+    <span>Détails</span>
+    <span *ngIf="candidatId">/</span>
+    <span *ngIf="candidatId">#{{ candidatId }}</span>
+  </nav>
+
+  <div *ngIf="chargement" class="skeleton-wrap">
+    <div class="skeleton skeleton-header"></div>
+    <div class="skeleton-grid">
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    </div>
+  </div>
+
+  <div *ngIf="!chargement && erreur" class="empty-state-block">
+    <span aria-hidden="true">⚠️</span>
+    <h2>Impossible de charger ce candidat</h2>
+    <p>Une erreur est survenue lors de la récupération des données.</p>
+    <button class="btn btn-primary" type="button" (click)="reessayer()">Réessayer</button>
+  </div>
+
+  <div *ngIf="!chargement && !erreur && introuvable" class="empty-state-block">
+    <span aria-hidden="true">🔍</span>
+    <h2>Candidat introuvable</h2>
+    <p>Ce candidat n'existe pas ou a été supprimé.</p>
+    <a routerLink="/candidats" class="btn btn-primary">Retour aux candidats</a>
+  </div>
+
+  <ng-container *ngIf="!chargement && !erreur && !introuvable && detail">
+
+    <div
+      *ngIf="notification"
+      class="feedback"
+      [class.feedback-success]="notification.type === 'success'"
+      [class.feedback-error]="notification.type === 'error'"
+      role="status">
+      {{ notification.text }}
+    </div>
+
+    <header class="profile-header">
+      <span class="profile-avatar" aria-hidden="true">{{ initiales() }}</span>
+
+      <div class="profile-main">
+        <h1>{{ nomComplet() || 'Candidat sans nom' }}</h1>
+        <p class="profile-subtitle" *ngIf="detail.titreProfessionnel">{{ detail.titreProfessionnel }}</p>
+
+        <div class="profile-contact">
+          <span *ngIf="detail.email">✉️ {{ detail.email }}</span>
+          <span *ngIf="detail.telephone">📞 {{ detail.telephone }}</span>
+          <span *ngIf="detail.localisation">📍 {{ detail.localisation }}</span>
+        </div>
+      </div>
+
+      <span class="statut-chip" [class]="'statut-chip statut-' + statutClass(detail.statut)">
+        {{ statutLabel(detail.statut) }}
+      </span>
+
+      <div class="profile-actions">
+        <button
+          class="btn btn-outline-primary"
+          type="button"
+          disabled
+          title="Aucun CV disponible">
+          📄 Télécharger le CV
+        </button>
+
+        <button class="btn btn-outline-primary" type="button" (click)="ouvrirEmailModal()">
+          ✉️ Contacter
+        </button>
+
+        <button class="btn btn-primary" type="button" (click)="ouvrirPlanification()">
+          📅 Planifier un entretien
+        </button>
+
+        <div class="more-actions">
+          <button
+            class="icon-action"
+            type="button"
+            aria-label="Plus d'actions"
+            [attr.aria-expanded]="menuOuvert"
+            (click)="toggleMenu()">
+            ⋮
+          </button>
+
+          <div *ngIf="menuOuvert" class="action-menu">
+            <a [routerLink]="['/candidats', candidatId, 'modifier']">Modifier</a>
+            <button type="button" (click)="partagerProfil()">Partager le profil</button>
+            <button type="button" (click)="exporterPdf()">Exporter en PDF</button>
+            <button type="button" (click)="archiver()">Archiver</button>
+            <button type="button" class="danger" (click)="demanderSuppression()">Supprimer</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button type="button" [class.active]="onglet === 'apercu'" (click)="selectionnerOnglet('apercu')">Vue d'ensemble</button>
+      <button type="button" [class.active]="onglet === 'documents'" (click)="selectionnerOnglet('documents')">CV et documents</button>
+      <button type="button" [class.active]="onglet === 'candidatures'" (click)="selectionnerOnglet('candidatures')">Candidatures ({{ detail.nombreCandidatures }})</button>
+      <button type="button" [class.active]="onglet === 'entretiens'" (click)="selectionnerOnglet('entretiens')">Entretiens ({{ detail.nombreEntretiens }})</button>
+      <button type="button" [class.active]="onglet === 'evaluations'" (click)="selectionnerOnglet('evaluations')">Évaluations</button>
+      <button type="button" [class.active]="onglet === 'notes'" (click)="selectionnerOnglet('notes')">Notes ({{ notes.length }})</button>
+      <button type="button" [class.active]="onglet === 'historique'" (click)="selectionnerOnglet('historique')">Historique</button>
+    </nav>
+
+    <!-- VUE D'ENSEMBLE -->
+    <div *ngIf="onglet === 'apercu'" class="details-layout">
+      <div class="details-main">
+
+        <section class="details-card">
+          <h2>Informations personnelles</h2>
+          <ul class="infos-list">
+            <li><span>Nom complet</span><strong>{{ nomComplet() || '—' }}</strong></li>
+            <li><span>Email</span><strong>{{ detail.email || '—' }}</strong></li>
+            <li><span>Téléphone</span><strong>{{ detail.telephone || '—' }}</strong></li>
+            <li><span>Localisation</span><strong>{{ detail.localisation || '—' }}</strong></li>
+            <li><span>Date d'inscription</span><strong>{{ detail.dateInscription ? (detail.dateInscription | date: 'dd/MM/yyyy') : '—' }}</strong></li>
+            <li><span>Source</span><strong>{{ detail.source || '—' }}</strong></li>
+            <li><span>Statut</span><strong>{{ statutLabel(detail.statut) }}</strong></li>
+          </ul>
+        </section>
+
+        <section class="details-card">
+          <h2>Compétences</h2>
+
+          <div class="competence-chips" *ngIf="detail.competences.length; else pasDeCompetences">
+            <span class="competence-chip" *ngFor="let competence of detail.competences">
+              {{ competence.nom }}
+              <span class="competence-niveau" *ngIf="competence.niveau !== null">
+                <span class="competence-niveau-bar" [style.width.%]="competence.niveau"></span>
+              </span>
+            </span>
+          </div>
+          <ng-template #pasDeCompetences>
+            <app-empty-state
+              title="Aucune compétence renseignée"
+              description="Ce candidat n'a pas encore renseigné de compétences dans son profil.">
+            </app-empty-state>
+          </ng-template>
+        </section>
+
+        <div class="details-two-col">
+          <section class="details-card">
+            <h2>Expérience professionnelle</h2>
+
+            <div class="timeline" *ngIf="detail.experiences.length; else pasExperience">
+              <div class="timeline-item" *ngFor="let exp of detail.experiences">
+                <div class="timeline-dot" aria-hidden="true"></div>
+                <div class="timeline-content">
+                  <strong>{{ exp.poste || 'Poste non précisé' }}</strong>
+                  <span class="timeline-sub">
+                    {{ exp.entreprise }}<span *ngIf="exp.lieu"> · {{ exp.lieu }}</span>
+                  </span>
+                  <span class="timeline-dates">
+                    {{ exp.dateDebutMois }}/{{ exp.dateDebutAnnee }}
+                    — {{ exp.enCours ? 'En cours' : (exp.dateFinMois + '/' + exp.dateFinAnnee) }}
+                  </span>
+                  <p *ngIf="exp.description">{{ exp.description }}</p>
+                </div>
+              </div>
+            </div>
+            <ng-template #pasExperience>
+              <app-empty-state
+                title="Aucune expérience renseignée"
+                description="Ce candidat n'a pas encore renseigné d'expérience professionnelle.">
+              </app-empty-state>
+            </ng-template>
+          </section>
+
+          <section class="details-card">
+            <h2>Formation</h2>
+
+            <div class="timeline" *ngIf="detail.formations.length; else pasFormation">
+              <div class="timeline-item" *ngFor="let formation of detail.formations">
+                <div class="timeline-dot" aria-hidden="true"></div>
+                <div class="timeline-content">
+                  <strong>{{ formation.diplome || 'Diplôme non précisé' }}</strong>
+                  <span class="timeline-sub">
+                    {{ formation.etablissement }}<span *ngIf="formation.domaine"> · {{ formation.domaine }}</span>
+                  </span>
+                  <span class="timeline-dates">
+                    {{ formation.dateDebutMois }}/{{ formation.dateDebutAnnee }}
+                    — {{ formation.enCours ? 'En cours' : (formation.dateFinMois + '/' + formation.dateFinAnnee) }}
+                  </span>
+                  <p *ngIf="formation.description">{{ formation.description }}</p>
+                </div>
+              </div>
+            </div>
+            <ng-template #pasFormation>
+              <app-empty-state
+                title="Aucune formation renseignée"
+                description="Ce candidat n'a pas encore renseigné de formation.">
+              </app-empty-state>
+            </ng-template>
+          </section>
+        </div>
+
+        <section class="details-card">
+          <h2>Dernières activités</h2>
+
+          <div class="activite-list" *ngIf="dernieresActivites.length; else pasHistorique">
+            <div class="activite-item" *ngFor="let evenement of dernieresActivites">
+              <span class="activite-date">{{ evenement.date | date: 'dd/MM/yyyy HH:mm' }}</span>
+              <span class="activite-action">{{ evenement.action }}</span>
+              <span class="activite-details" *ngIf="evenement.details">{{ evenement.details }}</span>
+            </div>
+          </div>
+          <ng-template #pasHistorique>
+            <p class="empty-message">Aucune activité enregistrée pour ce candidat.</p>
+          </ng-template>
+
+          <button
+            *ngIf="historique.length > 5"
+            type="button"
+            class="link-button"
+            (click)="selectionnerOnglet('historique')">
+            Voir tout
+          </button>
+        </section>
+      </div>
+
+      <aside class="details-sidebar">
+        <div class="side-widget">
+          <h3>Statut du candidat</h3>
+          <select
+            class="statut-select-full"
+            [ngModel]="detail.statut"
+            [disabled]="statutEnCoursMaj"
+            (ngModelChange)="changerStatut($event)">
+            <option *ngFor="let statut of statutsDisponibilite" [ngValue]="statut">
+              {{ statutLabel(statut) }}
+            </option>
+          </select>
+        </div>
+
+        <div class="side-widget">
+          <h3>Ajouter à une offre</h3>
+          <select
+            class="statut-select-full"
+            [(ngModel)]="offreSelectionneeId"
+            [disabled]="offresActives.length === 0">
+            <option [ngValue]="null">
+              {{ offresActives.length ? 'Sélectionner une offre...' : 'Aucune offre active' }}
+            </option>
+            <option *ngFor="let offre of offresActives" [ngValue]="offre.id">{{ offre.titre }}</option>
+          </select>
+          <button
+            type="button"
+            class="btn btn-primary btn-block"
+            [disabled]="!offreSelectionneeId || ajoutCandidatureEnCours"
+            (click)="ajouterAUneOffre()">
+            {{ ajoutCandidatureEnCours ? 'Ajout...' : 'Ajouter à cette offre' }}
+          </button>
+        </div>
+
+        <div class="side-widget">
+          <h3>Actions rapides</h3>
+          <div class="quick-actions">
+            <button type="button" (click)="ouvrirPlanification()">📅 Planifier un entretien</button>
+            <button type="button" (click)="ouvrirEmailModal()">✉️ Envoyer un email</button>
+            <button type="button" (click)="partagerProfil()">🔗 Partager le profil</button>
+            <button type="button" (click)="exporterPdf()">🖨️ Exporter en PDF</button>
+            <button type="button" class="danger" (click)="demanderSuppression()">🗑️ Supprimer</button>
+          </div>
+        </div>
+
+        <div class="side-widget">
+          <h3>Notes rapides</h3>
+
+          <div class="notes-mini" *ngIf="dernieresNotes.length; else pasNotesMini">
+            <div class="note-mini" *ngFor="let note of dernieresNotes">
+              <p>{{ note.contenu }}</p>
+              <span>{{ note.auteurNom || 'Recruteur' }} · {{ note.dateCreation | date: 'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+          <ng-template #pasNotesMini>
+            <p class="empty-message">Aucune note pour ce candidat.</p>
+          </ng-template>
+
+          <button type="button" class="link-button" (click)="selectionnerOnglet('notes')">
+            Voir toutes les notes
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- CV ET DOCUMENTS -->
+    <div *ngIf="onglet === 'documents'" class="details-layout details-layout-single">
+      <section class="details-card">
+        <h2>CV</h2>
+        <app-empty-state
+          title="Aucun CV disponible"
+          description="Ce candidat n'a pas encore déposé de CV.">
+        </app-empty-state>
+      </section>
+
+      <section class="details-card">
+        <h2>Documents</h2>
+        <app-empty-state
+          title="Aucun document disponible"
+          description="La gestion documentaire n'est pas encore disponible pour cette fiche.">
+        </app-empty-state>
+      </section>
+    </div>
+
+    <!-- CANDIDATURES -->
+    <div *ngIf="onglet === 'candidatures'" class="details-layout details-layout-single">
+      <section class="details-card">
+        <app-loading-spinner *ngIf="chargementCandidatures" label="Chargement des candidatures..."></app-loading-spinner>
+
+        <app-empty-state
+          *ngIf="!chargementCandidatures && candidatures.length === 0"
+          title="Aucune candidature"
+          description="Ce candidat n'a postulé à aucune offre pour le moment.">
+        </app-empty-state>
+
+        <div class="candidature-row" *ngFor="let candidature of candidatures">
+          <div class="candidature-info">
+            <strong>{{ candidature.offreTitre }}</strong>
+            <span>{{ candidature.date ? (candidature.date | date: 'dd/MM/yyyy') : 'Date non précisée' }}</span>
+          </div>
+
+          <span class="candidature-score">
+            Score IA : {{ candidature.score !== null ? candidature.score + '%' : '—' }}
+          </span>
+
+          <select
+            class="statut-select"
+            [class]="'statut-select statut-' + statutCandidatureClass(candidature.statut)"
+            [ngModel]="candidature.statut"
+            [disabled]="statutCandidatureEnCoursId === candidature.id"
+            (ngModelChange)="changerStatutCandidature(candidature, $event)">
+            <option *ngFor="let statut of statutsCandidature" [ngValue]="statut">
+              {{ statutCandidatureLabel(statut) }}
+            </option>
+          </select>
+
+          <a
+            *ngIf="candidature.offreId"
+            [routerLink]="['/offres', candidature.offreId]"
+            class="btn btn-outline-primary btn-sm">
+            Voir l'offre
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ENTRETIENS -->
+    <div *ngIf="onglet === 'entretiens'" class="details-layout details-layout-single">
+      <section class="details-card">
+        <div class="section-header">
+          <h2>Entretiens</h2>
+          <button type="button" class="btn btn-primary btn-sm" (click)="ouvrirPlanification()">
+            + Planifier un entretien
+          </button>
+        </div>
+
+        <app-loading-spinner *ngIf="chargementEntretiens" label="Chargement des entretiens..."></app-loading-spinner>
+
+        <app-empty-state
+          *ngIf="!chargementEntretiens && entretiens.length === 0"
+          title="Aucun entretien planifié"
+          description="Aucun entretien n'a encore été planifié pour ce candidat.">
+        </app-empty-state>
+
+        <div class="entretien-row" *ngFor="let entretien of entretiens">
+          <div class="entretien-info">
+            <strong>{{ entretien.offreTitre }}</strong>
+            <span>
+              {{ entretien.dateEntretien | date: 'dd/MM/yyyy' }}
+              <span *ngIf="entretien.heureDebut"> à {{ entretien.heureDebut }}</span>
+            </span>
+          </div>
+
+          <span class="entretien-type">
+            {{ entretien.type === 'VISIOCONFERENCE' ? '🎥 Visio' : '📍 Présentiel' }}
+          </span>
+
+          <span
+            class="status-badge"
+            [class]="'status-badge status-' + statutEntretienClass(entretien.statut)">
+            {{ statutEntretienLabel(entretien.statut) }}
+          </span>
+
+          <div class="row-actions">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="ouvrirPlanification(entretien)">
+              Modifier
+            </button>
+            <button
+              *ngIf="entretien.statut === 'A_VENIR'"
+              type="button"
+              class="btn-supprimer"
+              (click)="annulerEntretien(entretien)">
+              Annuler
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- EVALUATIONS -->
+    <div *ngIf="onglet === 'evaluations'" class="details-layout details-layout-single">
+      <section class="details-card">
+        <div class="section-header">
+          <h2>Évaluations</h2>
+          <button type="button" class="btn btn-primary btn-sm" (click)="ouvrirFormulaireEvaluation()">
+            + Ajouter une évaluation
+          </button>
+        </div>
+
+        <app-loading-spinner *ngIf="chargementEvaluations" label="Chargement des évaluations..."></app-loading-spinner>
+
+        <app-empty-state
+          *ngIf="!chargementEvaluations && evaluations.length === 0"
+          title="Aucune évaluation"
+          description="Ce candidat n'a pas encore été évalué.">
+        </app-empty-state>
+
+        <div class="evaluation-card" *ngFor="let evaluation of evaluations">
+          <div class="evaluation-header">
+            <span class="evaluation-moyenne">{{ evaluation.moyenne }}/5</span>
+            <div class="evaluation-auteur">
+              <strong>{{ evaluation.evaluateurNom || 'Recruteur' }}</strong>
+              <span>{{ evaluation.dateCreation | date: 'dd/MM/yyyy' }}</span>
+            </div>
+            <button
+              type="button"
+              class="icon-action danger-action"
+              (click)="demanderSuppressionEvaluation(evaluation)"
+              aria-label="Supprimer l'évaluation">
+              🗑️
+            </button>
+          </div>
+
+          <div class="evaluation-criteres">
+            <span>Compétences techniques : {{ evaluation.competencesTechniques }}/5</span>
+            <span>Communication : {{ evaluation.communication }}/5</span>
+            <span>Expérience : {{ evaluation.experience }}/5</span>
+            <span>Motivation : {{ evaluation.motivation }}/5</span>
+            <span>Adéquation au poste : {{ evaluation.adequationPoste }}/5</span>
+          </div>
+
+          <p *ngIf="evaluation.commentaire">{{ evaluation.commentaire }}</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- NOTES -->
+    <div *ngIf="onglet === 'notes'" class="details-layout details-layout-single">
+      <section class="details-card">
+        <h2>Notes</h2>
+
+        <div class="note-form">
+          <textarea
+            rows="3"
+            [(ngModel)]="nouvelleNote"
+            placeholder="Ajouter une note sur ce candidat...">
+          </textarea>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="!nouvelleNote.trim() || enregistrementNote"
+            (click)="ajouterNote()">
+            {{ enregistrementNote ? 'Enregistrement...' : 'Ajouter la note' }}
+          </button>
+        </div>
+
+        <app-empty-state
+          *ngIf="notes.length === 0"
+          title="Aucune note"
+          description="Aucune note n'a encore été ajoutée pour ce candidat.">
+        </app-empty-state>
+
+        <div class="note-item" *ngFor="let note of notes">
+          <div class="note-header">
+            <strong>{{ note.auteurNom || 'Recruteur' }}</strong>
+            <span>
+              {{ note.dateCreation | date: 'dd/MM/yyyy HH:mm' }}
+              <span *ngIf="note.dateModification"> (modifiée)</span>
+            </span>
+          </div>
+
+          <ng-container *ngIf="noteEnEditionId !== note.id; else editionNote">
+            <p>{{ note.contenu }}</p>
+            <div class="note-actions">
+              <button type="button" (click)="commencerEditionNote(note)">Modifier</button>
+              <button type="button" class="danger" (click)="demanderSuppressionNote(note)">Supprimer</button>
+            </div>
+          </ng-container>
+
+          <ng-template #editionNote>
+            <textarea rows="3" [(ngModel)]="texteEditionNote"></textarea>
+            <div class="note-actions">
+              <button type="button" (click)="enregistrerEditionNote(note)">Enregistrer</button>
+              <button type="button" (click)="annulerEditionNote()">Annuler</button>
+            </div>
+          </ng-template>
+        </div>
+      </section>
+    </div>
+
+    <!-- HISTORIQUE -->
+    <div *ngIf="onglet === 'historique'" class="details-layout details-layout-single">
+      <section class="details-card">
+        <h2>Historique</h2>
+
+        <app-empty-state
+          *ngIf="historique.length === 0"
+          title="Aucun historique"
+          description="Aucun événement n'a encore été enregistré pour ce candidat.">
+        </app-empty-state>
+
+        <div class="timeline" *ngIf="historique.length">
+          <div class="timeline-item" *ngFor="let evenement of historique">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content">
+              <strong>{{ evenement.action }}</strong>
+              <span class="timeline-dates">{{ evenement.date | date: 'dd/MM/yyyy HH:mm' }}</span>
+              <p *ngIf="evenement.details">{{ evenement.details }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+</div>
+
+<app-planifier-entretien
+  [ouvert]="planificationOuverte"
+  [entretien]="entretienEnEdition"
+  [candidatIdFiltre]="candidatId ?? undefined"
+  (ferme)="fermerPlanification()"
+  (enregistre)="onEntretienEnregistre()">
+</app-planifier-entretien>
+
+<app-confirmation-modal
+  [open]="suppressionDemandee"
+  title="Supprimer ce candidat ?"
+  [message]="'Cette action supprimera définitivement ' + nomComplet() + '. Elle ne peut pas être annulée.'"
+  [confirmLabel]="suppressionEnCours ? 'Suppression...' : 'Supprimer'"
+  cancelLabel="Annuler"
+  (cancelled)="annulerSuppression()"
+  (confirmed)="confirmerSuppression()">
+</app-confirmation-modal>
+
+<app-confirmation-modal
+  [open]="!!noteASupprimer"
+  title="Supprimer cette note ?"
+  message="Cette action est irréversible."
+  confirmLabel="Supprimer"
+  cancelLabel="Annuler"
+  (cancelled)="annulerSuppressionNote()"
+  (confirmed)="confirmerSuppressionNote()">
+</app-confirmation-modal>
+
+<app-confirmation-modal
+  [open]="!!evaluationASupprimer"
+  title="Supprimer cette évaluation ?"
+  message="Cette action est irréversible."
+  confirmLabel="Supprimer"
+  cancelLabel="Annuler"
+  (cancelled)="annulerSuppressionEvaluation()"
+  (confirmed)="confirmerSuppressionEvaluation()">
+</app-confirmation-modal>
+
+<div *ngIf="emailModalOuvert" class="modal-backdrop" (click)="fermerEmailModal()">
+  <section class="modal-card" (click)="$event.stopPropagation()">
+    <h2>Envoyer un email</h2>
+    <p>
+      Aucune intégration d'envoi d'email n'est configurée pour l'instant.
+      Vous pouvez ouvrir votre client de messagerie habituel :
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" (click)="fermerEmailModal()">Fermer</button>
+      <a class="btn-danger" [href]="lienMailto" (click)="fermerEmailModal()">Ouvrir le client mail</a>
+    </div>
+  </section>
+</div>
+
+<div *ngIf="formulaireEvaluationOuvert" class="modal-backdrop" (click)="fermerFormulaireEvaluation()">
+  <section class="modal-card" (click)="$event.stopPropagation()">
+    <h2>Ajouter une évaluation</h2>
+
+    <label class="field">
+      <span>Compétences techniques ({{ nouvelleEvaluation.competencesTechniques }}/5)</span>
+      <input type="range" min="1" max="5" [(ngModel)]="nouvelleEvaluation.competencesTechniques">
+    </label>
+    <label class="field">
+      <span>Communication ({{ nouvelleEvaluation.communication }}/5)</span>
+      <input type="range" min="1" max="5" [(ngModel)]="nouvelleEvaluation.communication">
+    </label>
+    <label class="field">
+      <span>Expérience ({{ nouvelleEvaluation.experience }}/5)</span>
+      <input type="range" min="1" max="5" [(ngModel)]="nouvelleEvaluation.experience">
+    </label>
+    <label class="field">
+      <span>Motivation ({{ nouvelleEvaluation.motivation }}/5)</span>
+      <input type="range" min="1" max="5" [(ngModel)]="nouvelleEvaluation.motivation">
+    </label>
+    <label class="field">
+      <span>Adéquation au poste ({{ nouvelleEvaluation.adequationPoste }}/5)</span>
+      <input type="range" min="1" max="5" [(ngModel)]="nouvelleEvaluation.adequationPoste">
+    </label>
+    <label class="field">
+      <span>Commentaire</span>
+      <textarea rows="3" [(ngModel)]="nouvelleEvaluation.commentaire"></textarea>
+    </label>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" (click)="fermerFormulaireEvaluation()">Annuler</button>
+      <button
+        type="button"
+        class="btn-danger"
+        [disabled]="enregistrementEvaluation"
+        (click)="enregistrerEvaluation()">
+        {{ enregistrementEvaluation ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </section>
+</div>

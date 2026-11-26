@@ -1,92 +1,412 @@
-<div class="dashboard-header">
-  <div>
-    <h1>Dashboard</h1>
-
-    <p>
-      Bienvenue dans l'application de recrutement.
-    </p>
-  </div>
-
-  <a
-    [routerLink]="actionPrincipaleRoute"
-    class="btn btn-primary">
-    {{ actionPrincipaleLabel }}
-  </a>
-</div>
-
-<section class="stats-grid">
-  <article class="stat-card">
-    <span>Total candidats</span>
-    <strong>342</strong>
-    <small>+12 ce mois</small>
-  </article>
-
-  <article class="stat-card">
-    <span>En entretien</span>
-    <strong>57</strong>
-    <small>16,7% du total</small>
-  </article>
-
-  <article class="stat-card">
-    <span>Présélectionnés</span>
-    <strong>86</strong>
-    <small>25,1% du total</small>
-  </article>
-
-  <article class="stat-card">
-    <span>Offres actives</span>
-    <strong>23</strong>
-    <small>6,7% du total</small>
-  </article>
-</section>
-
-<section class="dashboard-card">
-  <div class="card-heading">
-    <div>
-      <h2>Candidatures récentes</h2>
-      <p>Suivez les derniers profils ajoutés.</p>
+<div class="dashboard-page">
+  <div class="page-header-row dashboard-header-row">
+    <div class="page-header-left">
+      <span class="page-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+      </span>
+      <div>
+        <p class="dashboard-greeting" *ngIf="prenomUtilisateur">Bonjour {{ prenomUtilisateur }} 👋</p>
+        <h1>Dashboard</h1>
+        <p>Voici un aperçu de votre activité de recrutement.</p>
+      </div>
     </div>
 
-    <a
-      [routerLink]="actionPrincipaleRoute"
-      class="btn btn-outline-primary btn-sm">
-      {{ actionPrincipaleLabel }}
-    </a>
+    <div class="dashboard-hero-actions">
+      <div class="hero-banner">
+        <span class="hero-banner-decor" aria-hidden="true"></span>
+        <p class="hero-banner-quote">
+          « Des talents aujourd'hui,<br>une meilleure équipe demain. »
+        </p>
+      </div>
+
+      <a [routerLink]="actionPrincipaleRoute" class="btn-gradient hero-cta">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14" />
+          <path d="M5 12h14" />
+        </svg>
+        {{ actionPrincipaleLabel }}
+      </a>
+    </div>
   </div>
 
-  <div class="table-responsive">
-    <table class="table align-middle">
-      <thead class="table-light">
-        <tr>
-          <th>Candidat</th>
-          <th>Poste souhaité</th>
-          <th>Statut</th>
-          <th>Score IA</th>
-        </tr>
-      </thead>
+  <p
+    class="feedback-message"
+    *ngIf="message"
+    [class.success]="message.type === 'success'"
+    [class.error]="message.type === 'error'">
+    {{ message.text }}
+  </p>
 
-      <tbody>
-        <tr>
-          <td>Rahma Finance</td>
-          <td>Comptable</td>
-          <td><span class="status-chip">Entretien</span></td>
-          <td>87%</td>
-        </tr>
+  <app-loading-spinner
+    *ngIf="chargement"
+    label="Chargement du tableau de bord..."
+  ></app-loading-spinner>
 
-        <tr>
-          <td>Malek Tebbini</td>
-          <td>Développeur Angular</td>
-          <td><span class="status-chip success">Présélectionné</span></td>
-          <td>78%</td>
-        </tr>
+  <p class="erreur-message" *ngIf="erreur && !chargement">
+    Impossible de charger certaines données du tableau de bord pour le moment. Réessayez dans quelques instants.
+  </p>
 
-        <tr>
-          <td>Sarah Ben Ali</td>
-          <td>Designer UI/UX</td>
-          <td><span class="status-chip muted">Nouvelle</span></td>
-          <td>65%</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+  <ng-container *ngIf="!chargement">
+    <section class="kpi-grid">
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-primary" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ totalCandidats }}</strong>
+            <p>Total candidats</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="evolutionCandidats.direction === 'up'"
+              [class.down]="evolutionCandidats.direction === 'down'"
+              [class.flat]="evolutionCandidats.direction === 'flat'">
+              <ng-container *ngIf="evolutionCandidats.pct !== null; else nouveauCandidats">
+                {{ (evolutionCandidats.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionCandidats.pct }}%
+              </ng-container>
+              <ng-template #nouveauCandidats>{{ evolutionCandidats.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="evolutionCandidats.points" fill="none" stroke="var(--primary)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-info" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15a4 4 0 0 1-4 4H7l-4 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ totalEnEntretien }}</strong>
+            <p>En entretien</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="evolutionEntretien.direction === 'up'"
+              [class.down]="evolutionEntretien.direction === 'down'"
+              [class.flat]="evolutionEntretien.direction === 'flat'">
+              <ng-container *ngIf="evolutionEntretien.pct !== null; else nouveauEntretien">
+                {{ (evolutionEntretien.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionEntretien.pct }}%
+              </ng-container>
+              <ng-template #nouveauEntretien>{{ evolutionEntretien.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="evolutionEntretien.points" fill="none" stroke="var(--info)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-success" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+            <path d="m9 12 2 2 4-5" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ totalPreselectionnes }}</strong>
+            <p>Présélectionnés</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="evolutionPreselection.direction === 'up'"
+              [class.down]="evolutionPreselection.direction === 'down'"
+              [class.flat]="evolutionPreselection.direction === 'flat'">
+              <ng-container *ngIf="evolutionPreselection.pct !== null; else nouveauPreselection">
+                {{ (evolutionPreselection.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionPreselection.pct }}%
+              </ng-container>
+              <ng-template #nouveauPreselection>{{ evolutionPreselection.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="evolutionPreselection.points" fill="none" stroke="var(--success)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-warning" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="7" width="18" height="13" rx="2" />
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <path d="M3 13h18" />
+          </svg>
+        </span>
+        <div class="stat-card-body">
+          <div>
+            <strong>{{ totalOffresActives }}</strong>
+            <p>Offres actives</p>
+          </div>
+          <div class="stat-trend">
+            <span
+              class="stat-evolution"
+              [class.up]="evolutionOffres.direction === 'up'"
+              [class.down]="evolutionOffres.direction === 'down'"
+              [class.flat]="evolutionOffres.direction === 'flat'">
+              <ng-container *ngIf="evolutionOffres.pct !== null; else nouveauOffres">
+                {{ (evolutionOffres.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionOffres.pct }}%
+              </ng-container>
+              <ng-template #nouveauOffres>{{ evolutionOffres.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+            </span>
+            <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+              <polyline [attr.points]="evolutionOffres.points" fill="none" stroke="var(--warning)" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="analytics-grid">
+      <article class="chart-card">
+        <div class="card-heading">
+          <div>
+            <h2>Évolution des candidatures</h2>
+            <p>Nombre de candidatures reçues sur la période sélectionnée.</p>
+          </div>
+
+          <div class="periode-toggle">
+            <button
+              type="button"
+              [class.active]="periode === '7j'"
+              (click)="changerPeriode('7j')">7 jours</button>
+            <button
+              type="button"
+              [class.active]="periode === '30j'"
+              (click)="changerPeriode('30j')">30 jours</button>
+            <button
+              type="button"
+              [class.active]="periode === '6mois'"
+              (click)="changerPeriode('6mois')">6 mois</button>
+          </div>
+        </div>
+
+        <div class="chart-wrapper">
+          <svg [attr.viewBox]="'0 0 ' + chartLargeur + ' ' + chartHauteur" class="line-chart" preserveAspectRatio="none">
+            <line x1="0" y1="10" [attr.x2]="chartLargeur" y2="10" class="chart-grid-line" />
+            <line x1="0" y1="100" [attr.x2]="chartLargeur" y2="100" class="chart-grid-line" />
+            <line x1="0" y1="190" [attr.x2]="chartLargeur" y2="190" class="chart-grid-line" />
+
+            <defs>
+              <linearGradient id="aireGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="var(--primary)" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <path [attr.d]="airePath" fill="url(#aireGradient)" stroke="none" />
+            <path [attr.d]="lignePath" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+            <ng-container *ngFor="let point of pointsSerie; let i = index">
+              <circle
+                [attr.cx]="point.x"
+                [attr.cy]="point.y"
+                r="3.5"
+                fill="var(--surface)"
+                stroke="var(--primary)"
+                stroke-width="2" />
+              <text
+                [attr.x]="point.x"
+                [attr.y]="point.y > 22 ? point.y - 10 : point.y + 16"
+                class="chart-point-value"
+                text-anchor="middle">{{ serie[i].count }}</text>
+            </ng-container>
+          </svg>
+
+          <div class="chart-labels">
+            <span *ngFor="let point of serie">{{ point.label }}</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="donut-card">
+        <div class="card-heading">
+          <div>
+            <h2>Répartition des candidatures</h2>
+            <p>Par statut actuel.</p>
+          </div>
+        </div>
+
+        <div class="donut-wrapper">
+          <svg viewBox="0 0 140 140" class="donut-chart">
+            <circle cx="70" cy="70" [attr.r]="donutRayon" class="donut-track" />
+            <circle
+              *ngFor="let segment of donutSegments"
+              cx="70" cy="70"
+              [attr.r]="donutRayon"
+              class="donut-segment"
+              [class]="'donut-' + segment.statut.toLowerCase()"
+              [attr.stroke-dasharray]="segment.dashArray"
+              [attr.stroke-dashoffset]="segment.dashOffset" />
+          </svg>
+          <div class="donut-center">
+            <strong>{{ donutTotal }}</strong>
+            <span>candidatures</span>
+          </div>
+        </div>
+
+        <ul class="donut-legend">
+          <li *ngFor="let segment of donutSegments">
+            <span class="legend-dot" [class]="'donut-' + segment.statut.toLowerCase()"></span>
+            <span class="legend-label">{{ segment.label }}</span>
+            <span class="legend-count">{{ segment.count }} · {{ segment.pct }}%</span>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="dashboard-card recent-card">
+        <div class="card-heading">
+          <div>
+            <h2>Candidatures récentes</h2>
+            <p>Les derniers profils ajoutés à votre processus de recrutement.</p>
+          </div>
+
+          <a [routerLink]="candidaturesRoute" class="pagination-button">Voir tous</a>
+        </div>
+
+        <app-empty-state
+          *ngIf="candidaturesRecentes.length === 0"
+          title="Aucune candidature récente"
+          description="Les nouvelles candidatures apparaîtront ici dès qu'un candidat postulera à une offre."
+        ></app-empty-state>
+
+        <div class="recent-table" *ngIf="candidaturesRecentes.length > 0">
+          <div class="recent-row recent-row--header">
+            <span>Candidat</span>
+            <span>Poste souhaité</span>
+            <span>Statut</span>
+            <span>Score IA</span>
+            <span class="cell-actions-header">Action</span>
+          </div>
+
+          <div class="recent-row" *ngFor="let candidature of candidaturesRecentes">
+            <span class="cell-candidat">
+              <span class="candidate-avatar" [class]="avatarClasse(candidature)" aria-hidden="true">
+                {{ initiales(candidature) }}
+              </span>
+              <span class="cell-candidat-info">
+                <strong>{{ candidature.candidatNom }}</strong>
+                <small>{{ candidature.candidatEmail }}</small>
+              </span>
+            </span>
+
+            <span class="cell-offre">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="7" width="18" height="13" rx="2" />
+                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                <path d="M3 13h18" />
+              </svg>
+              {{ candidature.offreTitre }}
+            </span>
+
+            <span class="statut-badge" [class]="'statut-' + candidature.statut.toLowerCase()">
+              {{ labelStatut(candidature.statut) }}
+            </span>
+
+            <span class="cell-score" *ngIf="candidature.match; else pasDeScore">
+              <span class="niveau-pill" [class]="'niveau-' + candidature.match.level.toLowerCase()">
+                {{ candidature.match.score }}% · {{ labelNiveau(candidature.match.level) }}
+              </span>
+              <div class="score-bar">
+                <div
+                  class="score-bar-fill"
+                  [class]="'niveau-' + candidature.match.level.toLowerCase()"
+                  [style.width.%]="candidature.match.score"
+                ></div>
+              </div>
+            </span>
+            <ng-template #pasDeScore>
+              <span class="score-indisponible" title="Aucun profil CV lié à ce candidat.">Indisponible</span>
+            </ng-template>
+
+            <span class="cell-actions">
+              <a
+                class="action-voir"
+                [routerLink]="candidature.candidatId ? ['/candidats', candidature.candidatId] : null"
+                [class.action-voir--disabled]="!candidature.candidatId"
+                [attr.aria-label]="'Voir ' + candidature.candidatNom"
+                title="Voir le candidat">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 21a8 8 0 0 0-16 0" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                Voir
+              </a>
+
+              <span class="menu-wrapper">
+                <button
+                  type="button"
+                  class="icon-action"
+                  (click)="toggleMenu(candidature, $event)"
+                  aria-label="Plus d'actions"
+                  title="Plus d'actions">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="5" r="1.5" />
+                    <circle cx="12" cy="12" r="1.5" />
+                    <circle cx="12" cy="19" r="1.5" />
+                  </svg>
+                </button>
+
+                <div class="actions-menu" *ngIf="menuOuvertId === candidature.id" (click)="$event.stopPropagation()">
+                  <span class="actions-menu-label">Changer le statut</span>
+                  <button
+                    type="button"
+                    *ngFor="let statut of statutsDisponibles(candidature)"
+                    (click)="changerStatut(candidature, statut)">
+                    {{ labelStatut(statut) }}
+                  </button>
+                  <hr />
+                  <button type="button" class="actions-menu-danger" (click)="supprimerCandidature(candidature)">
+                    Supprimer la candidature
+                  </button>
+                </div>
+              </span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <article class="insight-ia-card" *ngIf="analyseIaRoute">
+        <div class="insight-ia-header">
+          <span class="insight-ia-icon" aria-hidden="true">💡</span>
+          <strong>Insight IA</strong>
+          <span class="insight-ia-badge">Nouveau</span>
+        </div>
+        <p *ngIf="insightNombre > 0">
+          {{ insightNombre }} nouveau{{ insightNombre > 1 ? 'x' : '' }} profil{{ insightNombre > 1 ? 's' : '' }}
+          correspond{{ insightNombre > 1 ? 'ent' : '' }} à plus de 80% aux offres actuellement ouvertes.
+        </p>
+        <p *ngIf="insightNombre === 0">
+          Aucun nouveau profil ne dépasse 80% de compatibilité pour le moment.
+        </p>
+        <a [routerLink]="analyseIaRoute" class="btn-gradient">Voir l'analyse IA →</a>
+
+        <div class="insight-ia-metric" *ngIf="tauxAcceptation !== null">
+          <span>Taux d'acceptation</span>
+          <strong>{{ tauxAcceptation }}%</strong>
+        </div>
+      </article>
+    </section>
+  </ng-container>
+</div>

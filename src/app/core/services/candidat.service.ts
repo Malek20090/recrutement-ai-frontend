@@ -29,6 +29,78 @@ export interface CandidatPage {
   endIndex: number;
 }
 
+/**
+ * Statut de DISPONIBILITÉ du candidat (fiche détail recruteur), distinct du
+ * StatutCandidat (avancement d'une candidature précise) déjà utilisé par
+ * candidat-list. Introduit pour /recruteur/candidats/:id — ne remplace ni
+ * ne réutilise StatutCandidat afin de ne rien casser côté liste.
+ */
+export type StatutDisponibilite =
+  | 'DISPONIBLE'
+  | 'EN_PROCESSUS'
+  | 'INDISPONIBLE'
+  | 'ARCHIVE';
+
+export interface CandidatCompetenceDetail {
+  nom: string;
+  niveau: number | null;
+}
+
+export interface CandidatExperienceDetail {
+  poste: string;
+  entreprise: string;
+  lieu: string;
+  typeContrat: string;
+  dateDebutMois: string;
+  dateDebutAnnee: string;
+  dateFinMois: string;
+  dateFinAnnee: string;
+  enCours: boolean;
+  description: string;
+}
+
+export interface CandidatFormationDetail {
+  diplome: string;
+  etablissement: string;
+  domaine: string;
+  niveau: string;
+  dateDebutMois: string;
+  dateDebutAnnee: string;
+  dateFinMois: string;
+  dateFinAnnee: string;
+  enCours: boolean;
+  description: string;
+}
+
+/**
+ * Fiche candidat agrégée renvoyée par GET /api/candidats/{id}/detail
+ * (entité Candidat + CV structuré éventuel + compteurs réels). Un champ
+ * sans donnée réelle est null — ne jamais l'inventer côté template.
+ */
+export interface CandidatDetail {
+  id: number;
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string;
+  statut: StatutDisponibilite | null;
+  source: string | null;
+  localisation: string | null;
+  titreProfessionnel: string | null;
+  dateInscription: string | null;
+  competences: CandidatCompetenceDetail[];
+  experiences: CandidatExperienceDetail[];
+  formations: CandidatFormationDetail[];
+  nombreCandidatures: number;
+  nombreEntretiens: number;
+}
+
+export interface HistoriqueEvenement {
+  date: string;
+  action: string;
+  details: string | null;
+}
+
 type ApiCandidat = Partial<Omit<Candidat, 'statut'>> & {
   poste?: string;
   score?: number;
@@ -96,6 +168,36 @@ export class CandidatService {
       .get<Candidat[]>(
         `${this.apiUrl}/recherche?nom=${encodeURIComponent(texte)}`
       )
+      .pipe(timeout(10000));
+  }
+
+  /**
+   * Fiche candidat agrégée pour /recruteur/candidats/:id.
+   * Additif — n'a aucun effet sur getById/normaliserCandidat.
+   */
+  getDetail(id: number): Observable<CandidatDetail> {
+    return this.http
+      .get<CandidatDetail>(`${this.apiUrl}/${id}/detail`)
+      .pipe(timeout(10000));
+  }
+
+  /**
+   * Changement rapide du statut de disponibilité (sélecteur "Statut" de la
+   * fiche détail). Distinct de modifier()/StatutCandidat.
+   */
+  modifierStatutDisponibilite(
+    id: number,
+    statut: StatutDisponibilite
+  ): Observable<unknown> {
+    return this.http
+      .patch(`${this.apiUrl}/${id}/statut`, { statut })
+      .pipe(timeout(10000));
+  }
+
+  /** Historique réel du candidat (onglet Historique de la fiche détail). */
+  getHistorique(id: number): Observable<HistoriqueEvenement[]> {
+    return this.http
+      .get<HistoriqueEvenement[]>(`${this.apiUrl}/${id}/historique`)
       .pipe(timeout(10000));
   }
 

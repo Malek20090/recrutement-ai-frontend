@@ -1,20 +1,13 @@
 export type QrAuthStatus =
   | 'PENDING'
-  | 'SUCCESS'
+  | 'APPROVED'
   | 'EXPIRED'
-  | 'FAILED';
+  | 'REJECTED'
+  | 'CONSUMED';
 
 export interface QrAuthSession {
-  id: string;
-  qrPayload?: string;
-  signedUrl?: string;
+  sessionId: string;
+  status: QrAuthStatus;
+  qrCodeUrl: string;
   expiresAt: string;
-  status: QrAuthStatus;
-}
-
-export interface QrAuthStatusResponse {
-  id: string;
-  status: QrAuthStatus;
-  message?: string;
-  redirectUrl?: string;
 }

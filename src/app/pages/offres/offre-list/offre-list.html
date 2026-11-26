@@ -1,251 +1,411 @@
 <section class="offres-page">
-  <header class="page-heading">
-    <div>
-      <h1>Offres d'emploi</h1>
-      <p>Gérez et suivez toutes vos offres d'emploi</p>
-    </div>
+  <app-page-header
+    title="Offres d'emploi"
+    subtitle="Gérez et suivez toutes vos offres d'emploi"
+    actionLabel="Nouvelle offre"
+    [actionLink]="['/offres/nouvelle']">
+  </app-page-header>
 
-    <a
-      routerLink="/offres/nouvelle"
-      class="primary-action"
-      aria-label="Créer une nouvelle offre">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 5v14" />
-        <path d="M5 12h14" />
-      </svg>
-      <span>Nouvelle offre</span>
-    </a>
-  </header>
+  <div class="kpi-grid">
+    <app-stat-card
+      label="Total offres"
+      [value]="totalOffres.toString()"
+      [variation]="nouvellesCeMois > 0 ? '+' + nouvellesCeMois + ' ce mois' : ''"
+      icon="briefcase"
+      tone="primary">
+    </app-stat-card>
 
-  <section class="filters-row" aria-label="Filtres des offres">
-    <label class="search-field">
-      <span class="sr-only">Rechercher une offre</span>
-      <input
-        type="text"
-        name="texte"
-        placeholder="Rechercher une offre..."
-        [(ngModel)]="filtres.texte"
-        (keyup.enter)="rechercher()">
-    </label>
+    <app-stat-card
+      label="Actives"
+      [value]="totalActives.toString()"
+      [variation]="pourcentageActives + '% du total'"
+      icon="clipboard-check"
+      tone="success">
+    </app-stat-card>
 
-    <label>
-      <span class="sr-only">Statut</span>
-      <select
-        name="statut"
-        [(ngModel)]="filtres.statut"
-        (change)="rechercher()">
-        <option value="">Statut</option>
-        <option
-          *ngFor="let statut of statuts"
-          [ngValue]="statut.value">
-          {{ statut.label }}
-        </option>
-      </select>
-    </label>
+    <app-stat-card
+      label="En pause"
+      [value]="totalEnPause.toString()"
+      [variation]="pourcentageEnPause + '% du total'"
+      icon="pause-circle"
+      tone="warning">
+    </app-stat-card>
 
-    <label>
-      <span class="sr-only">Département</span>
-      <select
-        name="departement"
-        [(ngModel)]="filtres.departement"
-        (change)="rechercher()">
-        <option value="">Département</option>
-        <option
-          *ngFor="let departement of departementsDisponibles"
-          [ngValue]="departement">
-          {{ departement }}
-        </option>
-      </select>
-    </label>
+    <app-stat-card
+      label="Fermées"
+      [value]="totalFermees.toString()"
+      [variation]="pourcentageFermees + '% du total'"
+      icon="x-circle"
+      tone="danger">
+    </app-stat-card>
 
-    <label>
-      <span class="sr-only">Lieu</span>
-      <select
-        name="lieu"
-        [(ngModel)]="filtres.lieu"
-        (change)="rechercher()">
-        <option value="">Lieu</option>
-        <option
-          *ngFor="let lieu of lieuxDisponibles"
-          [ngValue]="lieu">
-          {{ lieu }}
-        </option>
-      </select>
-    </label>
-
-    <button
-      class="filter-button"
-      type="button"
-      (click)="rechercher()">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 6h16" />
-        <path d="M7 12h10" />
-        <path d="M10 18h4" />
-      </svg>
-      <span>Filtres</span>
-    </button>
-  </section>
-
-  <div
-    *ngIf="message"
-    class="state-message">
-    {{ message }}
+    <app-stat-card
+      label="Candidatures"
+      [value]="totalCandidatures.toString()"
+      [variation]="candidaturesCetteSemaine > 0 ? '+' + candidaturesCetteSemaine + ' cette semaine' : ''"
+      icon="users"
+      tone="info">
+    </app-stat-card>
   </div>
 
-  <section class="offers-table-card" aria-label="Liste des offres">
-    <div
-      *ngIf="chargement && offres.length === 0"
-      class="loading-state">
-      <span class="spinner" aria-hidden="true"></span>
-      <p>Chargement des offres...</p>
+  <div class="offres-layout">
+    <div class="offres-main">
+
+      <section class="filters-row" aria-label="Filtres des offres">
+        <label class="search-field">
+          <span class="sr-only">Rechercher une offre</span>
+          <input
+            type="text"
+            name="texte"
+            placeholder="Rechercher une offre par titre, mots-clés..."
+            [(ngModel)]="filtres.texte"
+            (keyup.enter)="rechercher()">
+        </label>
+
+        <label>
+          <span class="sr-only">Statut</span>
+          <select
+            name="statut"
+            [(ngModel)]="filtres.statut"
+            (change)="rechercher()">
+            <option value="">Tous les statuts</option>
+            <option
+              *ngFor="let statut of statuts"
+              [ngValue]="statut.value">
+              {{ statut.label }}
+            </option>
+          </select>
+        </label>
+
+        <label>
+          <span class="sr-only">Département</span>
+          <select
+            name="departement"
+            [(ngModel)]="filtres.departement"
+            (change)="rechercher()">
+            <option value="">Département</option>
+            <option
+              *ngFor="let departement of departementsDisponibles"
+              [ngValue]="departement">
+              {{ departement }}
+            </option>
+          </select>
+        </label>
+
+        <label>
+          <span class="sr-only">Lieu</span>
+          <select
+            name="lieu"
+            [(ngModel)]="filtres.lieu"
+            (change)="rechercher()">
+            <option value="">Lieu</option>
+            <option
+              *ngFor="let lieu of lieuxDisponibles"
+              [ngValue]="lieu">
+              {{ lieu }}
+            </option>
+          </select>
+        </label>
+      </section>
+
+      <div class="toolbar-row">
+        <nav class="status-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            *ngFor="let onglet of onglets"
+            [class.active]="filtres.statut === onglet.value"
+            (click)="changerOnglet(onglet.value)">
+            {{ onglet.label }}
+          </button>
+        </nav>
+
+        <div class="toolbar-right">
+          <select class="tri-select" name="tri" [(ngModel)]="tri" (change)="rechercher()">
+            <option value="recentes">Trier par : Plus récentes</option>
+            <option value="salaire">Trier par : Salaire</option>
+          </select>
+
+          <div class="view-toggle">
+            <button type="button" [class.active]="vue === 'liste'" (click)="changerVue('liste')" aria-label="Vue liste">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+            </button>
+            <button type="button" [class.active]="vue === 'grille'" (click)="changerVue('grille')" aria-label="Vue grille">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="message" class="state-message">{{ message }}</div>
+
+      <div *ngIf="chargement && offres.length === 0" class="loading-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Chargement des offres...</p>
+      </div>
+
+      <ng-container *ngIf="!(chargement && offres.length === 0)">
+        <div *ngIf="chargement && offres.length > 0" class="updating-state">
+          Mise à jour des offres...
+        </div>
+
+        <div *ngIf="!chargement && offresFiltrees.length === 0" class="empty-state">
+          Aucune offre enregistrée.
+        </div>
+
+        <div class="offres-cards" [class.grille]="vue === 'grille'" *ngIf="listeVisible">
+          <article class="offre-card" *ngFor="let offre of offresAffichees; let index = index; trackBy: trackByOffre">
+            <span class="offre-logo" aria-hidden="true">
+              <img
+                *ngIf="logoAffiche(offre) as logo"
+                [src]="logo"
+                (error)="logoEchoue(offre.entreprise)"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                alt="">
+              <span *ngIf="!logoAffiche(offre)" class="offre-logo-fallback">{{ initiale(offre.entreprise) }}</span>
+            </span>
+
+            <div class="offre-card-main">
+              <div class="offre-card-title-row">
+                <h3><a tabindex="0" (click)="voirDetail(offre)" (keydown.enter)="voirDetail(offre)">{{ offre.titre || 'Sans titre' }}</a></h3>
+                <span class="offre-badge nouveau" *ngIf="estNouvelle(offre)">NOUVEAU</span>
+              </div>
+
+              <div class="offre-card-entreprise">
+                <strong>{{ offre.entreprise || 'Entreprise non précisée' }}</strong>
+                <span class="badge-verifie" *ngIf="offre.entrepriseInfo?.nom" title="Entreprise vérifiée">✓</span>
+              </div>
+
+              <div class="offre-card-meta">
+                <span>📍 {{ offre.lieu || 'Lieu non précisé' }}</span>
+                <span *ngIf="offre.typeContrat">· {{ offre.typeContrat }}</span>
+                <span *ngIf="offre.modeTravail">· {{ offre.modeTravail === 'REMOTE' ? 'Télétravail' : (offre.modeTravail === 'HYBRIDE' ? 'Hybride' : 'Sur site') }}</span>
+              </div>
+
+              <div class="offre-card-salaire">{{ formaterSalaire(offre) }}</div>
+            </div>
+
+            <div class="offre-card-side">
+              <span class="statut-chip" [class]="'statut-chip statut-' + statutClass(offre.statut)">
+                <span class="statut-dot" aria-hidden="true"></span>
+                {{ statutLabel(offre.statut) }}
+              </span>
+
+              <span class="offre-card-date">Publiée le {{ ilYA(offre.datePublication) }}</span>
+
+              <span class="offre-card-candidatures">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/></svg>
+                {{ nombreCandidatures(offre) }} candidature{{ nombreCandidatures(offre) > 1 ? 's' : '' }}
+              </span>
+
+              <div class="more-actions">
+                <button
+                  class="icon-action"
+                  type="button"
+                  aria-label="Actions"
+                  title="Actions"
+                  [attr.aria-expanded]="isActionMenuOpen(offre, index)"
+                  (click)="toggleActions(offre, index)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="5" r="1" />
+                    <circle cx="12" cy="12" r="1" />
+                    <circle cx="12" cy="19" r="1" />
+                  </svg>
+                </button>
+
+                <div *ngIf="isActionMenuOpen(offre, index)" class="action-menu">
+                  <button type="button" class="action-menu-item" (click)="voirDetail(offre)">Détails</button>
+                  <a [routerLink]="['/offres', offre.id, 'modifier']">Modifier</a>
+                  <button type="button" (click)="supprimer(offre)">Supprimer</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <footer *ngIf="listeVisible" class="pagination-bar">
+          <p>
+            Affichage de {{ startIndex }} à {{ endIndex }} sur
+            {{ totalItems }} offres
+          </p>
+
+          <div class="pagination-controls">
+            <label>
+              <span>Par page</span>
+              <select
+                name="pageSize"
+                [(ngModel)]="pageSize"
+                (change)="changerPageSize()">
+                <option
+                  *ngFor="let size of pageSizes"
+                  [ngValue]="size">
+                  {{ size }}
+                </option>
+              </select>
+            </label>
+
+            <button
+              type="button"
+              aria-label="Page précédente"
+              [disabled]="page === 1"
+              (click)="changerPage(page - 1)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+
+            <button
+              *ngFor="let pageNumber of pages"
+              type="button"
+              [class.active]="pageNumber === page"
+              [attr.aria-current]="pageNumber === page ? 'page' : null"
+              (click)="changerPage(pageNumber)">
+              {{ pageNumber }}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Page suivante"
+              [disabled]="page === totalPages"
+              (click)="changerPage(page + 1)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </ng-container>
     </div>
 
-    <ng-container *ngIf="!(chargement && offres.length === 0)">
-      <div
-        *ngIf="chargement && offres.length > 0"
-        class="updating-state">
-        Mise à jour des offres...
-      </div>
+    <aside class="offres-sidebar">
+      <div class="side-widget">
+        <h3>Répartition par statut</h3>
 
-      <div
-        *ngIf="!chargement && offresFiltrees.length === 0"
-        class="empty-state">
-        Aucune offre enregistrée.
-      </div>
-
-      <div
-        *ngIf="tableVisible"
-        class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Titre de l'offre</th>
-              <th>Département</th>
-              <th>Lieu</th>
-              <th>Type de contrat</th>
-              <th>Candidatures</th>
-              <th>Statut</th>
-              <th>Publié le</th>
-              <th class="actions-column">Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr
-              *ngFor="let offre of offresAffichees; let index = index; trackBy: trackByOffre">
-              <td>
-                <strong>{{ offre.titre || 'Sans titre' }}</strong>
-              </td>
-              <td>{{ offre.departement || 'Général' }}</td>
-              <td>{{ offre.lieu || 'Non renseigné' }}</td>
-              <td>{{ offre.typeContrat || 'CDI' }}</td>
-              <td>{{ offre.candidatures ?? 0 }}</td>
-              <td>
-                <span
-                  class="status-badge"
-                  [class]="'status-badge status-' + statutClass(offre.statut)">
-                  {{ statutLabel(offre.statut) }}
-                </span>
-              </td>
-              <td>
-                <span *ngIf="offre.datePublication; else noDate">
-                  {{ offre.datePublication | date: 'dd/MM/yyyy' }}
-                </span>
-                <ng-template #noDate>
-                  <span class="muted">Non disponible</span>
-                </ng-template>
-              </td>
-              <td class="actions-column">
-                <div class="more-actions">
-                  <button
-                    class="icon-action"
-                    type="button"
-                    aria-label="Actions"
-                    title="Actions"
-                    [attr.aria-expanded]="isActionMenuOpen(offre, index)"
-                    (click)="toggleActions(offre, index)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="5" r="1" />
-                      <circle cx="12" cy="12" r="1" />
-                      <circle cx="12" cy="19" r="1" />
-                    </svg>
-                  </button>
-
-                  <div
-                    *ngIf="isActionMenuOpen(offre, index)"
-                    class="action-menu">
-                    <a [routerLink]="['/offres', offre.id]">
-                      Détails
-                    </a>
-                    <a [routerLink]="['/offres', offre.id, 'modifier']">
-                      Modifier
-                    </a>
-                    <button
-                      type="button"
-                      (click)="supprimer(offre)">
-                      Supprimer
-                    </button>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <footer
-        *ngIf="tableVisible"
-        class="pagination-bar">
-        <p>
-          Affichage de {{ startIndex }} à {{ endIndex }} sur
-          {{ totalItems }} offres
-        </p>
-
-        <div class="pagination-controls">
-          <label>
-            <span>Par page</span>
-            <select
-              name="pageSize"
-              [(ngModel)]="pageSize"
-              (change)="changerPageSize()">
-              <option
-                *ngFor="let size of pageSizes"
-                [ngValue]="size">
-                {{ size }}
-              </option>
-            </select>
-          </label>
-
-          <button
-            type="button"
-            aria-label="Page précédente"
-            [disabled]="page === 1"
-            (click)="changerPage(page - 1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </button>
-
-          <button
-            *ngFor="let pageNumber of pages"
-            type="button"
-            [class.active]="pageNumber === page"
-            [attr.aria-current]="pageNumber === page ? 'page' : null"
-            (click)="changerPage(pageNumber)">
-            {{ pageNumber }}
-          </button>
-
-          <button
-            type="button"
-            aria-label="Page suivante"
-            [disabled]="page === totalPages"
-            (click)="changerPage(page + 1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </button>
+        <div class="donut-wrap" *ngIf="repartitionStatuts.length > 0">
+          <svg viewBox="0 0 100 100" class="donut-chart">
+            <circle
+              *ngFor="let segment of segmentsDonut"
+              cx="50" cy="50" r="40"
+              fill="none"
+              [attr.stroke]="segment.couleur"
+              stroke-width="16"
+              [attr.stroke-dasharray]="segment.dashLength + ' ' + segment.reste"
+              [attr.stroke-dashoffset]="segment.dashOffset"
+              transform="rotate(-90 50 50)">
+            </circle>
+          </svg>
+          <div class="donut-center">
+            <strong>{{ totalOffres }}</strong>
+            <small>Total</small>
+          </div>
         </div>
-      </footer>
-    </ng-container>
-  </section>
+
+        <ul class="donut-legend">
+          <li *ngFor="let statut of repartitionStatuts">
+            <span class="donut-dot" [style.background]="statut.couleur"></span>
+            {{ statut.nom }}
+            <strong>{{ statut.pourcentage }}% ({{ statut.nombre }})</strong>
+          </li>
+        </ul>
+      </div>
+
+      <div class="side-widget">
+        <h3>Candidatures cette semaine</h3>
+        <div class="courbe-total">
+          <strong>{{ candidaturesCetteSemaine }}</strong>
+          <span
+            class="courbe-variation"
+            [class.negative]="variationCandidaturesSemaine < 0">
+            {{ variationCandidaturesSemaine >= 0 ? '+' : '' }}{{ variationCandidaturesSemaine }}% vs semaine dernière
+          </span>
+        </div>
+
+        <svg viewBox="0 0 260 100" class="courbe-chart" preserveAspectRatio="none">
+          <polygon [attr.points]="courbeAire" class="courbe-aire"></polygon>
+          <polyline [attr.points]="courbePoints" class="courbe-ligne"></polyline>
+          <circle *ngFor="let point of courbeCandidatures" [attr.cx]="point.x" [attr.cy]="point.y" r="3" class="courbe-point"></circle>
+        </svg>
+
+        <div class="courbe-labels">
+          <span *ngFor="let point of courbeCandidatures">{{ point.label }}</span>
+        </div>
+      </div>
+
+      <div class="side-widget">
+        <h3>Top départements</h3>
+
+        <ul class="departements-list">
+          <li *ngFor="let departement of topDepartements">
+            <div class="departement-row">
+              <span>{{ departement.nom }}</span>
+              <strong>{{ departement.pourcentage }}%</strong>
+            </div>
+            <div class="departement-bar">
+              <div class="departement-bar-fill" [style.width.%]="departement.pourcentage" [style.background]="departement.couleur"></div>
+            </div>
+            <small>{{ departement.nombre }} offre{{ departement.nombre > 1 ? 's' : '' }}</small>
+          </li>
+        </ul>
+
+        <p class="empty-message small" *ngIf="topDepartements.length === 0">Aucune offre pour le moment.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!--
+    Panneau latéral (Admin > Paramètres > Préférences > Ouverture des
+    détails = "Drawer"). N'affiche que des données déjà chargées par cette
+    liste — aucune donnée inventée. "Voir la page complète" mène à la vraie
+    page de détail (/offres/:id).
+  -->
+  <div
+    class="offre-drawer-overlay"
+    *ngIf="offreDrawerOuverte"
+    (click)="fermerDrawer()">
+    <aside
+      class="offre-drawer"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="offreSelectionnee?.titre || 'Détail de l’offre'"
+      (click)="$event.stopPropagation()">
+      <ng-container *ngIf="offreSelectionnee as offre">
+        <header class="offre-drawer-header">
+          <div>
+            <span class="statut-chip" [class]="'statut-chip statut-' + statutClass(offre.statut)">
+              <span class="statut-dot" aria-hidden="true"></span>
+              {{ statutLabel(offre.statut) }}
+            </span>
+            <h2>{{ offre.titre || 'Sans titre' }}</h2>
+            <p>{{ offre.entreprise || 'Entreprise non précisée' }}</p>
+          </div>
+          <button type="button" class="offre-drawer-close" aria-label="Fermer" (click)="fermerDrawer()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </button>
+        </header>
+
+        <div class="offre-drawer-body">
+          <div class="offre-drawer-meta">
+            <span>📍 {{ offre.lieu || 'Lieu non précisé' }}</span>
+            <span *ngIf="offre.typeContrat">{{ offre.typeContrat }}</span>
+            <span *ngIf="offre.modeTravail">{{ offre.modeTravail === 'REMOTE' ? 'Télétravail' : (offre.modeTravail === 'HYBRIDE' ? 'Hybride' : 'Sur site') }}</span>
+          </div>
+
+          <p class="offre-drawer-salaire">{{ formaterSalaire(offre) }}</p>
+
+          <p class="offre-drawer-description">{{ offre.description || 'Aucune description fournie.' }}</p>
+
+          <div class="offre-drawer-stats">
+            <span>Publiée le {{ ilYA(offre.datePublication) }}</span>
+            <span>{{ candidaturesPourOffre(offre).length }} candidature{{ candidaturesPourOffre(offre).length > 1 ? 's' : '' }}</span>
+          </div>
+        </div>
+
+        <footer class="offre-drawer-footer">
+          <a class="pagination-button" [routerLink]="['/offres', offre.id, 'modifier']" (click)="fermerDrawer()">Modifier</a>
+          <a class="btn-gradient" [routerLink]="['/offres', offre.id]" (click)="fermerDrawer()">Voir la page complète</a>
+        </footer>
+      </ng-container>
+    </aside>
+  </div>
 </section>

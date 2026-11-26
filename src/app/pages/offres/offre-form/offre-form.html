@@ -1,178 +1,467 @@
-<div class="page-header">
-
+<div class="wizard-header">
   <div>
-    <h1>
-      {{
-        modeModification
-          ? "Modifier l'offre"
-          : 'Ajouter une offre'
-      }}
-    </h1>
-
-    <p>
-      Renseignez les informations de l'offre.
-    </p>
+    <h1>{{ modeModification ? "Modifier l'offre" : "Nouvelle offre d'emploi" }}</h1>
+    <p>{{ modeModification ? "Mettez à jour les informations de l'offre" : "Créez une offre attractive et trouvez le meilleur talent" }}</p>
   </div>
 
-  <a
-    routerLink="/offres"
-    class="btn btn-outline-secondary">
-    Retour
-  </a>
-
+  <a routerLink="/offres" class="btn-annuler">Annuler</a>
 </div>
 
-<div
-  *ngIf="message"
-  class="alert alert-danger">
-  {{ message }}
+<div *ngIf="message" class="wizard-alert">{{ message }}</div>
+
+<div *ngIf="chargement" class="wizard-loading">
+  <span class="spinner" aria-hidden="true"></span>
+  <p>Chargement de l'offre...</p>
 </div>
 
-<div
-  *ngIf="chargement"
-  class="text-center py-5">
+<ng-container *ngIf="!chargement">
 
-  <div
-    class="spinner-border"
-    role="status">
+  <nav class="stepper" aria-label="Étapes de création de l'offre">
+    <ng-container *ngFor="let etape of etapes; let last = last">
+      <button
+        type="button"
+        class="stepper-item"
+        [class.active]="etapeActive === etape.numero"
+        [class.done]="etapeActive > etape.numero"
+        (click)="allerEtape(etape.numero)">
+        <span class="stepper-dot">{{ etapeActive > etape.numero ? '✓' : etape.numero }}</span>
+        <span class="stepper-label">{{ etape.titre }}</span>
+      </button>
+      <span class="stepper-sep" *ngIf="!last" aria-hidden="true"></span>
+    </ng-container>
+  </nav>
+
+  <div class="wizard-layout">
+    <form class="wizard-form" (ngSubmit)="$event.preventDefault()">
+
+      <!-- Étape 1 : Entreprise -->
+      <ng-container *ngIf="etapeActive === 1">
+        <section class="wizard-card">
+          <h2>Informations sur l'entreprise</h2>
+
+          <div class="logo-row">
+            <div>
+              <span class="field-label">Logo de l'entreprise</span>
+              <label
+                class="logo-dropzone"
+                (drop)="surDepotLogo($event)"
+                (dragover)="$event.preventDefault()">
+                <input type="file" accept="image/png,image/jpeg,image/webp" (change)="surSelectionLogo($event)" hidden>
+                <span class="logo-dropzone-icon" aria-hidden="true">☁️</span>
+                <strong>Cliquez pour uploader</strong>
+                <span>ou glissez-déposez</span>
+                <small>PNG, JPG ou WEBP (max. 2Mo)</small>
+              </label>
+              <p class="field-hint">Conseil : Utilisez un logo carré pour un meilleur rendu</p>
+              <p class="field-error" *ngIf="logoErreur">{{ logoErreur }}</p>
+            </div>
+
+            <div class="logo-preview" *ngIf="logoAffiche() as logo">
+              <img [src]="logo" alt="Logo de l'entreprise">
+              <button type="button" class="logo-remove" (click)="supprimerLogo()" aria-label="Supprimer le logo">✕</button>
+            </div>
+
+            <div class="logo-preview logo-preview-loading" *ngIf="logoEnCours">
+              <span class="spinner small" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Nom de l'entreprise *</span>
+              <input type="text" name="entrepriseNom" [(ngModel)]="offre.entrepriseInfo!.nom" required placeholder="TechSolutions">
+            </label>
+
+            <label class="field">
+              <span>Site web</span>
+              <input type="text" name="entrepriseSite" [(ngModel)]="offre.entrepriseInfo!.siteWeb" placeholder="https://exemple.com">
+            </label>
+
+            <label class="field">
+              <span>Secteur d'activité</span>
+              <select name="entrepriseSecteur" [(ngModel)]="offre.entrepriseInfo!.secteur">
+                <option [ngValue]="null">Sélectionner...</option>
+                <option *ngFor="let secteur of secteurs" [ngValue]="secteur">{{ secteur }}</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Taille de l'entreprise</span>
+              <select name="entrepriseTaille" [(ngModel)]="offre.entrepriseInfo!.taille">
+                <option [ngValue]="null">Sélectionner...</option>
+                <option *ngFor="let taille of tailles" [ngValue]="taille">{{ taille }}</option>
+              </select>
+            </label>
+
+            <label class="field field-full">
+              <span>Localisation de l'entreprise</span>
+              <input type="text" name="entrepriseLocalisation" [(ngModel)]="offre.entrepriseInfo!.localisation" placeholder="Tunis, Tunisie">
+            </label>
+
+            <label class="field field-full">
+              <span>À propos de l'entreprise</span>
+              <textarea
+                name="entrepriseDescription"
+                rows="3"
+                maxlength="500"
+                [(ngModel)]="offre.entrepriseInfo!.description"
+                placeholder="Décrivez votre entreprise en quelques lignes...">
+              </textarea>
+              <small class="char-count">{{ (offre.entrepriseInfo!.description ?? '').length }}/500</small>
+            </label>
+          </div>
+        </section>
+
+        <section class="wizard-card">
+          <h2>Contact recruteur</h2>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Nom du contact</span>
+              <input type="text" name="contactNom" [(ngModel)]="offre.entrepriseInfo!.contactNom" placeholder="Rahma Mnif">
+            </label>
+
+            <label class="field">
+              <span>Email professionnel</span>
+              <input type="email" name="contactEmail" [(ngModel)]="offre.entrepriseInfo!.contactEmail" placeholder="rahma&#64;entreprise.tn">
+            </label>
+
+            <label class="field">
+              <span>Téléphone</span>
+              <input type="tel" name="contactTelephone" [(ngModel)]="offre.entrepriseInfo!.contactTelephone" placeholder="+216 98 765 432">
+            </label>
+
+            <label class="field">
+              <span>Poste du contact</span>
+              <input type="text" name="contactPoste" [(ngModel)]="offre.entrepriseInfo!.contactPoste" placeholder="Responsable Recrutement">
+            </label>
+          </div>
+        </section>
+      </ng-container>
+
+      <!-- Étape 2 : Informations -->
+      <ng-container *ngIf="etapeActive === 2">
+        <section class="wizard-card">
+          <h2>Informations sur le poste</h2>
+
+          <div class="field-grid">
+            <label class="field field-full">
+              <span>Titre du poste *</span>
+              <input type="text" name="titre" [(ngModel)]="offre.titre" required placeholder="Développeur Java Spring Boot">
+            </label>
+
+            <label class="field">
+              <span>Lieu *</span>
+              <input type="text" name="lieu" [(ngModel)]="offre.lieu" required placeholder="Tunis, Tunisie">
+            </label>
+
+            <label class="field">
+              <span>Type de contrat</span>
+              <select name="typeContrat" [(ngModel)]="offre.typeContrat">
+                <option *ngFor="let contrat of typesContrat" [ngValue]="contrat">{{ contrat }}</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Mode de travail</span>
+              <select name="modeTravail" [(ngModel)]="offre.modeTravail">
+                <option [ngValue]="'SUR_SITE'">Sur site</option>
+                <option [ngValue]="'HYBRIDE'">Hybride</option>
+                <option [ngValue]="'REMOTE'">Télétravail</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Salaire minimum (TND/an)</span>
+              <input type="number" name="salaireMin" [(ngModel)]="offre.salaireMin" placeholder="30000">
+            </label>
+
+            <label class="field">
+              <span>Salaire maximum (TND/an)</span>
+              <input type="number" name="salaireMax" [(ngModel)]="offre.salaireMax" placeholder="42000">
+            </label>
+
+            <label class="field">
+              <span>Niveau d'expérience</span>
+              <select name="niveauExperience" [(ngModel)]="offre.niveauExperience">
+                <option [ngValue]="null">Sélectionner...</option>
+                <option *ngFor="let niveau of niveauxExperience" [ngValue]="niveau">{{ niveau }}</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Années d'expérience minimum</span>
+              <input type="number" min="0" name="experienceMinAnnees" [(ngModel)]="offre.experienceMinAnnees" placeholder="2">
+            </label>
+
+            <label class="field">
+              <span>Niveau d'études</span>
+              <select name="niveauEtudes" [(ngModel)]="offre.niveauEtudes">
+                <option [ngValue]="null">Sélectionner...</option>
+                <option *ngFor="let niveau of niveauxEtudes" [ngValue]="niveau">{{ niveau }}</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Date d'expiration</span>
+              <input type="date" name="dateExpiration" [(ngModel)]="offre.dateExpiration">
+            </label>
+          </div>
+        </section>
+      </ng-container>
+
+      <!-- Étape 3 : Description -->
+      <ng-container *ngIf="etapeActive === 3">
+        <section class="wizard-card">
+          <h2>Description du poste</h2>
+
+          <label class="field field-full">
+            <span>Description</span>
+            <textarea name="description" rows="5" [(ngModel)]="offre.description" placeholder="Décrivez le poste, le contexte, l'équipe..."></textarea>
+          </label>
+        </section>
+
+        <section class="wizard-card">
+          <h2>Vos missions</h2>
+
+          <div class="tag-input-row">
+            <input type="text" [(ngModel)]="nouvelleMission" name="nouvelleMission" (keyup.enter)="ajouterMission()" placeholder="Ajouter une mission et appuyer sur Entrée">
+            <button type="button" class="btn-ajouter" (click)="ajouterMission()">Ajouter</button>
+          </div>
+
+          <ul class="chip-list">
+            <li *ngFor="let mission of offre.responsabilites; let i = index">
+              {{ mission }}
+              <button type="button" (click)="retirerMission(i)" aria-label="Retirer">✕</button>
+            </li>
+          </ul>
+        </section>
+
+        <section class="wizard-card">
+          <h2>Profil recherché</h2>
+
+          <div class="tag-input-row">
+            <input type="text" [(ngModel)]="nouveauPrerequis" name="nouveauPrerequis" (keyup.enter)="ajouterPrerequis()" placeholder="Ajouter un prérequis et appuyer sur Entrée">
+            <button type="button" class="btn-ajouter" (click)="ajouterPrerequis()">Ajouter</button>
+          </div>
+
+          <ul class="chip-list">
+            <li *ngFor="let prerequis of offre.prerequis; let i = index">
+              {{ prerequis }}
+              <button type="button" (click)="retirerPrerequis(i)" aria-label="Retirer">✕</button>
+            </li>
+          </ul>
+        </section>
+      </ng-container>
+
+      <!-- Étape 4 : Compétences -->
+      <ng-container *ngIf="etapeActive === 4">
+        <section class="wizard-card">
+          <h2>Compétences obligatoires</h2>
+
+          <div class="tag-input-row">
+            <input type="text" [(ngModel)]="nouvelleCompetenceObligatoire" name="nouvelleCompetenceObligatoire" (keyup.enter)="ajouterCompetenceObligatoire()" placeholder="Ex : Java, Spring Boot...">
+            <button type="button" class="btn-ajouter" (click)="ajouterCompetenceObligatoire()">Ajouter</button>
+          </div>
+
+          <div class="tags-wrap">
+            <span class="tag tag-obligatoire" *ngFor="let competence of offre.competencesObligatoires; let i = index">
+              {{ competence }}
+              <button type="button" (click)="retirerCompetenceObligatoire(i)" aria-label="Retirer">✕</button>
+            </span>
+          </div>
+        </section>
+
+        <section class="wizard-card">
+          <h2>Compétences appréciées</h2>
+
+          <div class="tag-input-row">
+            <input type="text" [(ngModel)]="nouvelleCompetenceSouhaitee" name="nouvelleCompetenceSouhaitee" (keyup.enter)="ajouterCompetenceSouhaitee()" placeholder="Ex : Docker, AWS...">
+            <button type="button" class="btn-ajouter" (click)="ajouterCompetenceSouhaitee()">Ajouter</button>
+          </div>
+
+          <div class="tags-wrap">
+            <span class="tag" *ngFor="let competence of offre.competencesSouhaitees; let i = index">
+              {{ competence }}
+              <button type="button" (click)="retirerCompetenceSouhaitee(i)" aria-label="Retirer">✕</button>
+            </span>
+          </div>
+        </section>
+
+        <section class="wizard-card">
+          <h2>Langues requises</h2>
+
+          <div class="langue-input-row">
+            <input type="text" [(ngModel)]="nouvelleLangue" name="nouvelleLangue" placeholder="Ex : Anglais">
+            <select [(ngModel)]="nouveauNiveauLangue" name="nouveauNiveauLangue">
+              <option *ngFor="let niveau of niveauxLangue" [ngValue]="niveau">{{ niveau }}</option>
+            </select>
+            <button type="button" class="btn-ajouter" (click)="ajouterLangue()">Ajouter</button>
+          </div>
+
+          <ul class="chip-list">
+            <li *ngFor="let langue of offre.languesRequises; let i = index">
+              {{ langue.langue }} — {{ langue.niveauMin }}
+              <button type="button" (click)="retirerLangue(i)" aria-label="Retirer">✕</button>
+            </li>
+          </ul>
+        </section>
+      </ng-container>
+
+      <!-- Étape 5 : Conditions -->
+      <ng-container *ngIf="etapeActive === 5">
+        <section class="wizard-card">
+          <h2>Ce que l'entreprise propose</h2>
+
+          <div class="suggestions-wrap">
+            <button
+              type="button"
+              class="suggestion-chip"
+              *ngFor="let avantage of avantagesSuggeres"
+              [class.active]="avantageActif(avantage)"
+              (click)="toggleAvantageSuggere(avantage)">
+              {{ avantageActif(avantage) ? '✓ ' : '+ ' }}{{ avantage }}
+            </button>
+          </div>
+
+          <div class="tag-input-row">
+            <input type="text" [(ngModel)]="nouvelAvantage" name="nouvelAvantage" (keyup.enter)="ajouterAvantage()" placeholder="Ajouter un avantage personnalisé">
+            <button type="button" class="btn-ajouter" (click)="ajouterAvantage()">Ajouter</button>
+          </div>
+
+          <ul class="chip-list">
+            <li *ngFor="let avantage of offre.avantages; let i = index">
+              {{ avantage }}
+              <button type="button" (click)="retirerAvantage(i)" aria-label="Retirer">✕</button>
+            </li>
+          </ul>
+        </section>
+
+        <section class="wizard-card">
+          <h2>Référence de l'offre</h2>
+          <label class="field field-full">
+            <span>Référence (optionnel, générée automatiquement si vide)</span>
+            <input type="text" name="reference" [(ngModel)]="offre.reference" placeholder="JOB-2026-003">
+          </label>
+        </section>
+      </ng-container>
+
+      <!-- Étape 6 : Aperçu -->
+      <ng-container *ngIf="etapeActive === 6">
+        <section class="wizard-card">
+          <h2>Aperçu de l'offre</h2>
+
+          <dl class="recap-list">
+            <div><dt>Titre du poste</dt><dd>{{ offre.titre || 'Non défini' }}</dd></div>
+            <div><dt>Entreprise</dt><dd>{{ offre.entrepriseInfo?.nom || 'Non défini' }}</dd></div>
+            <div><dt>Lieu</dt><dd>{{ offre.lieu || 'Non défini' }}</dd></div>
+            <div><dt>Type de contrat</dt><dd>{{ offre.typeContrat || 'Non défini' }}</dd></div>
+            <div><dt>Salaire</dt><dd>{{ formaterSalairePreview() }}</dd></div>
+          </dl>
+
+          <div class="recap-block" *ngIf="offre.description">
+            <h3>Description</h3>
+            <p>{{ offre.description }}</p>
+          </div>
+
+          <div class="recap-block" *ngIf="offre.responsabilites?.length">
+            <h3>Missions</h3>
+            <ul><li *ngFor="let mission of offre.responsabilites">{{ mission }}</li></ul>
+          </div>
+
+          <div class="recap-block" *ngIf="offre.prerequis?.length">
+            <h3>Profil recherché</h3>
+            <ul><li *ngFor="let prerequis of offre.prerequis">{{ prerequis }}</li></ul>
+          </div>
+
+          <div class="recap-block" *ngIf="offre.competencesObligatoires?.length || offre.competencesSouhaitees?.length">
+            <h3>Compétences</h3>
+            <div class="tags-wrap">
+              <span class="tag tag-obligatoire" *ngFor="let competence of offre.competencesObligatoires">{{ competence }}</span>
+              <span class="tag" *ngFor="let competence of offre.competencesSouhaitees">{{ competence }}</span>
+            </div>
+          </div>
+
+          <div class="recap-block" *ngIf="offre.avantages?.length">
+            <h3>Avantages</h3>
+            <div class="tags-wrap">
+              <span class="tag" *ngFor="let avantage of offre.avantages">{{ avantage }}</span>
+            </div>
+          </div>
+        </section>
+      </ng-container>
+    </form>
+
+    <aside class="wizard-preview">
+      <h2>Aperçu de l'offre</h2>
+
+      <div class="preview-entreprise">
+        <span class="preview-logo" aria-hidden="true">
+          <img *ngIf="logoAffiche() as logo" [src]="logo" alt="">
+          <span *ngIf="!logoAffiche()">{{ (offre.entrepriseInfo?.nom || '?').charAt(0).toUpperCase() }}</span>
+        </span>
+
+        <strong>{{ offre.entrepriseInfo?.nom || 'Nom de l\'entreprise' }}</strong>
+
+        <span class="preview-meta">
+          <ng-container *ngIf="offre.entrepriseInfo?.localisation">{{ offre.entrepriseInfo?.localisation }}</ng-container>
+          <ng-container *ngIf="offre.entrepriseInfo?.taille"> · {{ offre.entrepriseInfo?.taille }}</ng-container>
+        </span>
+
+        <span class="preview-secteur" *ngIf="offre.entrepriseInfo?.secteur">{{ offre.entrepriseInfo?.secteur }}</span>
+      </div>
+
+      <ul class="preview-fields">
+        <li>
+          <span class="preview-field-icon" aria-hidden="true">💼</span>
+          <div><small>Titre du poste</small><strong>{{ offre.titre || 'Non défini' }}</strong></div>
+        </li>
+        <li>
+          <span class="preview-field-icon" aria-hidden="true">📍</span>
+          <div><small>Lieu</small><strong>{{ offre.lieu || 'Non défini' }}</strong></div>
+        </li>
+        <li>
+          <span class="preview-field-icon" aria-hidden="true">📄</span>
+          <div><small>Type de contrat</small><strong>{{ offre.typeContrat || 'Non défini' }}</strong></div>
+        </li>
+        <li>
+          <span class="preview-field-icon" aria-hidden="true">💰</span>
+          <div><small>Salaire</small><strong>{{ formaterSalairePreview() }}</strong></div>
+        </li>
+      </ul>
+
+      <div class="preview-apropos" *ngIf="offre.entrepriseInfo?.description">
+        <h3>À propos de l'entreprise</h3>
+        <p>{{ offre.entrepriseInfo?.description }}</p>
+      </div>
+
+      <button type="button" class="preview-link" (click)="allerEtape(6)">
+        Prévisualiser l'offre complète ↗
+      </button>
+    </aside>
   </div>
 
-  <p class="mt-2">
-    Chargement de l'offre...
-  </p>
-
-</div>
-
-<form
-  *ngIf="!chargement"
-  class="card shadow-sm"
-  (ngSubmit)="enregistrer()">
-
-  <div class="card-body">
-
-    <div class="row g-3">
-
-      <div class="col-md-6">
-
-        <label
-          for="titre"
-          class="form-label">
-          Titre
-        </label>
-
-        <input
-          id="titre"
-          class="form-control"
-          type="text"
-          name="titre"
-          [(ngModel)]="offre.titre"
-          required>
-
-      </div>
-
-      <div class="col-md-6">
-
-        <label
-          for="entreprise"
-          class="form-label">
-          Entreprise
-        </label>
-
-        <input
-          id="entreprise"
-          class="form-control"
-          type="text"
-          name="entreprise"
-          [(ngModel)]="offre.entreprise"
-          required>
-
-      </div>
-
-      <div class="col-md-6">
-
-        <label
-          for="lieu"
-          class="form-label">
-          Lieu
-        </label>
-
-        <input
-          id="lieu"
-          class="form-control"
-          type="text"
-          name="lieu"
-          [(ngModel)]="offre.lieu"
-          required>
-
-      </div>
-
-      <div class="col-md-6">
-
-        <label
-          for="salaire"
-          class="form-label">
-          Salaire
-        </label>
-
-        <input
-          id="salaire"
-          class="form-control"
-          type="text"
-          name="salaire"
-          [(ngModel)]="offre.salaire"
-          required>
-
-      </div>
-
-      <div class="col-12">
-
-        <label
-          for="description"
-          class="form-label">
-          Description
-        </label>
-
-        <textarea
-          id="description"
-          class="form-control"
-          name="description"
-          rows="6"
-          [(ngModel)]="offre.description"
-          required>
-        </textarea>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <div class="card-footer bg-white">
-
-    <button
-      class="btn btn-primary"
-      type="submit"
-      [disabled]="enregistrement">
-
-      <span
-        *ngIf="enregistrement"
-        class="spinner-border spinner-border-sm me-2">
-      </span>
-
-      {{
-        modeModification
-          ? 'Enregistrer les modifications'
-          : "Ajouter l'offre"
-      }}
-
+  <footer class="wizard-footer">
+    <button type="button" class="btn-precedent" *ngIf="etapeActive > 1" (click)="etapePrecedente()">
+      ← Précédent
     </button>
 
-    <a
-      routerLink="/offres"
-      class="btn btn-outline-secondary ms-2">
-      Annuler
-    </a>
+    <div class="wizard-footer-right">
+      <button type="button" class="btn-annuler" routerLink="/offres">Annuler</button>
 
-  </div>
+      <button type="button" class="btn-suivant" *ngIf="etapeActive < etapes.length" (click)="etapeSuivante()">
+        Suivant →
+      </button>
 
-</form>
+      <ng-container *ngIf="etapeActive === etapes.length">
+        <button type="button" class="btn-brouillon" [disabled]="enregistrement" (click)="enregistrerBrouillon()">
+          Enregistrer comme brouillon
+        </button>
+        <button type="button" class="btn-publier" [disabled]="enregistrement" (click)="publier()">
+          <span *ngIf="enregistrement" class="spinner small" aria-hidden="true"></span>
+          {{ modeModification ? 'Enregistrer les modifications' : "Publier l'offre" }}
+        </button>
+      </ng-container>
+    </div>
+  </footer>
+</ng-container>

@@ -1,0 +1,131 @@
+<app-page-header
+  title="Tableau de bord"
+  subtitle="Vue d'ensemble de votre activité sur la plateforme">
+</app-page-header>
+
+<app-loading-spinner *ngIf="chargement" label="Chargement de votre tableau de bord..."></app-loading-spinner>
+
+<div *ngIf="!chargement && erreur" class="state-message">
+  Impossible de charger votre tableau de bord pour le moment.
+  <button type="button" class="btn btn-outline-primary btn-sm" (click)="charger()">Réessayer</button>
+</div>
+
+<ng-container *ngIf="!chargement && !erreur && data">
+  <div class="stats-grid">
+    <app-stat-card
+      label="Candidatures en cours"
+      [value]="data.kpis.candidaturesEnCours.toString()"
+      icon="clipboard-check"
+      tone="primary">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Alertes actives"
+      [value]="data.alertesActives.toString()"
+      icon="badge"
+      tone="warning">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Signalements en cours"
+      [value]="data.signalementsEnCours.toString()"
+      icon="x-circle"
+      tone="danger">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Offres disponibles"
+      [value]="data.offresDisponibles.toString()"
+      icon="briefcase"
+      tone="info">
+    </app-stat-card>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="chart-card">
+      <h2>Répartition de vos candidatures</h2>
+
+      <app-empty-state
+        *ngIf="donutTotal === 0"
+        title="Aucune candidature"
+        description="Envoyez votre première candidature pour voir la répartition ici.">
+      </app-empty-state>
+
+      <div class="donut-wrapper" *ngIf="donutTotal > 0">
+        <svg viewBox="0 0 160 160" class="donut-chart">
+          <circle cx="80" cy="80" [attr.r]="donutRayon" class="donut-track"></circle>
+          <circle
+            *ngFor="let segment of donutSegments; trackBy: trackByCle"
+            cx="80" cy="80"
+            [attr.r]="donutRayon"
+            class="donut-segment"
+            [style.stroke]="segment.couleur"
+            [style.strokeDasharray]="segment.dashArray"
+            [style.strokeDashoffset]="segment.dashOffset">
+          </circle>
+        </svg>
+        <div class="donut-center">
+          <strong>{{ donutTotal }}</strong>
+          <span>candidature{{ donutTotal > 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+
+      <ul class="donut-legend" *ngIf="donutTotal > 0">
+        <li *ngFor="let segment of donutSegments; trackBy: trackByCle">
+          <span class="legend-dot" [style.background]="segment.couleur"></span>
+          <span class="legend-label">{{ segment.libelle }}</span>
+          <span class="legend-valeur">{{ segment.valeur }} ({{ segment.pourcentage }}%)</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="chart-card activite-card">
+      <h2>Activité récente</h2>
+
+      <app-empty-state
+        *ngIf="!data.activiteRecente.length"
+        title="Aucune activité récente"
+        description="Vos candidatures, alertes et signalements récents apparaîtront ici.">
+      </app-empty-state>
+
+      <ul class="activite-list" *ngIf="data.activiteRecente.length">
+        <li *ngFor="let activite of data.activiteRecente; trackBy: trackByActivite">
+          <span class="activite-icone" aria-hidden="true">{{ iconeActivite(activite.type) }}</span>
+          <div class="activite-contenu">
+            <p>{{ activite.texte }}</p>
+            <span class="activite-date">{{ dateRelative(activite.dateIso) }}</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="liens-rapides">
+    <a routerLink="/candidat/alertes" class="lien-rapide-card">
+      <span class="lien-rapide-icone" aria-hidden="true">🔔</span>
+      <div>
+        <strong>Vos alertes emploi</strong>
+        <p>{{ data.alertesActives }} alerte{{ data.alertesActives > 1 ? 's' : '' }} active{{ data.alertesActives > 1 ? 's' : '' }}</p>
+      </div>
+      <span class="lien-rapide-fleche" aria-hidden="true">→</span>
+    </a>
+
+    <a routerLink="/candidat/signaler-probleme" class="lien-rapide-card">
+      <span class="lien-rapide-icone" aria-hidden="true">🚩</span>
+      <div>
+        <strong>Vos signalements</strong>
+        <p>{{ data.signalementsEnCours }} en cours de traitement</p>
+      </div>
+      <span class="lien-rapide-fleche" aria-hidden="true">→</span>
+    </a>
+
+    <a routerLink="/candidat/offres" class="lien-rapide-card">
+      <span class="lien-rapide-icone" aria-hidden="true">💼</span>
+      <div>
+        <strong>Offres disponibles</strong>
+        <p>{{ data.offresDisponibles }} offre{{ data.offresDisponibles > 1 ? 's' : '' }} active{{ data.offresDisponibles > 1 ? 's' : '' }}</p>
+      </div>
+      <span class="lien-rapide-fleche" aria-hidden="true">→</span>
+    </a>
+  </div>
+</ng-container>

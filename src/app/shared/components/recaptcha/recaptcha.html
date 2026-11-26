@@ -1,0 +1,29 @@
+<div class="recaptcha-wrapper">
+  <ng-container *ngIf="siteKeyConfigured; else devMode">
+    <div #widgetContainer class="recaptcha-widget"></div>
+    <p *ngIf="chargementEchoue" class="recaptcha-error" role="alert">
+      Impossible de charger la verification reCAPTCHA. Verifiez votre connexion puis reessayez.
+    </p>
+  </ng-container>
+
+  <ng-template #devMode>
+    <div class="captcha-box" [class.valid]="devModeValide">
+      <label class="captcha-check" for="recaptcha-dev-checkbox">
+        <input
+          id="recaptcha-dev-checkbox"
+          type="checkbox"
+          [checked]="devModeValide"
+          (change)="basculerModeDeveloppement($any($event.target).checked)">
+        <span aria-hidden="true"></span>
+        <strong>Je ne suis pas un robot</strong>
+      </label>
+      <div class="captcha-brand" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.9 4" /><path d="M4 12A8 8 0 0 1 18.9 8" /><path d="M18 3v5h-5" /><path d="M6 21v-5h5" /></svg>
+        <small>reCAPTCHA</small>
+      </div>
+    </div>
+    <p class="recaptcha-dev-note">
+      Mode developpement : configurez une cle reCAPTCHA (<code>recaptchaSiteKey</code>) pour activer la verification reelle.
+    </p>
+  </ng-template>
+</div>

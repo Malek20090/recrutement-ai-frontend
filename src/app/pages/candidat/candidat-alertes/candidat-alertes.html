@@ -1,0 +1,139 @@
+<app-page-header
+  title="Alertes emploi"
+  subtitle="Soyez notifié dès qu'une offre correspond à vos critères">
+</app-page-header>
+
+<div class="stats-grid">
+  <app-stat-card
+    label="Total alertes"
+    [value]="totalAlertes.toString()"
+    icon="clipboard-check"
+    tone="primary">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Immédiates"
+    [value]="alertesImmediates.toString()"
+    icon="sparkles"
+    tone="warning">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Programmées"
+    [value]="alertesProgrammees.toString()"
+    icon="calendar"
+    tone="info">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Télétravail"
+    [value]="alertesTeletravail.toString()"
+    icon="badge"
+    tone="success">
+  </app-stat-card>
+</div>
+
+<div *ngIf="erreur" class="state-message">{{ erreur }}</div>
+
+<div *ngIf="chargement" class="loading-state">
+  <span class="spinner" aria-hidden="true"></span>
+  <p>Chargement de vos alertes...</p>
+</div>
+
+<ng-container *ngIf="!chargement">
+  <section class="alertes-toolbar">
+    <div>
+      <h2>Vos alertes</h2>
+      <p>{{ totalAlertes }} alerte{{ totalAlertes > 1 ? 's' : '' }} enregistrée{{ totalAlertes > 1 ? 's' : '' }}</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="basculerFormulaire()">
+      <svg *ngIf="!formulaireOuvert" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </svg>
+      <span>{{ formulaireOuvert ? 'Fermer' : 'Nouvelle alerte' }}</span>
+    </button>
+  </section>
+
+  <section class="alerte-form-card" *ngIf="formulaireOuvert">
+    <div class="alerte-form-grid">
+      <label>
+        Métier
+        <input type="text" [(ngModel)]="alerteForm.motCle" name="motCle" placeholder="Ex : Développeur Java">
+      </label>
+      <label>
+        Localisation
+        <input type="text" [(ngModel)]="alerteForm.localisation" name="localisation" placeholder="Ex : Tunis">
+      </label>
+      <label>
+        Type de contrat
+        <input type="text" [(ngModel)]="alerteForm.typeContrat" name="typeContrat" placeholder="Ex : CDI">
+      </label>
+      <label class="alerte-checkbox">
+        <input type="checkbox" [(ngModel)]="alerteForm.teletravail" name="teletravail">
+        Télétravail uniquement
+      </label>
+    </div>
+
+    <div class="alerte-frequence">
+      <span>Fréquence de notification</span>
+      <div class="frequence-options">
+        <button type="button" [class.active]="alerteForm.frequence === 'IMMEDIATE'" (click)="definirFrequence('IMMEDIATE')">Immédiatement</button>
+        <button type="button" [class.active]="alerteForm.frequence === 'QUOTIDIENNE'" (click)="definirFrequence('QUOTIDIENNE')">Quotidienne</button>
+        <button type="button" [class.active]="alerteForm.frequence === 'HEBDOMADAIRE'" (click)="definirFrequence('HEBDOMADAIRE')">Hebdomadaire</button>
+      </div>
+    </div>
+
+    <div class="alerte-form-actions">
+      <button type="button" class="btn btn-outline-primary" (click)="basculerFormulaire()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="envoiEnCours" (click)="creerAlerte()">
+        {{ envoiEnCours ? 'Création…' : "Créer l'alerte" }}
+      </button>
+    </div>
+  </section>
+
+  <app-empty-state
+    *ngIf="alertes.length === 0"
+    title="Aucune alerte configurée"
+    description="Créez une alerte pour être notifié dès qu'une offre correspond à vos critères.">
+  </app-empty-state>
+
+  <div class="alertes-list" *ngIf="alertes.length > 0">
+    <article class="alerte-card" *ngFor="let alerte of alertes; trackBy: trackByAlerte">
+      <span class="alerte-icon" aria-hidden="true">🔔</span>
+
+      <div class="alerte-main">
+        <h3>{{ resumeAlerte(alerte) }}</h3>
+
+        <div class="alerte-chips">
+          <span class="chip" *ngIf="alerte.motCle">🔎 {{ alerte.motCle }}</span>
+          <span class="chip" *ngIf="alerte.localisation">📍 {{ alerte.localisation }}</span>
+          <span class="chip" *ngIf="alerte.typeContrat">🧾 {{ alerte.typeContrat }}</span>
+          <span class="chip" *ngIf="alerte.teletravail">🏠 Télétravail</span>
+        </div>
+
+        <p class="alerte-meta">Créée le {{ dateFormatee(alerte.dateCreation) }}</p>
+      </div>
+
+      <div class="alerte-side">
+        <span class="frequence-badge" [class]="'frequence-badge frequence-' + frequenceClass(alerte.frequence)">
+          {{ frequenceLabel(alerte.frequence) }}
+        </span>
+
+        <button type="button" class="btn-supprimer" (click)="demanderSuppression(alerte)">
+          Supprimer
+        </button>
+      </div>
+    </article>
+  </div>
+</ng-container>
+
+<app-confirmation-modal
+  [open]="alerteASupprimer !== null"
+  title="Supprimer l'alerte"
+  [message]="messageConfirmationSuppression"
+  confirmLabel="Supprimer"
+  cancelLabel="Annuler"
+  (confirmed)="confirmerSuppression()"
+  (cancelled)="annulerSuppression()">
+</app-confirmation-modal>

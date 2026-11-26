@@ -1,71 +1,764 @@
-<div class="page-header">
-  <div>
-    <h1>Paramètres</h1>
-
-    <p>
-      Configurez votre espace de recrutement.
-    </p>
-  </div>
-
-  <a
-    routerLink="/dashboard"
-    class="btn btn-outline-secondary">
-    Retour au dashboard
-  </a>
-</div>
-
-<section class="settings-section">
-  <div class="section-heading">
-    <div>
-      <h2>Apparence</h2>
-
-      <p>
-        Changez le thème de l'application sans recharger la page.
-      </p>
+<div class="parametres-page">
+  <div class="page-header-row">
+    <div class="page-header-left">
+      <span class="page-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+        </svg>
+      </span>
+      <div>
+        <h1>Paramètres</h1>
+        <p>Configurez votre espace de recrutement.</p>
+      </div>
     </div>
 
+    <div class="parametres-hero-actions">
+      <div class="hero-banner">
+        <span class="hero-banner-decor" aria-hidden="true"></span>
+        <p class="hero-banner-quote">« Un espace qui s'adapte<br>à vos besoins. »</p>
+      </div>
+
+      <a routerLink="/dashboard" class="pagination-button retour-dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 9 9-7 9 7" />
+          <path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10" />
+        </svg>
+        Retour au dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="onglets-bar" role="tablist">
     <button
       type="button"
-      class="btn btn-outline-primary"
-      (click)="restaurerThemeDefaut()">
-      Restaurer le thème par défaut
+      *ngFor="let onglet of onglets"
+      role="tab"
+      class="onglet-btn"
+      [class.active]="ongletActif === onglet.id"
+      [attr.aria-selected]="ongletActif === onglet.id"
+      (click)="changerOnglet(onglet.id)">
+      <ng-container [ngSwitch]="onglet.id">
+        <svg *ngSwitchCase="'apparence'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" /><circle cx="17.5" cy="10.5" r=".5" /><circle cx="8.5" cy="7.5" r=".5" /><circle cx="6.5" cy="12.5" r=".5" /><path d="M12 2a10 10 0 1 0 10 10c0-1-1-2-2-2h-2.5a2.5 2.5 0 0 1 0-5H19c-1.5-2-4.5-3-7-3Z" /></svg>
+        <svg *ngSwitchCase="'notifications'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+        <svg *ngSwitchCase="'preferences'" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /><circle cx="9" cy="6" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="8" cy="18" r="2" /></svg>
+        <svg *ngSwitchCase="'securite'" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></svg>
+        <svg *ngSwitchCase="'integrations'" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
+      </ng-container>
+      {{ onglet.label }}
     </button>
   </div>
 
-  <div class="current-theme">
-    <span>Thème actif</span>
-    <strong>{{ currentTheme().name }}</strong>
-  </div>
+  <!-- ============ Apparence ============ -->
+  <section class="settings-section" *ngIf="ongletActif === 'apparence'">
+    <div class="section-heading">
+      <div class="section-heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" /><circle cx="17.5" cy="10.5" r=".5" /><circle cx="8.5" cy="7.5" r=".5" /><circle cx="6.5" cy="12.5" r=".5" /><path d="M12 2a10 10 0 1 0 10 10c0-1-1-2-2-2h-2.5a2.5 2.5 0 0 1 0-5H19c-1.5-2-4.5-3-7-3Z" /></svg>
+      </div>
+      <div class="section-heading-text">
+        <h2>Apparence</h2>
+        <p>Personnalisez l'interface de l'application selon vos préférences.</p>
+      </div>
+      <span class="section-heading-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-5" /><path d="M12 8h.01" /></svg>
+        Les changements sont appliqués automatiquement.
+      </span>
+    </div>
 
-  <div class="theme-options">
-    <button
-      *ngFor="
-        let theme of themes;
-        trackBy: identifierTheme
-      "
-      type="button"
-      class="theme-option"
-      [class.active]="themeActuel(theme)"
-      [ngStyle]="stylesTheme(theme)"
-      (click)="choisirTheme(theme.id)">
-      <span class="option-preview">
-        <span class="option-sidebar"></span>
-        <span class="option-page">
-          <span></span>
-          <span></span>
+    <h3 class="sous-titre">Thème de couleur</h3>
+
+    <div class="theme-options" role="group" aria-label="Thème de couleur">
+      <button
+        *ngFor="let theme of themes; trackBy: identifierTheme"
+        type="button"
+        class="theme-option"
+        [class.active]="themeActuel(theme)"
+        [ngStyle]="stylesTheme(theme)"
+        [attr.aria-pressed]="themeActuel(theme)"
+        (click)="choisirTheme(theme.id)">
+        <span class="option-check" *ngIf="themeActuel(theme)" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
         </span>
-      </span>
 
-      <span class="option-content">
-        <strong>{{ theme.name }}</strong>
-        <small>{{ theme.description }}</small>
-      </span>
+        <span class="mockup-preview">
+          <span class="mockup-sidebar">
+            <span class="mockup-dot"></span>
+            <span class="mockup-line"></span>
+            <span class="mockup-line"></span>
+            <span class="mockup-line"></span>
+          </span>
+          <span class="mockup-main">
+            <span class="mockup-row mockup-row--short"><span class="mockup-dot"></span><span class="mockup-bar"></span></span>
+            <span class="mockup-row"><span class="mockup-dot"></span><span class="mockup-bar"></span></span>
+            <span class="mockup-row mockup-row--short"><span class="mockup-dot"></span><span class="mockup-bar"></span></span>
+          </span>
+        </span>
 
-      <span
-        *ngIf="themeActuel(theme)"
-        class="option-badge">
-        Actif
-      </span>
+        <span class="option-content">
+          <strong>{{ theme.name }}</strong>
+          <small>{{ theme.description }}</small>
+        </span>
+
+        <span class="option-badge" *ngIf="themeActuel(theme)">Actif</span>
+      </button>
+    </div>
+
+    <div class="apparence-options">
+      <div class="apparence-option">
+        <div class="apparence-option-heading">
+          <span class="apparence-option-icon" aria-hidden="true">
+            <svg *ngIf="modeSombreActif" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" /></svg>
+            <svg *ngIf="!modeSombreActif" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          </span>
+          <div>
+            <strong>Mode d'affichage</strong>
+            <p>Choisissez entre le mode clair et sombre.</p>
+          </div>
+        </div>
+        <div class="segmented">
+          <button type="button" [class.active]="modeSombreActif" (click)="definirModeAffichage(true)">Sombre</button>
+          <button type="button" [class.active]="!modeSombreActif" (click)="definirModeAffichage(false)">Clair</button>
+        </div>
+      </div>
+
+      <div class="apparence-option">
+        <div class="apparence-option-heading">
+          <span class="apparence-option-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
+          </span>
+          <div>
+            <strong>Densité de l'interface</strong>
+            <p>Ajustez l'espace entre les éléments.</p>
+          </div>
+        </div>
+        <div class="segmented">
+          <button
+            type="button"
+            *ngFor="let option of densites"
+            [class.active]="densite() === option.id"
+            (click)="definirDensite(option.id)">{{ option.label }}</button>
+        </div>
+      </div>
+
+      <div class="apparence-option">
+        <div class="apparence-option-heading">
+          <span class="apparence-option-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m12 3 1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.9L12 3Z" /><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" /></svg>
+          </span>
+          <div>
+            <strong>Animations</strong>
+            <p>Activez les animations douces.</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="toggle-switch"
+          role="switch"
+          [attr.aria-checked]="animationsActivees()"
+          aria-label="Activer les animations"
+          [class.active]="animationsActivees()"
+          (click)="basculerAnimations(!animationsActivees())">
+          <span class="toggle-switch-knob"></span>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="restaurer-lien" (click)="ouvrirModalRestauration()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+      Restaurer les paramètres d'apparence
     </button>
+  </section>
+
+  <!-- ============ Notifications ============ -->
+  <section class="settings-section" *ngIf="ongletActif === 'notifications'">
+    <div class="section-heading">
+      <div class="section-heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+      </div>
+      <div class="section-heading-text">
+        <h2>Notifications</h2>
+        <p>Choisissez les catégories d'événements qui doivent générer une notification.</p>
+      </div>
+      <span class="section-heading-note" *ngIf="!chargementPreferences && !erreurPreferences">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+        Enregistrement automatique
+      </span>
+    </div>
+
+    <div class="skeleton-grid" *ngIf="chargementPreferences">
+      <span class="skeleton-card" *ngFor="let i of [1,2,3,4]"></span>
+    </div>
+
+    <div class="erreur-bloc" *ngIf="erreurPreferences && !chargementPreferences">
+      <p class="erreur-message">Impossible de charger vos préférences.</p>
+      <button type="button" class="pagination-button" (click)="reessayerPreferences()">Réessayer</button>
+    </div>
+
+    <div class="notif-grid" *ngIf="preferences && !chargementPreferences">
+      <div class="notif-card" *ngFor="let categorie of categoriesNotification; trackBy: identifierCategorie">
+        <span class="notif-card-icon" [class]="'notif-card-icon--' + categorie.couleur" aria-hidden="true">
+          <svg *ngIf="categorie.icone === 'candidat'" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+          <svg *ngIf="categorie.icone === 'offre'" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M3 13h18" /></svg>
+          <svg *ngIf="categorie.icone === 'candidature'" viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H7l-4 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" /></svg>
+          <svg *ngIf="categorie.icone === 'entretien'" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
+          <svg *ngIf="categorie.icone === 'ia'" viewBox="0 0 24 24"><path d="m12 3 1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.9L12 3Z" /></svg>
+          <svg *ngIf="categorie.icone === 'systeme'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-5" /><path d="M12 8h.01" /></svg>
+          <svg *ngIf="categorie.icone === 'alerte'" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+        </span>
+
+        <span class="notif-card-info">
+          <strong>{{ categorie.label }}</strong>
+          <small>{{ categorie.description }}</small>
+        </span>
+
+        <button
+          type="button"
+          class="toggle-switch"
+          role="switch"
+          [attr.aria-checked]="preferences[categorie.cle]"
+          [attr.aria-label]="categorie.label"
+          [class.active]="preferences[categorie.cle]"
+          (click)="togglePreference(categorie)">
+          <span class="toggle-switch-knob"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Préférences ============ -->
+  <section class="settings-section" *ngIf="ongletActif === 'preferences'">
+    <div class="section-heading">
+      <div class="section-heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /><circle cx="9" cy="6" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="8" cy="18" r="2" /></svg>
+      </div>
+      <div class="section-heading-text">
+        <h2>Préférences générales</h2>
+        <p>Personnalisez votre expérience et vos paramètres de travail.</p>
+      </div>
+      <span class="section-heading-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+        Préférences enregistrées
+      </span>
+    </div>
+
+    <div class="preferences-grid">
+      <div class="preference-card">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" /></svg>
+          </span>
+          <div>
+            <strong>Langue de l'interface</strong>
+            <p class="aide-contextuelle">Choisissez la langue d'affichage de l'application.</p>
+          </div>
+        </div>
+        <select
+          class="preference-select"
+          [ngModel]="langue()"
+          (ngModelChange)="definirLangue($event)"
+          aria-label="Langue de l'interface">
+          <option *ngFor="let option of langues" [ngValue]="option.id">{{ option.label }}</option>
+        </select>
+        <p class="preference-hint aide-contextuelle" *ngIf="langue() !== 'fr'">La traduction complète de l'interface n'est pas encore disponible : seule cette préférence est enregistrée pour le moment.</p>
+      </div>
+
+      <div class="preference-card">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="14" y2="18" /></svg>
+          </span>
+          <div>
+            <strong>Nombre d'éléments par page</strong>
+            <p class="aide-contextuelle">Nombre d'éléments à afficher dans les tableaux.</p>
+          </div>
+        </div>
+        <div class="segmented">
+          <button
+            type="button"
+            *ngFor="let taille of taillesPage"
+            [class.active]="taillePage() === taille"
+            (click)="definirTaillePage(taille)">{{ taille }}</button>
+        </div>
+      </div>
+
+      <div class="preference-card">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /></svg>
+          </span>
+          <div>
+            <strong>Format des dates</strong>
+            <p class="aide-contextuelle">Choisissez le format d'affichage des dates.</p>
+          </div>
+        </div>
+        <select
+          class="preference-select"
+          [ngModel]="formatDate()"
+          (ngModelChange)="definirFormatDate($event)"
+          aria-label="Format des dates">
+          <option *ngFor="let option of formatsDate" [ngValue]="option.id">{{ option.label }}</option>
+        </select>
+        <p class="preference-hint">Exemple : {{ exempleFormatDate }}</p>
+      </div>
+
+      <div class="preference-card">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+          </span>
+          <div>
+            <strong>Ouverture des détails</strong>
+            <p class="aide-contextuelle">Choisissez comment ouvrir les détails.</p>
+          </div>
+        </div>
+        <div class="segmented">
+          <button type="button" [class.active]="ouvertureDetails() === 'drawer'" (click)="definirOuvertureDetails('drawer')">Drawer</button>
+          <button type="button" [class.active]="ouvertureDetails() === 'page'" (click)="definirOuvertureDetails('page')">Page complète</button>
+        </div>
+        <p class="preference-hint aide-contextuelle">S'applique dès aujourd'hui à la liste des offres d'emploi.</p>
+      </div>
+
+      <div class="preference-card">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+          </span>
+          <div>
+            <strong>Fuseau horaire</strong>
+            <p class="aide-contextuelle">Définissez votre fuseau horaire.</p>
+          </div>
+        </div>
+        <select
+          class="preference-select"
+          [ngModel]="fuseauHoraire()"
+          (ngModelChange)="definirFuseauHoraire($event)"
+          aria-label="Fuseau horaire">
+          <option *ngFor="let option of fuseaux" [ngValue]="option.id">{{ option.label }}</option>
+        </select>
+      </div>
+
+      <div class="preference-card">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5" /><path d="M5 9.5V21h14V9.5" /><path d="M9 21v-6h6v6" /></svg>
+          </span>
+          <div>
+            <strong>Page d'accueil par défaut</strong>
+            <p class="aide-contextuelle">Page qui s'ouvrira après votre connexion.</p>
+          </div>
+        </div>
+        <select
+          class="preference-select"
+          [ngModel]="pageParDefaut()"
+          (ngModelChange)="definirPageParDefaut($event)"
+          aria-label="Page d'accueil par défaut">
+          <option *ngFor="let option of pagesParDefaut" [ngValue]="option.id">{{ option.label }}</option>
+        </select>
+      </div>
+    </div>
+
+    <h3 class="sous-titre preferences-sous-titre">Expérience utilisateur</h3>
+
+    <div class="ux-options">
+      <div class="ux-option">
+        <div>
+          <strong>Animations de l'interface</strong>
+          <p class="aide-contextuelle">Active les transitions douces (identique à l'onglet Apparence).</p>
+        </div>
+        <button
+          type="button"
+          class="toggle-switch"
+          role="switch"
+          [attr.aria-checked]="animationsActivees()"
+          aria-label="Activer les animations de l'interface"
+          [class.active]="animationsActivees()"
+          (click)="basculerAnimations(!animationsActivees())">
+          <span class="toggle-switch-knob"></span>
+        </button>
+      </div>
+
+      <div class="ux-option">
+        <div>
+          <strong>Afficher les infobulles</strong>
+          <p class="aide-contextuelle">Affiche les indications d'aide sous les réglages de cette page.</p>
+        </div>
+        <button
+          type="button"
+          class="toggle-switch"
+          role="switch"
+          [attr.aria-checked]="infobulles()"
+          aria-label="Afficher les infobulles"
+          [class.active]="infobulles()"
+          (click)="definirInfobulles(!infobulles())">
+          <span class="toggle-switch-knob"></span>
+        </button>
+      </div>
+
+      <div class="ux-option">
+        <div>
+          <strong>Confirmer les actions sensibles</strong>
+          <p class="aide-contextuelle">Demande une confirmation avant les actions sensibles (restauration des paramètres, révocation d'une clé API).</p>
+        </div>
+        <button
+          type="button"
+          class="toggle-switch"
+          role="switch"
+          [attr.aria-checked]="confirmerActionsSensibles()"
+          aria-label="Confirmer les actions sensibles"
+          [class.active]="confirmerActionsSensibles()"
+          (click)="definirConfirmerActionsSensibles(!confirmerActionsSensibles())">
+          <span class="toggle-switch-knob"></span>
+        </button>
+      </div>
+    </div>
+
+    <p class="preferences-footer-note">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-5" /><path d="M12 8h.01" /></svg>
+      Ces préférences sont enregistrées automatiquement dans votre profil.
+    </p>
+  </section>
+
+  <!-- ============ Sécurité ============ -->
+  <section class="settings-section" *ngIf="ongletActif === 'securite'">
+    <div class="section-heading">
+      <div class="section-heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></svg>
+      </div>
+      <div class="section-heading-text">
+        <h2>Sécurité</h2>
+        <p>Gérez votre mot de passe et consultez l'activité de connexion de votre compte.</p>
+      </div>
+    </div>
+
+    <div class="securite-grid">
+      <div class="securite-card">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+          </span>
+          <div>
+            <strong>Mot de passe</strong>
+            <p class="aide-contextuelle" *ngIf="!chargementCompteSecurite && !erreurCompteSecurite">
+              <ng-container *ngIf="compteSecurite?.derniereModificationMotDePasse; else jamaisModifie">
+                Dernière modification : {{ formaterDateSecurite(compteSecurite!.derniereModificationMotDePasse) }}
+              </ng-container>
+              <ng-template #jamaisModifie>Jamais modifié depuis la création du compte.</ng-template>
+            </p>
+          </div>
+        </div>
+
+        <span class="skeleton-card securite-skeleton" *ngIf="chargementCompteSecurite"></span>
+
+        <div class="erreur-bloc" *ngIf="erreurCompteSecurite && !chargementCompteSecurite">
+          <p class="erreur-message">Impossible de charger l'état du compte.</p>
+          <button type="button" class="pagination-button" (click)="reessayerCompteSecurite()">Réessayer</button>
+        </div>
+
+        <button
+          type="button"
+          class="pagination-button securite-card-action"
+          *ngIf="!chargementCompteSecurite"
+          (click)="ouvrirModalMotDePasse()">
+          Changer le mot de passe
+        </button>
+      </div>
+
+      <div class="securite-card securite-card--indisponible">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><circle cx="12" cy="16" r="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+          </span>
+          <div>
+            <strong>Authentification à deux facteurs</strong>
+            <p class="aide-contextuelle">Ajoutez une étape de vérification supplémentaire.</p>
+          </div>
+        </div>
+        <span class="badge-bientot-disponible">Bientôt disponible</span>
+      </div>
+
+      <div class="securite-card securite-card--indisponible">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
+          </span>
+          <div>
+            <strong>Sessions actives</strong>
+            <p class="aide-contextuelle">Consultez et révoquez les appareils connectés.</p>
+          </div>
+        </div>
+        <span class="badge-bientot-disponible">Bientôt disponible</span>
+      </div>
+    </div>
+
+    <h3 class="sous-titre preferences-sous-titre">Activité de connexion</h3>
+
+    <div class="skeleton-grid" *ngIf="chargementActivite">
+      <span class="skeleton-card" *ngFor="let i of [1,2,3]"></span>
+    </div>
+
+    <div class="erreur-bloc" *ngIf="erreurActivite && !chargementActivite">
+      <p class="erreur-message">Impossible de charger l'activité de connexion.</p>
+      <button type="button" class="pagination-button" (click)="reessayerActivite()">Réessayer</button>
+    </div>
+
+    <p class="preference-hint" *ngIf="!chargementActivite && !erreurActivite && activiteConnexion.length === 0">
+      Aucune connexion enregistrée pour le moment.
+    </p>
+
+    <div class="activite-liste" *ngIf="!chargementActivite && !erreurActivite && activiteConnexion.length > 0">
+      <div
+        class="activite-item"
+        *ngFor="let evenement of activiteConnexion; trackBy: identifierEvenementConnexion">
+        <span class="activite-statut" [class.activite-statut--echec]="!evenement.succes" aria-hidden="true">
+          <svg *ngIf="evenement.succes" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+          <svg *ngIf="!evenement.succes" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </span>
+        <div class="activite-info">
+          <strong>{{ evenement.succes ? 'Connexion réussie' : 'Échec de connexion' }}</strong>
+          <small *ngIf="!evenement.succes && evenement.motifEchec">{{ evenement.motifEchec }}</small>
+          <small *ngIf="evenement.appareil">{{ evenement.appareil }}</small>
+        </div>
+        <span class="activite-date">{{ formaterDateSecurite(evenement.date) }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Intégrations ============ -->
+  <section class="settings-section" *ngIf="ongletActif === 'integrations'">
+    <div class="section-heading">
+      <div class="section-heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
+      </div>
+      <div class="section-heading-text">
+        <h2>Intégrations</h2>
+        <p>Générez des clés API pour vos propres scripts, ou connectez des services externes.</p>
+      </div>
+    </div>
+
+    <h3 class="sous-titre preferences-sous-titre">Clés API développeur</h3>
+
+    <div class="skeleton-grid" *ngIf="chargementClesApi">
+      <span class="skeleton-card" *ngFor="let i of [1,2]"></span>
+    </div>
+
+    <div class="erreur-bloc" *ngIf="erreurClesApi && !chargementClesApi">
+      <p class="erreur-message">Impossible de charger les clés API.</p>
+      <button type="button" class="pagination-button" (click)="reessayerClesApi()">Réessayer</button>
+    </div>
+
+    <div class="cles-api-liste" *ngIf="!chargementClesApi && !erreurClesApi">
+      <p class="preference-hint" *ngIf="clesApi.length === 0">Aucune clé API pour le moment.</p>
+
+      <div class="cle-api-item" *ngFor="let cle of clesApi; trackBy: identifierCleApi" [class.cle-api-item--revoquee]="!cle.actif">
+        <div class="cle-api-info">
+          <strong>{{ cle.nom }}</strong>
+          <code class="cle-api-prefixe">{{ cle.prefixe }}…</code>
+          <small>
+            Créée le {{ formaterDateCleApi(cle.dateCreation) }}
+            <ng-container *ngIf="cle.dateDerniereUtilisation"> · dernière utilisation le {{ formaterDateCleApi(cle.dateDerniereUtilisation) }}</ng-container>
+            <ng-container *ngIf="!cle.dateDerniereUtilisation"> · jamais utilisée</ng-container>
+          </small>
+        </div>
+        <span class="badge-bientot-disponible cle-api-statut" *ngIf="!cle.actif">Révoquée</span>
+        <button
+          type="button"
+          class="pagination-button cle-api-revoquer"
+          *ngIf="cle.actif"
+          (click)="demanderRevocationCle(cle)">
+          Révoquer
+        </button>
+      </div>
+
+      <button type="button" class="pagination-button securite-card-action" (click)="ouvrirModalCreationCle()">
+        + Générer une nouvelle clé
+      </button>
+    </div>
+
+    <h3 class="sous-titre preferences-sous-titre">Services externes</h3>
+
+    <div class="securite-grid integrations-grid">
+      <div class="securite-card securite-card--indisponible">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+          </span>
+          <div>
+            <strong>Google Calendar</strong>
+            <p class="aide-contextuelle">Synchronisez les entretiens planifiés.</p>
+          </div>
+        </div>
+        <span class="badge-bientot-disponible">Bientôt disponible</span>
+      </div>
+
+      <div class="securite-card securite-card--indisponible">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m2 7 10 6 10-6" /></svg>
+          </span>
+          <div>
+            <strong>Outlook</strong>
+            <p class="aide-contextuelle">Synchronisez agenda et notifications par e-mail.</p>
+          </div>
+        </div>
+        <span class="badge-bientot-disponible">Bientôt disponible</span>
+      </div>
+
+      <div class="securite-card securite-card--indisponible">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg>
+          </span>
+          <div>
+            <strong>LinkedIn</strong>
+            <p class="aide-contextuelle">Publiez vos offres directement sur LinkedIn.</p>
+          </div>
+        </div>
+        <span class="badge-bientot-disponible">Bientôt disponible</span>
+      </div>
+
+      <div class="securite-card securite-card--indisponible">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+          </span>
+          <div>
+            <strong>Slack</strong>
+            <p class="aide-contextuelle">Recevez vos notifications dans un canal Slack.</p>
+          </div>
+        </div>
+        <span class="badge-bientot-disponible">Bientôt disponible</span>
+      </div>
+
+      <div class="securite-card securite-card--indisponible">
+        <div class="preference-card-heading">
+          <span class="preference-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
+          </span>
+          <div>
+            <strong>Webhooks sortants</strong>
+            <p class="aide-contextuelle">Notifiez vos propres systèmes en temps réel.</p>
+          </div>
+        </div>
+        <span class="badge-bientot-disponible">Bientôt disponible</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" *ngIf="afficherModalRestauration" (click)="fermerModalRestauration()">
+    <div class="modal-restauration" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h3>Restaurer les paramètres ?</h3>
+      <p>Le thème, le mode d'affichage, la densité et les préférences visuelles seront réinitialisés.</p>
+      <div class="modal-actions">
+        <button type="button" class="pagination-button" (click)="fermerModalRestauration()">Annuler</button>
+        <button type="button" class="btn-gradient" (click)="confirmerRestauration()">Restaurer</button>
+      </div>
+    </div>
   </div>
-</section>
+
+  <div class="modal-overlay" *ngIf="afficherModalMotDePasse" (click)="fermerModalMotDePasse()">
+    <div class="modal-restauration modal-mot-de-passe" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h3>Changer le mot de passe</h3>
+
+      <label class="champ-mot-de-passe">
+        <span>Mot de passe actuel</span>
+        <input
+          type="password"
+          [(ngModel)]="motDePasseActuel"
+          [disabled]="envoiMotDePasseEnCours"
+          autocomplete="current-password" />
+      </label>
+
+      <label class="champ-mot-de-passe">
+        <span>Nouveau mot de passe</span>
+        <input
+          type="password"
+          [(ngModel)]="nouveauMotDePasse"
+          [disabled]="envoiMotDePasseEnCours"
+          autocomplete="new-password" />
+      </label>
+
+      <label class="champ-mot-de-passe">
+        <span>Confirmer le nouveau mot de passe</span>
+        <input
+          type="password"
+          [(ngModel)]="confirmationNouveauMotDePasse"
+          [disabled]="envoiMotDePasseEnCours"
+          autocomplete="new-password" />
+      </label>
+
+      <p class="preference-hint">Le nouveau mot de passe doit contenir au moins 8 caractères.</p>
+
+      <p class="erreur-message" *ngIf="erreurMotDePasse">{{ erreurMotDePasse }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="pagination-button" (click)="fermerModalMotDePasse()" [disabled]="envoiMotDePasseEnCours">Annuler</button>
+        <button
+          type="button"
+          class="btn-gradient"
+          [disabled]="!motDePasseFormulaireValide || envoiMotDePasseEnCours"
+          (click)="confirmerChangementMotDePasse()">
+          {{ envoiMotDePasseEnCours ? 'Enregistrement…' : 'Confirmer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="afficherModalCreationCle" (click)="fermerModalCreationCle()">
+    <div class="modal-restauration" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h3>Générer une nouvelle clé API</h3>
+
+      <label class="champ-mot-de-passe">
+        <span>Nom de la clé</span>
+        <input
+          type="text"
+          placeholder="Ex. Script de synchronisation"
+          [(ngModel)]="nomNouvelleCle"
+          [disabled]="envoiCleEnCours" />
+      </label>
+
+      <p class="erreur-message" *ngIf="erreurCreationCle">{{ erreurCreationCle }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="pagination-button" (click)="fermerModalCreationCle()" [disabled]="envoiCleEnCours">Annuler</button>
+        <button
+          type="button"
+          class="btn-gradient"
+          [disabled]="envoiCleEnCours"
+          (click)="confirmerCreationCle()">
+          {{ envoiCleEnCours ? 'Génération…' : 'Générer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="cleNouvellementCreee">
+    <div class="modal-restauration modal-cle-creee" role="dialog" aria-modal="true">
+      <h3>Clé API générée</h3>
+      <p>Copiez-la maintenant : elle ne sera plus jamais affichée en entier.</p>
+      <code class="cle-en-clair">{{ cleNouvellementCreee }}</code>
+      <div class="modal-actions">
+        <button type="button" class="btn-gradient" (click)="fermerModalCleCreee()">J'ai copié ma clé</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="cleARevoquer" (click)="fermerModalRevocationCle()">
+    <div class="modal-restauration" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h3>Révoquer cette clé API ?</h3>
+      <p>« {{ cleARevoquer.nom }} » ne pourra plus être utilisée pour authentifier des requêtes. Cette action est irréversible.</p>
+      <div class="modal-actions">
+        <button type="button" class="pagination-button" (click)="fermerModalRevocationCle()" [disabled]="envoiRevocationEnCours">Annuler</button>
+        <button type="button" class="btn-gradient" [disabled]="envoiRevocationEnCours" (click)="confirmerRevocationCle()">
+          {{ envoiRevocationEnCours ? 'Révocation…' : 'Révoquer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts-conteneur" aria-live="polite">
+    <div class="toast" *ngFor="let toast of toasts">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+      {{ toast.texte }}
+    </div>
+  </div>
+</div>

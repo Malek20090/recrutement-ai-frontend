@@ -1,0 +1,111 @@
+<app-page-header
+  title="Statistiques"
+  subtitle="Analysez la performance réelle de votre recherche d'emploi">
+</app-page-header>
+
+<app-loading-spinner *ngIf="chargement" label="Chargement de vos statistiques..."></app-loading-spinner>
+
+<div *ngIf="!chargement && erreur" class="state-message">
+  Impossible de charger vos statistiques pour le moment.
+  <button type="button" class="btn btn-outline-primary btn-sm" (click)="charger()">Réessayer</button>
+</div>
+
+<ng-container *ngIf="!chargement && !erreur && data">
+  <app-empty-state
+    *ngIf="aucuneCandidature"
+    title="Pas encore assez de données"
+    description="Envoyez votre première candidature pour voir apparaître vos statistiques ici.">
+  </app-empty-state>
+
+  <ng-container *ngIf="!aucuneCandidature">
+    <div class="stats-grid">
+      <app-stat-card
+        label="Total candidatures"
+        [value]="data.kpis.totalCandidatures.toString()"
+        icon="clipboard-check"
+        tone="primary">
+      </app-stat-card>
+
+      <app-stat-card
+        label="Taux de réponse"
+        [value]="data.kpis.tauxReponse + '%'"
+        icon="badge"
+        tone="info">
+      </app-stat-card>
+
+      <app-stat-card
+        label="Score IA moyen"
+        [value]="scoreAffiche(data.kpis.scoreMoyen)"
+        icon="sparkles"
+        tone="success">
+      </app-stat-card>
+
+      <app-stat-card
+        label="Entretiens obtenus"
+        [value]="data.kpis.entretiensObtenus.toString()"
+        icon="calendar"
+        tone="warning">
+      </app-stat-card>
+    </div>
+
+    <div class="charts-row">
+      <section class="chart-card">
+        <h2>Répartition par statut</h2>
+
+        <div class="bar-chart" *ngIf="barresStatut.length">
+          <div class="bar-column" *ngFor="let barre of barresStatut; trackBy: trackByCle">
+            <span class="bar-value">{{ barre.valeur }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [style.height.%]="barre.hauteurPct" [style.background]="barre.couleur"></div>
+            </div>
+            <span class="bar-label">{{ barre.libelle }}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="chart-card">
+        <h2>Candidatures envoyées (6 derniers mois)</h2>
+
+        <svg
+          class="evolution-chart"
+          [attr.viewBox]="'0 0 ' + chartLargeur + ' ' + chartHauteur"
+          preserveAspectRatio="none"
+          (mouseleave)="masquerTooltip()">
+          <path [attr.d]="aireEvolution" class="evolution-aire"></path>
+          <path [attr.d]="courbeEvolution" class="evolution-ligne"></path>
+
+          <g *ngFor="let point of pointsEvolution">
+            <circle
+              [attr.cx]="point.x"
+              [attr.cy]="point.y"
+              r="4"
+              class="evolution-point"
+              (mouseenter)="afficherTooltip(point)">
+            </circle>
+          </g>
+        </svg>
+
+        <div class="evolution-tooltip" *ngIf="tooltip" [style.left.%]="(tooltip.x / chartLargeur) * 100" [style.top.px]="tooltip.y - 36">
+          <strong>{{ tooltip.titre }}</strong>
+          <span>{{ tooltip.valeur }}</span>
+        </div>
+
+        <div class="evolution-labels">
+          <span *ngFor="let point of pointsEvolution">{{ point.label }}</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="chart-card entreprises-card" *ngIf="barresEntreprises.length">
+      <h2>Entreprises les plus sollicitées</h2>
+
+      <div class="entreprise-row" *ngFor="let entreprise of barresEntreprises; trackBy: trackByNom">
+        <span class="entreprise-nom">{{ entreprise.nom }}</span>
+        <div class="entreprise-track">
+          <div class="entreprise-fill" [style.width.%]="entreprise.largeurPct"></div>
+        </div>
+        <span class="entreprise-valeur">{{ entreprise.candidatures }}</span>
+      </div>
+    </section>
+  </ng-container>
+</ng-container>

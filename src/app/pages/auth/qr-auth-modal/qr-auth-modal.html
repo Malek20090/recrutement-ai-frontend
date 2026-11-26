@@ -27,26 +27,25 @@
   <div class="qr-body">
     <div
       class="qr-frame"
-      [class.loading]="chargement"
-      [attr.aria-label]="session ? 'QR Code session ' + session.id : 'QR Code en chargement'">
-      <span
-        *ngFor="let cell of qrCells; trackBy: trackByIndex"
-        [class.active]="cell">
-      </span>
-      <strong *ngIf="chargement">Generation...</strong>
+      [class.loading]="chargement && !qrImageDataUrl"
+      [attr.aria-label]="session ? 'QR Code de la session ' + session.sessionId : 'QR Code en chargement'">
+      <img
+        *ngIf="qrImageDataUrl"
+        [src]="qrImageDataUrl"
+        alt="QR Code a scanner avec un appareil deja connecte">
+      <strong *ngIf="!qrImageDataUrl">{{ chargement ? 'Generation...' : '' }}</strong>
     </div>
 
-    <div class="qr-status" [class.success]="session?.status === 'SUCCESS'" [class.expired]="session?.status === 'EXPIRED' || session?.status === 'FAILED'">
+    <div
+      class="qr-status"
+      [class.success]="session?.status === 'CONSUMED' || session?.status === 'APPROVED'"
+      [class.expired]="estTermine">
       <span>{{ statutLibelle }}</span>
       <strong *ngIf="session?.status === 'PENDING'">{{ remainingSeconds }}s restantes</strong>
     </div>
 
-    <p class="qr-hint" *ngIf="session && !peutScanner">
-      Apercu de developpement non scannable : le backend doit fournir une URL courte signee ou un payload QR temporaire.
-    </p>
-
-    <p class="payload" *ngIf="session && qrPayloadCourt">
-      {{ qrPayloadCourt }}
+    <p class="qr-hint" *ngIf="session?.status === 'PENDING'">
+      Ouvrez l'application sur un appareil deja connecte et scannez ce QR Code pour vous connecter ici.
     </p>
 
     <p class="error" *ngIf="erreur" role="alert">{{ erreur }}</p>

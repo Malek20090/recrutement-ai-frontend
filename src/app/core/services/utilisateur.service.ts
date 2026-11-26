@@ -19,6 +19,7 @@ type ApiUtilisateur = Partial<Utilisateur> & {
   active?: boolean;
   enabled?: boolean;
   createdAt?: string | null;
+  entrepriseId?: number | null;
 };
 
 @Injectable({
@@ -126,7 +127,8 @@ export class UtilisateurService {
         utilisateur.createdAt ??
         null,
       derniereActivite: utilisateur.derniereActivite ?? null,
-      telephone: utilisateur.telephone
+      telephone: utilisateur.telephone,
+      entrepriseId: utilisateur.entrepriseId ?? null
     };
   }
 

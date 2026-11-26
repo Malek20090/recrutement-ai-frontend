@@ -1,221 +1,443 @@
-<div class="details-back">
-  <a routerLink="/candidat/offres">← Retour aux offres</a>
+<div class="od-toasts" *ngIf="toasts.length">
+  <div class="od-toast" *ngFor="let toast of toasts">{{ toast.texte }}</div>
 </div>
 
-<div *ngIf="chargement" class="skeleton-wrap">
-  <div class="skeleton skeleton-header"></div>
-  <div class="skeleton skeleton-line"></div>
-  <div class="skeleton skeleton-line short"></div>
-  <div class="skeleton skeleton-block"></div>
+<nav class="od-breadcrumb" aria-label="Fil d'ariane">
+  <a routerLink="/candidat/offres">Offres d'emploi</a>
+  <span aria-hidden="true">›</span>
+  <span>Détails</span>
+  <ng-container *ngIf="offre?.id">
+    <span aria-hidden="true">›</span>
+    <span>#{{ offre?.id }}</span>
+  </ng-container>
+</nav>
+
+<div *ngIf="chargement" class="od-skeleton-wrap">
+  <div class="od-skeleton od-skeleton-hero"></div>
+  <div class="od-skeleton-kpis">
+    <div class="od-skeleton od-skeleton-kpi" *ngFor="let i of [1,2,3,4]"></div>
+  </div>
+  <div class="od-skeleton-layout">
+    <div class="od-skeleton-main">
+      <div class="od-skeleton od-skeleton-block"></div>
+      <div class="od-skeleton od-skeleton-block"></div>
+    </div>
+    <div class="od-skeleton-side">
+      <div class="od-skeleton od-skeleton-block"></div>
+    </div>
+  </div>
 </div>
 
-<div *ngIf="!chargement && introuvable" class="empty-state">
-  <span aria-hidden="true">🔍</span>
+<div *ngIf="!chargement && introuvable" class="od-empty-state">
+  <span aria-hidden="true">💼</span>
   <h2>Offre introuvable</h2>
-  <p>Cette offre n'existe plus ou a été retirée.</p>
-  <button type="button" class="btn btn-primary" (click)="allerOffres()">Voir toutes les offres</button>
+  <p>Cette offre n'existe plus ou a été supprimée.</p>
+  <button type="button" class="btn btn-primary" (click)="allerOffres()">Retour aux offres</button>
 </div>
 
 <ng-container *ngIf="!chargement && !introuvable && offre">
 
-  <header class="details-header">
-    <span class="details-logo" aria-hidden="true">
-      <img
-        *ngIf="logoDisponible(offre.entreprise)"
-        [src]="logoUrl(offre.entreprise)"
-        (error)="logoEchoue(offre.entreprise)"
-        referrerpolicy="no-referrer"
-        loading="lazy"
-        alt="">
-      <span *ngIf="!logoDisponible(offre.entreprise)" class="details-logo-fallback">{{ initiale(offre.entreprise) }}</span>
-    </span>
+  <header class="od-hero">
+    <div class="od-hero-texture" aria-hidden="true"></div>
 
-    <div class="details-header-main">
-      <h1>{{ offre.titre }}</h1>
-      <p class="details-entreprise">{{ offre.entreprise || 'Entreprise non précisée' }}</p>
+    <div class="od-hero-top">
+      <span class="od-hero-logo" aria-hidden="true">
+        <img
+          *ngIf="logoAffiche(offre) as logo"
+          [src]="logo"
+          (error)="logoEchoue(offre.entreprise)"
+          referrerpolicy="no-referrer"
+          loading="lazy"
+          alt="">
+        <span *ngIf="!logoAffiche(offre)" class="od-hero-logo-fallback">{{ initiale(offre.entreprise) }}</span>
+      </span>
 
-      <div class="details-meta">
-        <span>📍 {{ offre.lieu || 'Lieu non précisé' }}</span>
-        <span *ngIf="offre.typeContrat">· {{ offre.typeContrat }}</span>
-        <span *ngIf="offre.modeTravail">· {{ labelModeTravail(offre.modeTravail) }}</span>
+      <div class="od-hero-main">
+        <div class="od-hero-badges">
+          <span class="od-badge" [class.od-badge-expired]="estExpiree" [class.od-badge-draft]="!estExpiree && offre.statut === 'BROUILLON'">
+            <span class="od-badge-dot" aria-hidden="true"></span>
+            {{ estExpiree ? 'Offre expirée' : (offre.statut === 'BROUILLON' ? 'Brouillon' : 'Publiée') }}
+          </span>
+          <span class="od-badge od-badge-new" *ngIf="estNouvelle && !estExpiree">NOUVEAU</span>
+        </div>
+
+        <h1 class="od-hero-title">{{ offre.titre }}</h1>
+        <p class="od-hero-entreprise">
+          {{ offre.entreprise || 'Entreprise non précisée' }}
+          <span class="od-badge-verifie" *ngIf="offre.entrepriseInfo?.nom" title="Entreprise renseignée">✓</span>
+        </p>
+
+        <div class="od-hero-meta">
+          <span>📍 {{ offre.lieu || 'Lieu non précisé' }}</span>
+          <span *ngIf="offre.typeContrat">💼 {{ offre.typeContrat }}</span>
+          <span *ngIf="offre.modeTravail">🏠 {{ labelModeTravail(offre.modeTravail) }}</span>
+          <span>💰 {{ formaterSalaire() }}</span>
+          <span>📅 Publiée {{ ilYA(offre.datePublication) | lowercase }}</span>
+        </div>
       </div>
 
-      <p class="details-salaire">💰 {{ formaterSalaire() }}</p>
-      <p class="details-publiee">Publiée {{ ilYA(offre.datePublication) | lowercase }}<ng-container *ngIf="offre.nombreCandidatures"> · {{ offre.nombreCandidatures }} candidat{{ offre.nombreCandidatures > 1 ? 's' : '' }}</ng-container></p>
+      <div class="od-hero-actions">
+        <button type="button" class="od-btn-icon" [class.active]="estSauvegardee" (click)="toggleSauvegarde()">
+          {{ estSauvegardee ? '♥ Sauvegardée' : '♡ Sauvegarder' }}
+        </button>
+
+        <div class="od-share-wrap">
+          <button type="button" class="od-btn-icon" (click)="togglePartage()">↗ Partager</button>
+
+          <div class="od-share-menu" *ngIf="partageOuvert">
+            <button type="button" (click)="copierLien()">🔗 Copier le lien</button>
+            <button type="button" (click)="partagerEmail()">✉️ Partager par email</button>
+            <button type="button" (click)="partagerLinkedIn()">💼 LinkedIn</button>
+            <button type="button" (click)="partagerWhatsApp()">💬 WhatsApp</button>
+            <button type="button" *ngIf="supportePartageNatif" (click)="partagerNatif()">📤 Autre application…</button>
+          </div>
+          <div class="od-share-backdrop" *ngIf="partageOuvert" (click)="fermerPartage()" aria-hidden="true"></div>
+        </div>
+
+        <ng-container *ngIf="!candidatureExistante; else dejaPostule">
+          <button
+            type="button"
+            class="btn btn-primary od-btn-postuler"
+            [disabled]="estExpiree"
+            (click)="ouvrirCandidature()">
+            {{ estExpiree ? 'Offre expirée' : 'Postuler maintenant' }}
+          </button>
+        </ng-container>
+
+        <ng-template #dejaPostule>
+          <div class="od-deja-postule">
+            <span>✓ Candidature envoyée</span>
+            <small>{{ candidatureExistante!.date ? (candidatureExistante!.date | date: 'dd/MM/yyyy') : '—' }}</small>
+          </div>
+        </ng-template>
+      </div>
     </div>
 
-    <div class="details-header-actions">
-      <button type="button" class="btn-favori" [class.active]="estSauvegardee" (click)="toggleSauvegarde()">
-        {{ estSauvegardee ? '♥ Sauvegardée' : '♡ Sauvegarder' }}
-      </button>
-
-      <ng-container *ngIf="!candidatureExistante; else dejaPostule">
-        <button type="button" class="btn btn-primary btn-postuler" (click)="ouvrirCandidature()">
-          Postuler maintenant
-        </button>
-      </ng-container>
-
-      <ng-template #dejaPostule>
-        <div class="deja-postule">
-          <span class="deja-postule-badge">✓ Déjà postulé</span>
-          <small>Candidature envoyée le {{ candidatureExistante!.date ? (candidatureExistante!.date | date: 'dd/MM/yyyy') : '—' }}</small>
-          <a routerLink="/candidat/mes-candidatures" class="deja-postule-link">Voir ma candidature</a>
-        </div>
-      </ng-template>
+    <div class="od-expiration-alert" *ngIf="joursAvantExpiration !== null && joursAvantExpiration <= 3">
+      ⚠ Cette offre expire {{ joursAvantExpiration <= 0 ? "aujourd'hui" : ('dans ' + joursAvantExpiration + ' jour' + (joursAvantExpiration > 1 ? 's' : '')) }}.
     </div>
   </header>
 
-  <div class="details-layout">
-    <div class="details-main">
+  <nav class="od-tabs" role="tablist">
+    <button type="button" role="tab" [class.active]="onglet === 'details'" (click)="changerOnglet('details')">📋 Détails</button>
+    <button type="button" role="tab" [class.active]="onglet === 'entreprise'" (click)="changerOnglet('entreprise')" *ngIf="offre.entrepriseInfo?.nom">🏢 Entreprise</button>
+    <button type="button" role="tab" [class.active]="onglet === 'compatibilite'" (click)="changerOnglet('compatibilite')" *ngIf="match">✨ Compatibilité</button>
+    <button type="button" role="tab" [class.active]="onglet === 'candidatures'" (click)="changerOnglet('candidatures')">👥 Candidatures{{ offre.nombreCandidatures ? ' (' + offre.nombreCandidatures + ')' : '' }}</button>
+  </nav>
 
-      <section class="details-card" *ngIf="offre.description">
-        <h2>À propos de l'offre</h2>
-        <p class="details-description">{{ offre.description }}</p>
-      </section>
+  <div class="od-kpis">
+    <div class="od-kpi">
+      <span class="od-kpi-icon" aria-hidden="true">💼</span>
+      <div>
+        <span class="od-kpi-label">Type de contrat</span>
+        <strong class="od-kpi-value">{{ offre.typeContrat || 'Non précisé' }}</strong>
+      </div>
+    </div>
+    <div class="od-kpi">
+      <span class="od-kpi-icon" aria-hidden="true">📍</span>
+      <div>
+        <span class="od-kpi-label">Localisation</span>
+        <strong class="od-kpi-value">{{ offre.lieu || 'Non précisée' }}</strong>
+        <small *ngIf="offre.modeTravail">{{ labelModeTravail(offre.modeTravail) }}</small>
+      </div>
+    </div>
+    <div class="od-kpi">
+      <span class="od-kpi-icon" aria-hidden="true">💰</span>
+      <div>
+        <span class="od-kpi-label">Rémunération</span>
+        <strong class="od-kpi-value">{{ formaterSalaire() }}</strong>
+      </div>
+    </div>
+    <div class="od-kpi">
+      <span class="od-kpi-icon" aria-hidden="true">🎯</span>
+      <div>
+        <span class="od-kpi-label">Expérience</span>
+        <strong class="od-kpi-value">{{ experienceLabel }}</strong>
+        <small *ngIf="offre.niveauEtudes">{{ offre.niveauEtudes }}</small>
+      </div>
+    </div>
+  </div>
 
-      <section class="details-card" *ngIf="offre.responsabilites?.length">
-        <h2>Vos missions</h2>
-        <ul class="details-list">
-          <li *ngFor="let mission of offre.responsabilites">{{ mission }}</li>
-        </ul>
-      </section>
+  <div class="od-layout">
+    <div class="od-main">
 
-      <section class="details-card" *ngIf="offre.prerequis?.length">
-        <h2>Profil recherché</h2>
-        <ul class="details-checklist">
-          <li *ngFor="let prerequis of offre.prerequis">
-            <span aria-hidden="true">✓</span> {{ prerequis }}
-          </li>
-        </ul>
-      </section>
+      <ng-container *ngIf="onglet === 'details'">
+        <section class="od-card" *ngIf="offre.competencesObligatoires?.length || offre.competencesSouhaitees?.length">
+          <h2>⚡ Compétences requises</h2>
+          <p class="od-card-subtitle">Compétences obligatoires et appréciées pour ce poste.</p>
 
-      <section class="details-card" *ngIf="offre.competencesObligatoires?.length || offre.competencesSouhaitees?.length">
-        <h2>Compétences requises</h2>
+          <div class="od-competences-cols">
+            <div class="od-competences-groupe" *ngIf="offre.competencesObligatoires?.length">
+              <span class="od-competences-label">Obligatoires</span>
+              <div class="od-tags">
+                <span class="od-tag od-tag-obligatoire" *ngFor="let competence of offre.competencesObligatoires">{{ competence }}</span>
+              </div>
+            </div>
 
-        <div class="competences-groupe" *ngIf="offre.competencesObligatoires?.length">
-          <span class="competences-label">Obligatoires</span>
-          <div class="details-tags">
-            <span class="details-tag obligatoire" *ngFor="let competence of offre.competencesObligatoires">{{ competence }}</span>
+            <div class="od-competences-groupe" *ngIf="offre.competencesSouhaitees?.length">
+              <span class="od-competences-label">Appréciées</span>
+              <div class="od-tags">
+                <span class="od-tag" *ngFor="let competence of offre.competencesSouhaitees">{{ competence }}</span>
+              </div>
+            </div>
           </div>
+        </section>
+
+        <section class="od-card" *ngIf="offre.description">
+          <h2>📄 Description du poste</h2>
+          <p class="od-description" [class.clamped]="descriptionLongue && !descriptionDepliee">{{ offre.description }}</p>
+          <button type="button" class="od-voir-plus" *ngIf="descriptionLongue" (click)="toggleDescription()">
+            {{ descriptionDepliee ? 'Voir moins' : 'Voir plus' }}
+          </button>
+        </section>
+
+        <div class="od-two-col" *ngIf="offre.responsabilites?.length || offre.prerequis?.length">
+          <section class="od-card" *ngIf="offre.responsabilites?.length">
+            <h2>🎯 Vos missions</h2>
+            <ul class="od-checklist">
+              <li *ngFor="let mission of offre.responsabilites"><span aria-hidden="true">✓</span> {{ mission }}</li>
+            </ul>
+          </section>
+
+          <section class="od-card" *ngIf="offre.prerequis?.length">
+            <h2>👤 Profil recherché</h2>
+            <ul class="od-checklist">
+              <li *ngFor="let prerequis of profilAffiche"><span aria-hidden="true">✓</span> {{ prerequis }}</li>
+            </ul>
+            <button type="button" class="od-voir-plus" *ngIf="profilAExpansion" (click)="toggleProfilDeplie()">
+              {{ profilDeplie ? 'Voir moins' : 'Voir plus' }}
+            </button>
+          </section>
         </div>
 
-        <div class="competences-groupe" *ngIf="offre.competencesSouhaitees?.length">
-          <span class="competences-label">Appréciées</span>
-          <div class="details-tags">
-            <span class="details-tag" *ngFor="let competence of offre.competencesSouhaitees">{{ competence }}</span>
+        <section class="od-card" *ngIf="offre.avantages?.length">
+          <h2>🎁 Ce que l'entreprise propose</h2>
+          <div class="od-avantages-grid">
+            <div class="od-avantage-item" *ngFor="let avantage of offre.avantages">
+              <span class="od-avantage-icone" aria-hidden="true">{{ iconeAvantage(avantage) }}</span>
+              <span>{{ avantage }}</span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="details-card" *ngIf="offre.avantages?.length">
-        <h2>Ce que l'entreprise propose</h2>
-        <ul class="avantages-list">
-          <li *ngFor="let avantage of offre.avantages">
-            <span aria-hidden="true">🎁</span> {{ avantage }}
-          </li>
-        </ul>
-      </section>
+        <p class="od-publication-info">
+          Publiée le {{ offre.datePublication ? (offre.datePublication | date: 'dd/MM/yyyy') : 'date inconnue' }}
+          <ng-container *ngIf="offre.dateExpiration"> · Expire le {{ offre.dateExpiration | date: 'dd/MM/yyyy' }}</ng-container>
+          <ng-container *ngIf="offre.reference"> · Référence : {{ offre.reference }}</ng-container>
+        </p>
+      </ng-container>
 
-      <section class="details-card details-entreprise-card" *ngIf="offre.entrepriseInfo?.nom">
-        <h2>À propos de {{ offre.entrepriseInfo?.nom }}</h2>
-        <div class="entreprise-card-body">
-          <span class="details-logo" aria-hidden="true">
-            <img
-              *ngIf="logoDisponible(offre.entreprise)"
-              [src]="logoUrl(offre.entreprise)"
-              (error)="logoEchoue(offre.entreprise)"
-              referrerpolicy="no-referrer"
-              loading="lazy"
-              alt="">
-            <span *ngIf="!logoDisponible(offre.entreprise)" class="details-logo-fallback">{{ initiale(offre.entreprise) }}</span>
-          </span>
-          <div>
-            <strong>{{ offre.entrepriseInfo?.nom }}</strong>
-            <p *ngIf="offre.entrepriseInfo?.secteur">{{ offre.entrepriseInfo?.secteur }}</p>
-            <p class="entreprise-card-meta">
-              <span *ngIf="offre.entrepriseInfo?.taille">{{ offre.entrepriseInfo?.taille }}</span>
-              <span *ngIf="offre.entrepriseInfo?.localisation"> · {{ offre.entrepriseInfo?.localisation }}</span>
-            </p>
-            <p *ngIf="offre.entrepriseInfo?.description">{{ offre.entrepriseInfo?.description }}</p>
-            <a *ngIf="offre.entrepriseInfo?.siteWeb" [href]="offre.entrepriseInfo?.siteWeb" target="_blank" rel="noopener noreferrer">Voir le site web ↗</a>
+      <ng-container *ngIf="onglet === 'entreprise' && offre.entrepriseInfo?.nom">
+        <section class="od-card">
+          <h2>🏢 À propos de {{ offre.entrepriseInfo?.nom }}</h2>
+          <div class="od-entreprise-body">
+            <span class="od-hero-logo od-hero-logo-small" aria-hidden="true">
+              <img
+                *ngIf="logoAffiche(offre) as logo"
+                [src]="logo"
+                (error)="logoEchoue(offre.entreprise)"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                alt="">
+              <span *ngIf="!logoAffiche(offre)" class="od-hero-logo-fallback">{{ initiale(offre.entreprise) }}</span>
+            </span>
+            <div>
+              <strong>{{ offre.entrepriseInfo?.nom }}</strong>
+              <span class="od-badge-verifie" *ngIf="offre.entrepriseInfo?.nom"> ✓</span>
+              <p *ngIf="offre.entrepriseInfo?.description">{{ offre.entrepriseInfo?.description }}</p>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <p class="details-publication-info">
-        Publiée le {{ offre.datePublication ? (offre.datePublication | date: 'dd/MM/yyyy') : 'date inconnue' }}
-        <ng-container *ngIf="offre.dateExpiration"> · Expire le {{ offre.dateExpiration | date: 'dd/MM/yyyy' }}</ng-container>
-        <ng-container *ngIf="offre.reference"> · Référence : {{ offre.reference }}</ng-container>
-      </p>
+          <div class="od-entreprise-kpis">
+            <div *ngIf="offre.entrepriseInfo?.taille">
+              <strong>{{ offre.entrepriseInfo?.taille }}</strong>
+              <span>Employés</span>
+            </div>
+            <div *ngIf="anneesExistenceEntreprise !== null">
+              <strong>{{ anneesExistenceEntreprise }} ans</strong>
+              <span>D'expérience</span>
+            </div>
+            <div *ngIf="offre.entrepriseInfo?.localisation">
+              <strong>{{ offre.entrepriseInfo?.localisation }}</strong>
+              <span>Localisation</span>
+            </div>
+            <div *ngIf="offre.entrepriseInfo?.secteur">
+              <strong>{{ offre.entrepriseInfo?.secteur }}</strong>
+              <span>Secteur</span>
+            </div>
+          </div>
+
+          <div class="od-entreprise-actions">
+            <a *ngIf="offre.entrepriseInfo?.id" class="btn btn-outline-primary" [routerLink]="['/candidat/entreprises', offre.entrepriseInfo?.id]">Voir le profil de l'entreprise</a>
+            <a *ngIf="offre.entrepriseInfo?.siteWeb" [href]="offre.entrepriseInfo?.siteWeb" target="_blank" rel="noopener noreferrer" class="od-link">Voir le site web ↗</a>
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              *ngIf="entrepriseDetail"
+              (click)="toggleSuivreEntreprise()">
+              {{ entrepriseDetail.suivie ? '🔔 Suivie' : '🔕 Suivre l\'entreprise' }}
+            </button>
+          </div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="onglet === 'compatibilite' && match">
+        <section class="od-card">
+          <h2>Votre compatibilité avec cette offre</h2>
+          <p class="od-description">{{ recommandation() }}</p>
+
+          <ul class="od-match-list">
+            <li><span>Compétences</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.skillsScore"></div></div><strong>{{ match.skillsScore }}%</strong></li>
+            <li><span>Expérience</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.experienceScore"></div></div><strong>{{ match.experienceScore }}%</strong></li>
+            <li><span>Formation</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.educationScore"></div></div><strong>{{ match.educationScore }}%</strong></li>
+            <li><span>Localisation</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.locationScore"></div></div><strong>{{ match.locationScore }}%</strong></li>
+            <li><span>Langues</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.languageScore"></div></div><strong>{{ match.languageScore }}%</strong></li>
+          </ul>
+
+          <div class="od-pourquoi">
+            <h3>Pourquoi ce score ?</h3>
+            <div class="od-pourquoi-cols">
+              <div *ngIf="pointsForts.length">
+                <span class="od-pourquoi-label od-pourquoi-good">Points forts</span>
+                <ul>
+                  <li *ngFor="let point of pointsForts">✓ {{ point }}</li>
+                </ul>
+              </div>
+              <div *ngIf="pointsAAmeliorer.length">
+                <span class="od-pourquoi-label">À améliorer</span>
+                <ul>
+                  <li *ngFor="let point of pointsAAmeliorer">○ {{ point }}</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="onglet === 'candidatures'">
+        <section class="od-card">
+          <h2>Candidatures</h2>
+          <p class="od-description" *ngIf="offre.nombreCandidatures">
+            {{ offre.nombreCandidatures }} candidature{{ offre.nombreCandidatures > 1 ? 's ont' : ' a' }} déjà été envoyée{{ offre.nombreCandidatures > 1 ? 's' : '' }} pour cette offre.
+          </p>
+          <p class="od-description" *ngIf="!offre.nombreCandidatures">
+            Aucune candidature pour le moment. Soyez parmi les premiers à postuler !
+          </p>
+        </section>
+      </ng-container>
     </div>
 
-    <aside class="details-sidebar">
-      <div class="side-widget match-widget" *ngIf="match">
-        <h3>Compatibilité avec votre profil</h3>
+    <aside class="od-sidebar">
+      <div class="od-widget" *ngIf="match">
+        <h3>✨ Compatibilité avec votre profil</h3>
 
-        <div class="match-score-row">
-          <div class="match-ring" [class]="'match-' + match.level.toLowerCase()">
+        <div class="od-match-score-row">
+          <div class="od-match-ring" [class]="'od-match-' + match.level.toLowerCase()">
             <svg viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="34" class="match-ring-track"></circle>
+              <circle cx="40" cy="40" r="34" class="od-ring-track"></circle>
               <circle
                 cx="40" cy="40" r="34"
-                class="match-ring-value"
+                class="od-ring-value"
                 [style.strokeDasharray]="213.6"
                 [style.strokeDashoffset]="213.6 - (213.6 * match.score / 100)">
               </circle>
             </svg>
-            <div class="match-ring-label">{{ match.score }}%</div>
+            <div class="od-ring-label">{{ match.score }}%</div>
           </div>
-          <strong class="match-niveau">{{ labelNiveauMatch(match.level) }}</strong>
+          <strong class="od-match-niveau">{{ labelNiveauMatch(match.level) }}</strong>
         </div>
 
-        <ul class="match-detail-list">
-          <li><span>Compétences</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.skillsScore"></div></div><strong>{{ match.skillsScore }}%</strong></li>
-          <li><span>Expérience</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.experienceScore"></div></div><strong>{{ match.experienceScore }}%</strong></li>
-          <li><span>Formation</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.educationScore"></div></div><strong>{{ match.educationScore }}%</strong></li>
-          <li><span>Localisation</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.locationScore"></div></div><strong>{{ match.locationScore }}%</strong></li>
-          <li><span>Langues</span><div class="match-bar"><div class="match-bar-fill" [style.width.%]="match.languageScore"></div></div><strong>{{ match.languageScore }}%</strong></li>
+        <ul class="od-match-list">
+          <li><span>Compétences</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.skillsScore"></div></div><strong>{{ match.skillsScore }}%</strong></li>
+          <li><span>Expérience</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.experienceScore"></div></div><strong>{{ match.experienceScore }}%</strong></li>
+          <li><span>Formation</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.educationScore"></div></div><strong>{{ match.educationScore }}%</strong></li>
+          <li><span>Localisation</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.locationScore"></div></div><strong>{{ match.locationScore }}%</strong></li>
+          <li><span>Langues</span><div class="od-bar"><div class="od-bar-fill" [style.width.%]="match.languageScore"></div></div><strong>{{ match.languageScore }}%</strong></li>
         </ul>
-
-        <div class="match-skills" *ngIf="match.matchedSkills.length">
-          <span class="match-skills-label good">Vous correspondez sur</span>
-          <div class="details-tags">
-            <span class="details-tag matched" *ngFor="let competence of match.matchedSkills">✓ {{ competence }}</span>
-          </div>
-        </div>
-
-        <div class="match-skills" *ngIf="match.missingSkills.length">
-          <span class="match-skills-label">Compétences à améliorer</span>
-          <div class="details-tags">
-            <span class="details-tag" *ngFor="let competence of match.missingSkills">{{ competence }}</span>
-          </div>
-        </div>
-
-        <p class="match-recommandation">{{ recommandation() }}</p>
       </div>
 
-      <div class="side-widget" *ngIf="offresSimilaires.length">
-        <h3>Offres similaires</h3>
+      <div class="od-widget" *ngIf="!match">
+        <h3>✨ Compatibilité avec votre profil</h3>
+        <p class="od-description">Analyse de compatibilité non disponible.</p>
+        <a routerLink="/candidat/profil" class="btn btn-outline-primary">Analyser mon profil</a>
+      </div>
 
-        <a class="mini-offre" *ngFor="let similaire of offresSimilaires" [routerLink]="['/candidat/offres', similaire.id]">
-          <span class="mini-offre-logo" aria-hidden="true">
+      <div class="od-widget od-widget-insight" *ngIf="match">
+        <h3>💡 Insight IA</h3>
+        <p>{{ recommandation() }}</p>
+        <a routerLink="/candidat/analyse-ia" class="od-link">Voir l'analyse complète →</a>
+      </div>
+
+      <div class="od-widget" *ngIf="candidatureExistante">
+        <h3>📋 Ma candidature</h3>
+
+        <ng-container *ngIf="!candidatureRefusee; else refusee">
+          <span class="od-statut-badge">● {{ statutLabelCandidature }}</span>
+          <small class="od-statut-date">Envoyée le {{ candidatureExistante.date ? (candidatureExistante.date | date: 'dd/MM/yyyy') : '—' }}</small>
+
+          <ol class="od-timeline">
+            <li *ngFor="let etape of etapesCandidature; let i = index"
+                [class.done]="i < indexEtapeCandidature"
+                [class.active]="i === indexEtapeCandidature">
+              <span aria-hidden="true">{{ i < indexEtapeCandidature ? '✓' : (i === indexEtapeCandidature ? '●' : '○') }}</span>
+              {{ etape.label }}
+            </li>
+          </ol>
+        </ng-container>
+
+        <ng-template #refusee>
+          <span class="od-statut-badge od-statut-refusee">● Candidature refusée</span>
+          <small class="od-statut-date">{{ candidatureExistante.date ? (candidatureExistante.date | date: 'dd/MM/yyyy') : '' }}</small>
+        </ng-template>
+
+        <a routerLink="/candidat/mes-candidatures" class="od-link">Voir mes candidatures →</a>
+      </div>
+
+      <div class="od-widget">
+        <h3>⚡ Actions rapides</h3>
+        <div class="od-actions-rapides">
+          <button type="button" (click)="toggleSauvegarde()">{{ estSauvegardee ? '♥ Sauvegardée' : '♡ Sauvegarder l\'offre' }}</button>
+          <button type="button" (click)="togglePartage()">↗ Partager l'offre</button>
+          <button type="button" *ngIf="entrepriseDetail" (click)="toggleSuivreEntreprise()">{{ entrepriseDetail.suivie ? '🔔 Entreprise suivie' : '🔕 Suivre l\'entreprise' }}</button>
+          <a *ngIf="offre.entrepriseInfo?.id" [routerLink]="['/candidat/entreprises', offre.entrepriseInfo?.id]">🏢 Voir l'entreprise</a>
+        </div>
+      </div>
+
+      <div class="od-widget od-widget-alerte">
+        <h3>🔔 Recevez des offres similaires</h3>
+        <p>Activez une alerte pour ne rien manquer.</p>
+        <button type="button" class="btn btn-primary" (click)="ouvrirAlerte()">Activer les alertes</button>
+      </div>
+
+      <div class="od-widget" *ngIf="offresSimilaires.length">
+        <h3>✨ Offres similaires pour vous</h3>
+
+        <a class="od-mini-offre" *ngFor="let similaire of offresSimilaires" [routerLink]="['/candidat/offres', similaire.id]">
+          <span class="od-mini-offre-logo" aria-hidden="true">
             <img
-              *ngIf="logoDisponible(similaire.entreprise)"
-              [src]="logoUrl(similaire.entreprise)"
+              *ngIf="logoAffiche(similaire) as logo"
+              [src]="logo"
               (error)="logoEchoue(similaire.entreprise)"
               referrerpolicy="no-referrer"
               loading="lazy"
               alt="">
-            <span *ngIf="!logoDisponible(similaire.entreprise)">{{ initiale(similaire.entreprise) }}</span>
+            <span *ngIf="!logoAffiche(similaire)">{{ initiale(similaire.entreprise) }}</span>
           </span>
-          <div class="mini-offre-info">
+          <div class="od-mini-offre-info">
             <strong>{{ similaire.titre }}</strong>
-            <small>{{ similaire.entreprise }} · {{ similaire.lieu }}</small>
+            <small>{{ similaire.entreprise }} · {{ similaire.lieu }}<ng-container *ngIf="similaire.typeContrat"> · {{ similaire.typeContrat }}</ng-container></small>
           </div>
+          <span class="od-mini-offre-score" *ngIf="similaire.matchScore !== null && similaire.matchScore !== undefined">{{ similaire.matchScore }}%</span>
         </a>
       </div>
     </aside>
   </div>
+
+  <p class="od-publication-info od-publication-info-bottom">
+    Publiée le {{ offre.datePublication ? (offre.datePublication | date: 'dd/MM/yyyy') : 'date inconnue' }}
+    <ng-container *ngIf="offre.dateExpiration"> · Expire le {{ offre.dateExpiration | date: 'dd/MM/yyyy' }}</ng-container>
+    <ng-container *ngIf="offre.reference"> · Référence : {{ offre.reference }}</ng-container>
+  </p>
 
   <app-application-dialog
     [open]="dialogOuvert"
@@ -223,4 +445,117 @@
     (closed)="fermerCandidature()"
     (envoyee)="onCandidatureEnvoyee($event)">
   </app-application-dialog>
+
+  <div class="od-alerte-backdrop" *ngIf="alerteOuverte" (click)="fermerAlerte()" aria-hidden="true"></div>
+  <section class="od-alerte-modal" *ngIf="alerteOuverte" role="dialog" aria-modal="true" aria-label="Créer une alerte emploi">
+    <header>
+      <strong>Créer une alerte</strong>
+      <button type="button" (click)="fermerAlerte()" aria-label="Fermer">✕</button>
+    </header>
+
+    <div class="od-alerte-body">
+      <label>
+        Métier
+        <input type="text" [(ngModel)]="alerteForm.motCle" name="alerteMotCle" placeholder="Ex : Développeur Java">
+      </label>
+      <label>
+        Localisation
+        <input type="text" [(ngModel)]="alerteForm.localisation" name="alerteLocalisation" placeholder="Ex : Tunis">
+      </label>
+      <label>
+        Type de contrat
+        <input type="text" [(ngModel)]="alerteForm.typeContrat" name="alerteTypeContrat" placeholder="Ex : CDI">
+      </label>
+      <label class="od-alerte-checkbox">
+        <input type="checkbox" [(ngModel)]="alerteForm.teletravail" name="alerteTeletravail">
+        Télétravail uniquement
+      </label>
+
+      <div class="od-alerte-frequence">
+        <span>Fréquence</span>
+        <div class="od-frequence-options">
+          <button type="button" [class.active]="alerteForm.frequence === 'IMMEDIATE'" (click)="definirFrequenceAlerte('IMMEDIATE')">Immédiatement</button>
+          <button type="button" [class.active]="alerteForm.frequence === 'QUOTIDIENNE'" (click)="definirFrequenceAlerte('QUOTIDIENNE')">Quotidienne</button>
+          <button type="button" [class.active]="alerteForm.frequence === 'HEBDOMADAIRE'" (click)="definirFrequenceAlerte('HEBDOMADAIRE')">Hebdomadaire</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <button type="button" class="btn btn-outline-primary" (click)="fermerAlerte()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="alerteEnvoi" (click)="creerAlerte()">
+        {{ alerteEnvoi ? 'Création…' : "Créer l'alerte" }}
+      </button>
+    </footer>
+  </section>
+
+  <!-- Assistant IA : bouton flottant + drawer de conversation sur cette offre.
+       S'appuie sur /api/assistant (GeminiClient), la même infrastructure IA
+       que l'analyse de CV. Si la clé Gemini n'est pas configurée côté
+       backend, le service répond 503 et un message d'indisponibilité
+       s'affiche à la place, sans casser la page. -->
+  <button
+    type="button"
+    class="od-assistant-fab"
+    [class.open]="assistantOuvert"
+    (click)="toggleAssistant()"
+    [attr.aria-expanded]="assistantOuvert"
+    aria-label="Assistant IA">
+    <span *ngIf="!assistantOuvert" aria-hidden="true">🤖</span>
+    <span *ngIf="assistantOuvert" aria-hidden="true">✕</span>
+  </button>
+
+  <div class="od-assistant-backdrop" *ngIf="assistantOuvert" (click)="fermerAssistant()" aria-hidden="true"></div>
+
+  <section class="od-assistant-drawer" *ngIf="assistantOuvert" role="dialog" aria-modal="true" aria-label="Assistant IA">
+    <header class="od-assistant-header">
+      <div>
+        <strong>🤖 Assistant IA</strong>
+        <small>Posez vos questions sur « {{ offre.titre }} »</small>
+      </div>
+      <button type="button" (click)="fermerAssistant()" aria-label="Fermer">✕</button>
+    </header>
+
+    <div class="od-assistant-messages">
+      <div class="od-assistant-empty" *ngIf="!assistantMessages.length">
+        <p>👋 Bonjour ! Je peux répondre à vos questions sur cette offre et votre compatibilité avec elle.</p>
+        <div class="od-assistant-suggestions">
+          <button type="button" (click)="envoyerQuestionAssistant('Pourquoi mon score de compatibilité est-il ce qu\'il est ?')">Pourquoi ce score de compatibilité ?</button>
+          <button type="button" (click)="envoyerQuestionAssistant('Quelles compétences me manquent pour ce poste ?')">Quelles compétences me manquent ?</button>
+          <button type="button" (click)="envoyerQuestionAssistant('Quels sont les avantages proposés par cette offre ?')">Quels avantages sont proposés ?</button>
+        </div>
+      </div>
+
+      <div
+        class="od-assistant-bubble"
+        *ngFor="let message of assistantMessages"
+        [class.od-assistant-bubble-user]="message.role === 'user'"
+        [class.od-assistant-bubble-ai]="message.role === 'assistant'">
+        {{ message.content }}
+      </div>
+
+      <div class="od-assistant-bubble od-assistant-bubble-ai od-assistant-typing" *ngIf="assistantEnvoi">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="od-assistant-suggestions od-assistant-suggestions-inline" *ngIf="assistantSuggestions.length && !assistantEnvoi">
+      <button type="button" *ngFor="let suggestion of assistantSuggestions" (click)="envoyerQuestionAssistant(suggestion)">{{ suggestion }}</button>
+    </div>
+
+    <p class="od-assistant-indisponible" *ngIf="assistantIndisponible">
+      ⚠ L'assistant IA n'est pas configuré pour le moment.
+    </p>
+
+    <form class="od-assistant-input-row" (ngSubmit)="envoyerQuestionAssistant()">
+      <input
+        type="text"
+        [(ngModel)]="assistantQuestion"
+        name="assistantQuestion"
+        placeholder="Posez votre question…"
+        [disabled]="assistantEnvoi"
+        autocomplete="off">
+      <button type="submit" [disabled]="assistantEnvoi || !assistantQuestion.trim()" aria-label="Envoyer">➤</button>
+    </form>
+  </section>
 </ng-container>

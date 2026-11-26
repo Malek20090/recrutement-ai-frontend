@@ -1,0 +1,180 @@
+<div class="page-heading">
+  <div>
+    <h1>Mon entreprise</h1>
+    <p>{{ entrepriseExistante ? 'Gérez le profil public de votre entreprise' : 'Créez le profil de votre entreprise pour publier vos premières offres' }}</p>
+  </div>
+
+  <a
+    *ngIf="entrepriseExistante && entrepriseId"
+    [routerLink]="['/carrieres', entrepriseId]"
+    target="_blank"
+    class="btn-lien-carrieres">
+    Voir la page carrières publique ↗
+  </a>
+</div>
+
+<div *ngIf="chargement" class="loading-state">
+  <span class="spinner" aria-hidden="true"></span>
+  <p>Chargement...</p>
+</div>
+
+<ng-container *ngIf="!chargement">
+  <div *ngIf="message" class="alert" [class.erreur]="message.type === 'erreur'">{{ message.texte }}</div>
+
+  <div class="completude-card" *ngIf="entrepriseExistante">
+    <div class="completude-row">
+      <span>Complétude du profil</span>
+      <strong>{{ completude }}%</strong>
+    </div>
+    <div class="completude-bar">
+      <div class="completude-fill" [style.width.%]="completude"></div>
+    </div>
+  </div>
+
+  <form (ngSubmit)="enregistrer()">
+    <section class="form-card">
+      <h2>Identité de l'entreprise</h2>
+
+      <div class="logo-row">
+        <div>
+          <span class="field-label">Logo de l'entreprise</span>
+          <label class="logo-dropzone" (drop)="surDepotLogo($event)" (dragover)="$event.preventDefault()">
+            <input type="file" accept="image/png,image/jpeg,image/webp" (change)="surSelectionLogo($event)" hidden>
+            <span class="logo-dropzone-icon" aria-hidden="true">☁️</span>
+            <strong>Cliquez pour uploader</strong>
+            <span>ou glissez-déposez</span>
+            <small>PNG, JPG ou WEBP (max. 2Mo)</small>
+          </label>
+          <p class="field-error" *ngIf="logoErreur">{{ logoErreur }}</p>
+        </div>
+
+        <div class="logo-preview" *ngIf="logoAffiche() as logo">
+          <img [src]="logo" alt="Logo de l'entreprise">
+          <button type="button" class="logo-remove" (click)="supprimerLogo()" aria-label="Supprimer le logo">✕</button>
+        </div>
+
+        <div class="logo-preview logo-preview-loading" *ngIf="logoEnCours">
+          <span class="spinner small" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Nom de l'entreprise *</span>
+          <input type="text" name="nom" [(ngModel)]="formulaire.nom" required placeholder="TechSolutions">
+        </label>
+
+        <label class="field">
+          <span>Site web</span>
+          <input type="text" name="siteWeb" [(ngModel)]="formulaire.siteWeb" placeholder="https://exemple.com">
+        </label>
+
+        <label class="field">
+          <span>Secteur d'activité</span>
+          <select name="secteur" [(ngModel)]="formulaire.secteur">
+            <option [ngValue]="null">Sélectionner...</option>
+            <option *ngFor="let secteur of secteurs" [ngValue]="secteur">{{ secteur }}</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Taille de l'entreprise</span>
+          <select name="taille" [(ngModel)]="formulaire.taille">
+            <option [ngValue]="null">Sélectionner...</option>
+            <option *ngFor="let taille of tailles" [ngValue]="taille">{{ taille }}</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Localisation</span>
+          <input type="text" name="localisation" [(ngModel)]="formulaire.localisation" placeholder="Tunis, Tunisie">
+        </label>
+
+        <label class="field">
+          <span>Fondée en</span>
+          <input type="number" name="anneeCreation" [(ngModel)]="formulaire.anneeCreation" placeholder="2018">
+        </label>
+
+        <label class="field">
+          <span>Nombre d'employés</span>
+          <input type="number" name="employeeCount" [(ngModel)]="formulaire.employeeCount" placeholder="120">
+        </label>
+
+        <label class="field field-full">
+          <span>À propos de l'entreprise</span>
+          <textarea name="description" rows="4" maxlength="2000" [(ngModel)]="formulaire.description" placeholder="Décrivez votre entreprise..."></textarea>
+          <small class="char-count">{{ (formulaire.description ?? '').length }}/2000</small>
+        </label>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Technologies</h2>
+
+      <div class="tag-input-row">
+        <input type="text" [(ngModel)]="nouvelleTechnologie" name="nouvelleTechnologie" (keyup.enter)="$event.preventDefault()" placeholder="Ex : Java, Angular...">
+        <button type="button" class="btn-ajouter" (click)="ajouterTechnologie()">Ajouter</button>
+      </div>
+
+      <div class="tags-wrap">
+        <span class="tag" *ngFor="let technologie of formulaire.technologies; let i = index">
+          {{ technologie }}
+          <button type="button" (click)="retirerTechnologie(i)" aria-label="Retirer">✕</button>
+        </span>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Réseaux sociaux</h2>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>LinkedIn</span>
+          <input type="text" name="linkedinUrl" [(ngModel)]="formulaire.linkedinUrl" placeholder="https://linkedin.com/company/...">
+        </label>
+        <label class="field">
+          <span>Facebook</span>
+          <input type="text" name="facebookUrl" [(ngModel)]="formulaire.facebookUrl" placeholder="https://facebook.com/...">
+        </label>
+        <label class="field">
+          <span>Instagram</span>
+          <input type="text" name="instagramUrl" [(ngModel)]="formulaire.instagramUrl" placeholder="https://instagram.com/...">
+        </label>
+        <label class="field">
+          <span>X / Twitter</span>
+          <input type="text" name="twitterUrl" [(ngModel)]="formulaire.twitterUrl" placeholder="https://x.com/...">
+        </label>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Contact recruteur</h2>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Nom du contact</span>
+          <input type="text" name="contactNom" [(ngModel)]="formulaire.contactNom">
+        </label>
+        <label class="field">
+          <span>Email professionnel</span>
+          <input type="email" name="contactEmail" [(ngModel)]="formulaire.contactEmail">
+        </label>
+        <label class="field">
+          <span>Téléphone</span>
+          <input type="tel" name="contactTelephone" [(ngModel)]="formulaire.contactTelephone">
+        </label>
+        <label class="field">
+          <span>Poste du contact</span>
+          <input type="text" name="contactPoste" [(ngModel)]="formulaire.contactPoste">
+        </label>
+      </div>
+    </section>
+
+    <div class="form-footer">
+      <button type="submit" class="btn-enregistrer" [disabled]="enregistrement">
+        <span *ngIf="enregistrement" class="spinner small" aria-hidden="true"></span>
+        {{ entrepriseExistante ? 'Enregistrer les modifications' : "Créer mon entreprise" }}
+      </button>
+    </div>
+  </form>
+</ng-container>

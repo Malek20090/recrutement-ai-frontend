@@ -1,0 +1,365 @@
+<div class="notifications-page">
+  <div class="page-header-row">
+    <div class="page-header-left">
+      <span class="page-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+      </span>
+      <div>
+        <h1>Notifications</h1>
+        <p>Restez informé des événements importants de votre recrutement.</p>
+      </div>
+    </div>
+
+    <div
+      class="insight-banner"
+      [class.clickable]="resumeIntelligent.filtre"
+      (click)="onClicResume()"
+      role="button"
+      tabindex="0"
+      (keydown.enter)="onClicResume()"
+    >
+      <span class="insight-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18h6" />
+          <path d="M10 21h4" />
+          <path d="M12 3a6 6 0 0 0-4 10.47c.5.46.9 1 1.06 1.66L9.4 16h5.2l.34-.87c.16-.66.56-1.2 1.06-1.66A6 6 0 0 0 12 3Z" />
+        </svg>
+      </span>
+      <div class="insight-text">
+        <strong>Résumé intelligent</strong>
+        <span>{{ resumeIntelligent.texte }}</span>
+      </div>
+      <svg
+        *ngIf="resumeIntelligent.filtre"
+        class="insight-chevron"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </div>
+  </div>
+
+  <p
+    class="feedback-message"
+    *ngIf="message"
+    [class.success]="message.type === 'success'"
+    [class.error]="message.type === 'error'">
+    {{ message.text }}
+  </p>
+
+  <div class="stats-row" *ngIf="!chargement || notifications.length > 0">
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-primary" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+      </span>
+      <div class="stat-card-body">
+        <div>
+          <strong>{{ notificationService.unreadCount() }}</strong>
+          <p>Non lues</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-info" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4" />
+          <path d="M8 2v4" />
+          <path d="M3 10h18" />
+        </svg>
+      </span>
+      <div class="stat-card-body">
+        <div>
+          <strong>{{ notificationService.todayCount() }}</strong>
+          <p>Aujourd'hui</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-warning" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+        </svg>
+      </span>
+      <div class="stat-card-body">
+        <div>
+          <strong>{{ notificationService.priorityCount() }}</strong>
+          <p>Prioritaires</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-success" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18h6" />
+          <path d="M10 21h4" />
+          <path d="M12 3a6 6 0 0 0-4 10.47c.5.46.9 1 1.06 1.66L9.4 16h5.2l.34-.87c.16-.66.56-1.2 1.06-1.66A6 6 0 0 0 12 3Z" />
+        </svg>
+      </span>
+      <div class="stat-card-body">
+        <div>
+          <strong>{{ notificationService.iaCount() }}</strong>
+          <p>Insights IA</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filtres-row notif-filtres-row">
+    <label class="champ champ-recherche">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="text"
+        placeholder="Rechercher une notification..."
+        [ngModel]="recherche"
+        (ngModelChange)="onRechercheChange($event)"
+      />
+    </label>
+
+    <label class="champ champ-tri">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h18" />
+        <path d="M7 12h10" />
+        <path d="M11 18h2" />
+      </svg>
+      <select [ngModel]="tri" (ngModelChange)="changerTri($event)">
+        <option *ngFor="let option of optionsTri" [value]="option.value">{{ option.label }}</option>
+      </select>
+    </label>
+
+    <button
+      type="button"
+      class="export-button"
+      (click)="marquerToutLu()"
+      [disabled]="notificationService.unreadCount() === 0"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+      Tout marquer comme lu
+    </button>
+
+    <button
+      type="button"
+      class="export-button"
+      (click)="exporterCsv()"
+      [disabled]="totalElements === 0"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <path d="M7 10l5 5 5-5" />
+        <path d="M12 15V3" />
+      </svg>
+      Exporter en CSV
+    </button>
+  </div>
+
+  <div class="notif-chips">
+    <button
+      type="button"
+      class="notif-chip"
+      *ngFor="let filtre of filtres"
+      [class.active]="filtreActif === filtre.value"
+      (click)="setFiltre(filtre.value)"
+    >
+      {{ filtre.label }}
+    </button>
+  </div>
+
+  <app-loading-spinner
+    *ngIf="chargement"
+    label="Chargement des notifications..."
+  ></app-loading-spinner>
+
+  <div class="erreur-message notif-erreur" *ngIf="erreur && !chargement">
+    <span>Impossible de charger les notifications pour le moment.</span>
+    <button type="button" class="pagination-button" (click)="charger(false)">Réessayer</button>
+  </div>
+
+  <app-empty-state
+    *ngIf="!chargement && !erreur && notifications.length === 0"
+    title="Tout est à jour !"
+    description="Vous n'avez aucune nouvelle notification."
+  ></app-empty-state>
+
+  <div class="notif-select-bar" *ngIf="!chargement && !erreur && notifications.length > 0">
+    <label class="notif-select-all">
+      <input
+        type="checkbox"
+        class="check-input"
+        [checked]="toutSelectionnePage()"
+        (change)="toggleToutPage($event)"
+        aria-label="Tout sélectionner sur cette page"
+      />
+      <span *ngIf="selectionCount === 0">Tout sélectionner</span>
+      <span *ngIf="selectionCount > 0">{{ selectionCount }} sélectionnée{{ selectionCount > 1 ? 's' : '' }}</span>
+    </label>
+
+    <div class="notif-select-actions" *ngIf="selectionCount > 0">
+      <button
+        type="button"
+        class="notif-action-btn"
+        [disabled]="actionGroupeEnCours"
+        (click)="marquerSelectionLu()"
+      >
+        Marquer comme lu
+      </button>
+      <button
+        type="button"
+        class="notif-action-btn notif-action-btn--danger"
+        [disabled]="actionGroupeEnCours"
+        (click)="supprimerSelection()"
+      >
+        Supprimer
+      </button>
+      <button type="button" class="notif-select-cancel" (click)="viderSelection()">Annuler</button>
+    </div>
+  </div>
+
+  <div class="notif-liste" *ngIf="!chargement && !erreur && notifications.length > 0">
+    <ng-container *ngFor="let groupe of groupes">
+      <p class="notif-groupe-titre">{{ groupe.label }}</p>
+
+      <div
+        class="notif-item"
+        *ngFor="let notification of groupe.items"
+        [class.non-lue]="!notification.read"
+        (click)="onOuvrir(notification)"
+      >
+        <span class="notif-check-wrapper" (click)="$event.stopPropagation()">
+          <input
+            type="checkbox"
+            class="check-input"
+            [checked]="estSelectionne(notification)"
+            (change)="toggleSelection(notification, $event)"
+            [attr.aria-label]="'Sélectionner ' + notification.title"
+          />
+        </span>
+
+        <span class="notif-dot" *ngIf="!notification.read" aria-hidden="true"></span>
+
+        <span class="notif-icon" [class]="'notif-icon--' + notification.type.toLowerCase()" aria-hidden="true" [ngSwitch]="notification.type">
+          <svg *ngSwitchCase="'CANDIDATURE'" viewBox="0 0 24 24">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z" />
+            <path d="M14 2v6h6" />
+          </svg>
+          <svg *ngSwitchCase="'CANDIDAT'" viewBox="0 0 24 24">
+            <path d="M20 21a8 8 0 0 0-16 0" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <svg *ngSwitchCase="'ENTRETIEN'" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4" />
+            <path d="M8 2v4" />
+            <path d="M3 10h18" />
+          </svg>
+          <svg *ngSwitchCase="'OFFRE'" viewBox="0 0 24 24">
+            <rect x="3" y="7" width="18" height="13" rx="2" />
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <path d="M3 13h18" />
+          </svg>
+          <svg *ngSwitchCase="'IA'" viewBox="0 0 24 24">
+            <path d="M9 18h6" />
+            <path d="M10 21h4" />
+            <path d="M12 3a6 6 0 0 0-4 10.47c.5.46.9 1 1.06 1.66L9.4 16h5.2l.34-.87c.16-.66.56-1.2 1.06-1.66A6 6 0 0 0 12 3Z" />
+          </svg>
+          <svg *ngSwitchCase="'ALERTE'" viewBox="0 0 24 24">
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+          </svg>
+          <svg *ngSwitchDefault viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4" />
+            <path d="M12 16h.01" />
+          </svg>
+        </span>
+
+        <div class="notif-corps">
+          <div class="notif-titre-ligne">
+            <strong>{{ notification.title }}</strong>
+            <span class="notif-badge-type">{{ labelType(notification.type) }}</span>
+            <span
+              class="notif-badge-priorite"
+              *ngIf="notification.priority !== 'NORMAL'"
+              [class.priorite-important]="notification.priority === 'IMPORTANT'"
+              [class.priorite-urgent]="notification.priority === 'URGENT'"
+            >{{ labelPriorite(notification.priority) }}</span>
+          </div>
+          <p class="notif-message" *ngIf="notification.message">{{ notification.message }}</p>
+          <span class="notif-date">{{ dateRelative(notification.createdAt) }}</span>
+        </div>
+
+        <div class="notif-actions">
+          <button
+            type="button"
+            class="notif-action-btn"
+            *ngIf="actionLabel(notification)"
+            (click)="$event.stopPropagation(); onOuvrir(notification)"
+          >
+            {{ actionLabel(notification) }}
+          </button>
+
+          <span class="menu-wrapper" (click)="$event.stopPropagation()">
+            <button
+              type="button"
+              class="icon-action"
+              (click)="toggleMenu(notification, $event)"
+              aria-label="Plus d'actions"
+              title="Plus d'actions">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="5" r="1.5" />
+                <circle cx="12" cy="12" r="1.5" />
+                <circle cx="12" cy="19" r="1.5" />
+              </svg>
+            </button>
+
+            <div class="actions-menu" *ngIf="menuOuvertId === notification.id">
+              <button type="button" *ngIf="!notification.read" (click)="marquerLu(notification)">Marquer comme lu</button>
+              <button type="button" *ngIf="notification.read" (click)="marquerNonLu(notification)">Marquer comme non lu</button>
+              <hr />
+              <button type="button" class="actions-menu-danger" (click)="supprimer(notification)">Supprimer</button>
+            </div>
+          </span>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="pagination-row" *ngIf="!chargement && !erreur && totalPages > 1">
+    <button
+      type="button"
+      class="pagination-button"
+      (click)="changerPage(page - 1)"
+      [disabled]="page === 0"
+    >
+      ← Précédent
+    </button>
+
+    <span class="pagination-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+
+    <button
+      type="button"
+      class="pagination-button"
+      (click)="changerPage(page + 1)"
+      [disabled]="page === totalPages - 1"
+    >
+      Suivant →
+    </button>
+  </div>
+</div>

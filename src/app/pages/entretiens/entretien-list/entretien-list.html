@@ -1,0 +1,220 @@
+<div class="page-heading">
+  <div>
+    <h1>📅 Entretiens</h1>
+    <p>Planifiez, gérez et suivez tous vos entretiens avec les candidats.</p>
+  </div>
+
+  <button type="button" class="btn-planifier" (click)="ouvrirPlanification()">+ Planifier un entretien</button>
+</div>
+
+<div class="stats-grid" *ngIf="stats">
+  <app-stat-card
+    label="Total entretiens"
+    [value]="stats.total.toString()"
+    icon="calendar"
+    tone="primary">
+  </app-stat-card>
+
+  <app-stat-card
+    label="À venir"
+    [value]="stats.entretiensAVenir.toString()"
+    [variation]="stats.total > 0 ? (stats.entretiensAVenir / stats.total * 100 | number: '1.0-0') + '% du total' : ''"
+    icon="badge"
+    tone="warning">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Terminés"
+    [value]="stats.termines.toString()"
+    [variation]="stats.total > 0 ? (stats.termines / stats.total * 100 | number: '1.0-0') + '% du total' : ''"
+    icon="clipboard-check"
+    tone="success">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Annulés"
+    [value]="stats.annules.toString()"
+    [variation]="stats.total > 0 ? (stats.annules / stats.total * 100 | number: '1.0-0') + '% du total' : ''"
+    icon="x-circle"
+    tone="danger">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Taux de participation"
+    [value]="stats.tauxParticipation + '%'"
+    [variation]="stats.tauxParticipation >= 80 ? 'Excellent' : (stats.tauxParticipation >= 50 ? 'Correct' : 'À améliorer')"
+    icon="sparkles"
+    tone="info">
+  </app-stat-card>
+</div>
+
+<section class="filters-row">
+  <label class="search-field">
+    <span class="sr-only">Rechercher</span>
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input
+      type="text"
+      placeholder="Rechercher un candidat, une offre..."
+      [(ngModel)]="texteRecherche"
+      (ngModelChange)="surChangementRecherche()">
+  </label>
+
+  <select [(ngModel)]="statutChoisi" (ngModelChange)="surChangementFiltre()">
+    <option value="">Statut : Tous</option>
+    <option value="A_VENIR">À venir</option>
+    <option value="TERMINE">Terminé</option>
+    <option value="ANNULE">Annulé</option>
+  </select>
+
+  <select [(ngModel)]="typeChoisi" (ngModelChange)="surChangementFiltre()">
+    <option value="">Type : Tous</option>
+    <option value="VISIOCONFERENCE">Visioconférence</option>
+    <option value="PRESENTIEL">Présentiel</option>
+  </select>
+
+  <input type="date" [(ngModel)]="dateChoisie" (ngModelChange)="surChangementFiltre()">
+
+  <button
+    type="button"
+    class="btn-reset"
+    *ngIf="statutChoisi || typeChoisi || dateChoisie || texteRecherche"
+    (click)="reinitialiserFiltres()">
+    Réinitialiser
+  </button>
+</section>
+
+<div class="toolbar-row">
+  <nav class="status-tabs" role="tablist">
+    <button
+      type="button"
+      *ngFor="let onglet of onglets"
+      [class.active]="statutChoisi === onglet.value"
+      (click)="changerOnglet(onglet.value)">
+      {{ onglet.label }}
+    </button>
+  </nav>
+
+  <div class="toolbar-right">
+    <select class="tri-select" [(ngModel)]="tri" (ngModelChange)="surChangementFiltre()">
+      <option value="recentes">Trier par : Plus récentes</option>
+      <option value="anciennes">Trier par : Plus anciennes</option>
+    </select>
+
+    <div class="view-toggle">
+      <button type="button" [class.active]="vue === 'grille'" (click)="changerVue('grille')" aria-label="Vue grille">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </button>
+      <button type="button" [class.active]="vue === 'liste'" (click)="changerVue('liste')" aria-label="Vue liste">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="chargementInitial" class="skeleton-list">
+  <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]"></div>
+</div>
+
+<div *ngIf="!chargementInitial && erreur" class="error-state">
+  <p>Impossible de charger les entretiens.</p>
+  <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button>
+</div>
+
+<ng-container *ngIf="!chargementInitial && !erreur">
+  <div *ngIf="entretiens.length === 0" class="empty-state">
+    <span aria-hidden="true">📅</span>
+    <h2>Aucun entretien trouvé</h2>
+    <p>Essayez de modifier vos filtres ou planifiez un nouvel entretien.</p>
+    <button type="button" class="btn btn-primary" (click)="reinitialiserFiltres()">Réinitialiser les filtres</button>
+  </div>
+
+  <div class="entretiens-list" [class.grille]="vue === 'grille'" [class.updating]="chargement" *ngIf="entretiens.length > 0">
+    <article class="entretien-row" *ngFor="let entretien of entretiens; trackBy: trackByEntretien">
+      <div class="candidat-col">
+        <span class="avatar" aria-hidden="true">{{ initiale(entretien.candidatNom) }}</span>
+        <div>
+          <strong>{{ entretien.candidatNom }}</strong>
+          <p>{{ entretien.offreTitre }}</p>
+          <div class="badges-row">
+            <span class="badge-entreprise" *ngIf="entretien.entreprise">{{ entretien.entreprise }}</span>
+            <span class="badge-contrat" *ngIf="entretien.typeContrat">{{ entretien.typeContrat }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="date-col">
+        <span class="icon" aria-hidden="true">📅</span>
+        <div>
+          <strong>{{ formaterDate(entretien.dateEntretien) }}</strong>
+          <p *ngIf="entretien.heureDebut">{{ entretien.heureDebut }}{{ entretien.heureFin ? ' - ' + entretien.heureFin : '' }}</p>
+        </div>
+      </div>
+
+      <div class="type-col">
+        <span class="icon" aria-hidden="true">{{ entretien.type === 'VISIOCONFERENCE' ? '🎥' : '📍' }}</span>
+        <div>
+          <strong>{{ typeLabel(entretien.type) }}</strong>
+          <p *ngIf="entretien.lieuOuOutil">{{ entretien.lieuOuOutil }}</p>
+        </div>
+      </div>
+
+      <div class="recruteur-col" *ngIf="entretien.recruteurNom">
+        <span class="avatar small" aria-hidden="true">{{ initiale(entretien.recruteurNom) }}</span>
+        <span>{{ entretien.recruteurNom }}</span>
+      </div>
+
+      <span class="statut-badge" [class]="'statut-badge statut-' + statutClass(entretien.statut)">
+        {{ statutLabel(entretien.statut) }}
+      </span>
+
+      <div class="actions-col">
+        <div class="more-actions">
+          <button type="button" class="icon-action" (click)="toggleActionMenu(entretien.id)" aria-label="Actions">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+
+          <div class="action-menu" *ngIf="actionMenuOuvertId === entretien.id">
+            <button type="button" (click)="modifierEntretien(entretien)">Modifier</button>
+            <button type="button" *ngIf="entretien.statut !== 'TERMINE'" (click)="changerStatut(entretien, 'TERMINE')">Marquer terminé</button>
+            <button type="button" *ngIf="entretien.statut !== 'ANNULE'" (click)="changerStatut(entretien, 'ANNULE')">Annuler</button>
+            <button type="button" class="danger" (click)="supprimer(entretien)">Supprimer</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-details" (click)="modifierEntretien(entretien)">Voir détails</button>
+      </div>
+    </article>
+  </div>
+
+  <footer class="pagination-bar" *ngIf="entretiens.length > 0">
+    <p>Affichage de {{ startIndex }} à {{ endIndex }} sur {{ totalItems }} entretiens</p>
+
+    <div class="pagination-controls">
+      <label>
+        <span>Éléments par page</span>
+        <select [(ngModel)]="pageSize" (ngModelChange)="changerTaillePage()">
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </label>
+
+      <button type="button" [disabled]="page === 0" (click)="allerPage(page - 1)" aria-label="Page précédente">‹</button>
+      <button
+        *ngFor="let numero of pagesAffichees"
+        type="button"
+        [class.active]="numero === page"
+        (click)="allerPage(numero)">
+        {{ numero + 1 }}
+      </button>
+      <button type="button" [disabled]="page >= totalPages - 1" (click)="allerPage(page + 1)" aria-label="Page suivante">›</button>
+    </div>
+  </footer>
+</ng-container>
+
+<app-planifier-entretien
+  [ouvert]="modalOuvert"
+  [entretien]="entretienEnEdition"
+  (ferme)="fermerModal()"
+  (enregistre)="surEntretienEnregistre()">
+</app-planifier-entretien>

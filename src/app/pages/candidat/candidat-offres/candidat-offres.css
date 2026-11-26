@@ -83,19 +83,37 @@
 
 /* Job cards */
 .offre-card {
+  position: relative;
   margin-bottom: 14px;
   padding: 20px;
   border: 1px solid var(--border-color);
   border-radius: 16px;
   background: var(--card-bg);
   box-shadow: var(--shadow-card);
+  overflow: hidden;
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
+.offre-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--primary-gradient);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
 .offre-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--primary) 35%, var(--border-color));
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--primary) 12%, transparent);
+  box-shadow: 0 16px 32px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.offre-card:hover::before {
+  opacity: 1;
 }
 
 .offre-card-top {
@@ -109,9 +127,9 @@
   overflow: hidden;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
   background: var(--card-bg);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--text-primary) 10%, transparent), inset 0 0 0 1px var(--border-color);
 }
@@ -129,10 +147,12 @@
   height: 100%;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, var(--card-bg)), color-mix(in srgb, var(--primary) 8%, var(--card-bg)));
-  color: var(--primary);
-  font-size: 1.15rem;
+  background: var(--primary-gradient);
+  color: #FFFFFF;
+  font-size: 1.25rem;
   font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .offre-card-main {
@@ -206,10 +226,11 @@
 }
 
 .offre-tag {
-  padding: 3px 10px;
+  padding: 3px 11px;
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 999px;
-  background: var(--hover-bg);
-  color: var(--text-secondary);
+  background: var(--primary-soft);
+  color: var(--primary);
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -392,13 +413,14 @@
   overflow: hidden;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 0.8rem;
+  background: var(--primary-gradient);
+  color: #FFFFFF;
+  font-size: 0.82rem;
   font-weight: 800;
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .mini-offre-logo img {
@@ -450,13 +472,14 @@
   overflow: hidden;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--hover-bg);
-  color: var(--text-primary);
-  font-size: 0.82rem;
+  background: var(--primary-gradient);
+  color: #FFFFFF;
+  font-size: 0.84rem;
   font-weight: 800;
+  box-shadow: 0 0 0 2px var(--card-bg), 0 3px 8px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .entreprise-avatar img {

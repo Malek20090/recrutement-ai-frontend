@@ -1,0 +1,404 @@
+<div class="analyse-page">
+  <div class="page-header-row">
+    <div class="page-header-left">
+      <span class="page-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 3v18h18" />
+          <path d="m7 14 3-3 4 4 5-8" />
+        </svg>
+      </span>
+      <div>
+        <h1>Analyse IA</h1>
+        <p>Score de compatibilité calculé automatiquement entre chaque candidat et l'offre à laquelle il a postulé.</p>
+      </div>
+    </div>
+
+    <div class="insight-banner">
+      <span class="insight-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18h6" />
+          <path d="M10 21h4" />
+          <path d="M12 3a6 6 0 0 0-4 10.47c.5.46.9 1 1.06 1.66L9.4 16h5.2l.34-.87c.16-.66.56-1.2 1.06-1.66A6 6 0 0 0 12 3Z" />
+        </svg>
+      </span>
+      <div class="insight-text">
+        <strong>Des insights intelligents</strong>
+        <span>pour de meilleurs recrutements</span>
+      </div>
+      <svg class="insight-chevron" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </div>
+  </div>
+
+  <p
+    class="feedback-message"
+    *ngIf="message"
+    [class.success]="message.type === 'success'"
+    [class.error]="message.type === 'error'">
+    {{ message.text }}
+  </p>
+
+  <div class="stats-row" *ngIf="!chargement && !erreur">
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-primary" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 5h6" />
+          <path d="M9 3h6v4H9z" />
+          <path d="M6 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1" />
+        </svg>
+      </span>
+      <div class="stat-card-body">
+        <div>
+          <strong>{{ candidatures.length }}</strong>
+          <p>Candidatures analysées</p>
+        </div>
+        <div class="stat-trend">
+          <span
+            class="stat-evolution"
+            [class.up]="evolutionCandidatures.direction === 'up'"
+            [class.down]="evolutionCandidatures.direction === 'down'"
+            [class.flat]="evolutionCandidatures.direction === 'flat'">
+            <ng-container *ngIf="evolutionCandidatures.pct !== null; else nouveauCandidatures">
+              {{ (evolutionCandidatures.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionCandidatures.pct }}%
+            </ng-container>
+            <ng-template #nouveauCandidatures>{{ evolutionCandidatures.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+          </span>
+          <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+            <polyline [attr.points]="evolutionCandidatures.points" fill="none" stroke="var(--primary)" stroke-width="2.4" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-info" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+      </span>
+      <div class="stat-card-body">
+        <div>
+          <strong>{{ scoreMoyen() }}%</strong>
+          <p>Score moyen de compatibilité</p>
+        </div>
+        <div class="stat-trend">
+          <span
+            class="stat-evolution"
+            [class.up]="evolutionScoreMoyen.direction === 'up'"
+            [class.down]="evolutionScoreMoyen.direction === 'down'"
+            [class.flat]="evolutionScoreMoyen.direction === 'flat'">
+            <ng-container *ngIf="evolutionScoreMoyen.pct !== null; else nouveauScore">
+              {{ (evolutionScoreMoyen.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionScoreMoyen.pct }}%
+            </ng-container>
+            <ng-template #nouveauScore>{{ evolutionScoreMoyen.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+          </span>
+          <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+            <polyline [attr.points]="evolutionScoreMoyen.points" fill="none" stroke="var(--info)" stroke-width="2.4" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-success" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+          <path d="m9 12 2 2 4-5" />
+        </svg>
+      </span>
+      <div class="stat-card-body">
+        <div>
+          <strong>{{ nombreBonsProfils() }}</strong>
+          <p>Profils excellents / très bons</p>
+        </div>
+        <div class="stat-trend">
+          <span
+            class="stat-evolution"
+            [class.up]="evolutionBonsProfils.direction === 'up'"
+            [class.down]="evolutionBonsProfils.direction === 'down'"
+            [class.flat]="evolutionBonsProfils.direction === 'flat'">
+            <ng-container *ngIf="evolutionBonsProfils.pct !== null; else nouveauBons">
+              {{ (evolutionBonsProfils.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionBonsProfils.pct }}%
+            </ng-container>
+            <ng-template #nouveauBons>{{ evolutionBonsProfils.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+          </span>
+          <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+            <polyline [attr.points]="evolutionBonsProfils.points" fill="none" stroke="var(--success)" stroke-width="2.4" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-warning" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+        </svg>
+      </span>
+      <div class="stat-card-body">
+        <div>
+          <strong>{{ nombreSousCinquante() }}</strong>
+          <p>Profils sous 50% de compatibilité</p>
+        </div>
+        <div class="stat-trend">
+          <span
+            class="stat-evolution"
+            [class.up]="evolutionSousCinquante.direction === 'up'"
+            [class.down]="evolutionSousCinquante.direction === 'down'"
+            [class.flat]="evolutionSousCinquante.direction === 'flat'">
+            <ng-container *ngIf="evolutionSousCinquante.pct !== null; else nouveauSousCinquante">
+              {{ (evolutionSousCinquante.pct ?? 0) > 0 ? '+' : '' }}{{ evolutionSousCinquante.pct }}%
+            </ng-container>
+            <ng-template #nouveauSousCinquante>{{ evolutionSousCinquante.direction === 'up' ? 'Nouveau' : '—' }}</ng-template>
+          </span>
+          <svg class="stat-sparkline" viewBox="0 0 56 22" aria-hidden="true">
+            <polyline [attr.points]="evolutionSousCinquante.points" fill="none" stroke="var(--warning)" stroke-width="2.4" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filtres-row" *ngIf="!chargement && !erreur">
+    <label class="champ champ-recherche">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="text"
+        placeholder="Rechercher un candidat ou une offre..."
+        [(ngModel)]="recherche"
+        (ngModelChange)="appliquerFiltres()"
+      />
+    </label>
+
+    <select [(ngModel)]="offreFiltre" (ngModelChange)="appliquerFiltres()">
+      <option value="">Toutes les offres</option>
+      <option *ngFor="let offre of offres" [value]="offre">{{ offre }}</option>
+    </select>
+
+    <select [(ngModel)]="niveauFiltre" (ngModelChange)="appliquerFiltres()">
+      <option value="">Tous les niveaux</option>
+      <option *ngFor="let niveau of niveaux" [value]="niveau.value">{{ niveau.label }}</option>
+    </select>
+
+    <label class="champ champ-tri">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h18" />
+        <path d="M7 12h10" />
+        <path d="M11 18h2" />
+      </svg>
+      <select [(ngModel)]="tri" (ngModelChange)="appliquerFiltres()">
+        <option value="score-desc">Score décroissant</option>
+        <option value="score-asc">Score croissant</option>
+        <option value="date-desc">Date la plus récente</option>
+      </select>
+    </label>
+
+    <button
+      type="button"
+      class="export-button"
+      (click)="exporterCsv()"
+      [disabled]="candidaturesFiltrees.length === 0"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <path d="M7 10l5 5 5-5" />
+        <path d="M12 15V3" />
+      </svg>
+      Exporter en CSV
+    </button>
+  </div>
+
+  <app-loading-spinner
+    *ngIf="chargement"
+    label="Calcul des scores de compatibilité..."
+  ></app-loading-spinner>
+
+  <p class="erreur-message" *ngIf="erreur && !chargement">
+    Impossible de charger les candidatures pour le moment. Réessayez dans quelques instants.
+  </p>
+
+  <app-empty-state
+    *ngIf="!chargement && !erreur && candidaturesFiltrees.length === 0"
+    title="Aucune candidature à analyser"
+    description="Les scores de compatibilité apparaîtront ici dès que des candidats postuleront à vos offres."
+  ></app-empty-state>
+
+  <div class="analyse-table" *ngIf="!chargement && !erreur && candidaturesFiltrees.length > 0">
+    <div class="analyse-row analyse-row--header">
+      <span class="cell-check">
+        <input
+          type="checkbox"
+          class="check-input"
+          [checked]="toutSelectionne()"
+          (change)="toggleTout($event)"
+          aria-label="Tout sélectionner"
+        />
+      </span>
+      <span>Candidat</span>
+      <span>Offre</span>
+      <span>Statut</span>
+      <span>Compatibilité IA</span>
+      <span>Compétences manquantes</span>
+      <span class="cell-actions-header">Actions</span>
+    </div>
+
+    <div class="analyse-row" *ngFor="let candidature of candidaturesPage">
+      <span class="cell-check">
+        <input
+          type="checkbox"
+          class="check-input"
+          [(ngModel)]="candidature.selected"
+          [attr.aria-label]="'Sélectionner ' + candidature.candidatNom"
+        />
+      </span>
+
+      <span class="cell-candidat">
+        <span class="candidate-avatar" [class]="avatarClasse(candidature)" aria-hidden="true">
+          {{ initiales(candidature) }}
+        </span>
+        <span class="cell-candidat-info">
+          <strong>{{ candidature.candidatNom }}</strong>
+          <small>{{ candidature.candidatEmail }}</small>
+        </span>
+      </span>
+
+      <span class="cell-offre">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="7" width="18" height="13" rx="2" />
+          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <path d="M3 13h18" />
+        </svg>
+        {{ candidature.offreTitre }}
+      </span>
+
+      <span class="statut-badge" [class]="'statut-' + candidature.statut.toLowerCase()">
+        {{ labelStatut(candidature.statut) }}
+      </span>
+
+      <span class="cell-score" *ngIf="candidature.match; else pasDeScore">
+        <span
+          class="niveau-pill"
+          [class]="'niveau-' + candidature.match.level.toLowerCase()"
+        >
+          {{ candidature.match.score }}% · {{ labelNiveau(candidature.match.level) }}
+        </span>
+        <div class="score-bar">
+          <div
+            class="score-bar-fill"
+            [class]="'niveau-' + candidature.match.level.toLowerCase()"
+            [style.width.%]="candidature.match.score"
+          ></div>
+        </div>
+      </span>
+      <ng-template #pasDeScore>
+        <span
+          class="score-indisponible"
+          title="Ce candidat n'a pas de compte lié (fiche ajoutée manuellement) : aucun profil CV n'existe pour calculer un score."
+        >Score indisponible</span>
+      </ng-template>
+
+      <span class="cell-competences">
+        <ng-container *ngIf="candidature.match; else pasDeCompetences">
+          <span
+            class="competence-manquante"
+            *ngFor="let competence of missingSkillsVisibles(candidature)"
+          >{{ competence }}</span>
+          <span
+            class="competence-manquante competence-manquante--reste"
+            *ngIf="missingSkillsRestantes(candidature) > 0"
+          >+{{ missingSkillsRestantes(candidature) }}</span>
+          <span
+            class="aucune-competence-manquante"
+            *ngIf="candidature.match.missingSkills.length === 0"
+          >Toutes les compétences clés ✓</span>
+        </ng-container>
+        <ng-template #pasDeCompetences>—</ng-template>
+      </span>
+
+      <span class="cell-actions">
+        <a
+          class="icon-action"
+          [routerLink]="candidature.candidatId ? ['/candidats', candidature.candidatId] : null"
+          [class.icon-action--disabled]="!candidature.candidatId"
+          [attr.aria-label]="'Voir ' + candidature.candidatNom"
+          title="Voir le candidat">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </a>
+
+        <span
+          class="icon-action icon-action--disabled"
+          title="Fiche de compatibilité détaillée (à venir)"
+          aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z" />
+            <path d="M14 2v6h6" />
+          </svg>
+        </span>
+
+        <span class="menu-wrapper">
+          <button
+            type="button"
+            class="icon-action"
+            (click)="toggleMenu(candidature, $event)"
+            aria-label="Plus d'actions"
+            title="Plus d'actions">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="5" r="1.5" />
+              <circle cx="12" cy="12" r="1.5" />
+              <circle cx="12" cy="19" r="1.5" />
+            </svg>
+          </button>
+
+          <div class="actions-menu" *ngIf="menuOuvertId === candidature.id" (click)="$event.stopPropagation()">
+            <span class="actions-menu-label">Changer le statut</span>
+            <button
+              type="button"
+              *ngFor="let statut of statutsDisponibles(candidature)"
+              (click)="changerStatut(candidature, statut)">
+              {{ labelStatut(statut) }}
+            </button>
+            <hr />
+            <button
+              type="button"
+              class="actions-menu-danger"
+              (click)="supprimerCandidature(candidature)">
+              Supprimer la candidature
+            </button>
+          </div>
+        </span>
+      </span>
+    </div>
+  </div>
+
+  <div class="pagination-row" *ngIf="!chargement && !erreur && totalPages > 1">
+    <button
+      type="button"
+      class="pagination-button"
+      (click)="changerPage(page - 1)"
+      [disabled]="page === 1"
+    >
+      ← Précédent
+    </button>
+
+    <span class="pagination-info">Page {{ page }} / {{ totalPages }}</span>
+
+    <button
+      type="button"
+      class="pagination-button"
+      (click)="changerPage(page + 1)"
+      [disabled]="page === totalPages"
+    >
+      Suivant →
+    </button>
+  </div>
+</div>

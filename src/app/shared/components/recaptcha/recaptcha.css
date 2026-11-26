@@ -1,0 +1,127 @@
+:host {
+  display: block;
+}
+
+.recaptcha-wrapper {
+  display: grid;
+  gap: 8px;
+}
+
+.recaptcha-widget {
+  display: flex;
+  justify-content: center;
+  min-height: 78px;
+}
+
+.recaptcha-error {
+  margin: 0;
+  color: var(--danger, #ef4444);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.captcha-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  padding: 0 18px;
+  border: 1px solid var(--auth-border, rgba(148, 163, 184, 0.32));
+  border-radius: 8px;
+  background: rgba(7, 13, 34, 0.42);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.captcha-box.valid {
+  border-color: var(--success, #16a34a);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success, #16a34a) 16%, transparent);
+}
+
+.captcha-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--auth-text, #f8fafc);
+  font-weight: 800;
+}
+
+.captcha-check input {
+  position: absolute;
+  opacity: 0;
+}
+
+.captcha-check span {
+  position: relative;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border: 2px solid var(--auth-border, rgba(148, 163, 184, 0.4));
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.captcha-check input:checked + span {
+  border-color: var(--success, #16a34a);
+  background: var(--success, #16a34a);
+}
+
+.captcha-check input:checked + span::after {
+  position: absolute;
+  width: 7px;
+  height: 12px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(40deg) translate(-1px, -1px);
+}
+
+.captcha-brand {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--auth-faint, #7f8aa6);
+  opacity: 0.85;
+}
+
+.captcha-brand svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.captcha-brand small {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.recaptcha-dev-note {
+  margin: 0;
+  color: var(--auth-faint, #7f8aa6);
+  font-size: 0.74rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.recaptcha-dev-note code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+}

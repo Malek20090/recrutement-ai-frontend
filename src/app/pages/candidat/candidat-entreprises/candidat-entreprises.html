@@ -1,0 +1,181 @@
+<app-page-header
+  title="🏢 Entreprises"
+  subtitle="Découvrez les entreprises qui recrutent sur la plateforme">
+</app-page-header>
+
+<div class="stats-grid" *ngIf="stats">
+  <app-stat-card
+    label="Total entreprises"
+    [value]="stats.total.toString()"
+    icon="building"
+    tone="primary">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Entreprises actives"
+    [value]="stats.actives.toString()"
+    [variation]="stats.total > 0 ? (stats.actives / stats.total * 100 | number: '1.0-0') + '% du total' : ''"
+    icon="clipboard-check"
+    tone="success">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Nouvelles entreprises"
+    [value]="stats.nouvellesCetteSemaine.toString()"
+    variation="cette semaine"
+    icon="sparkles"
+    tone="warning">
+  </app-stat-card>
+
+  <app-stat-card
+    label="Secteurs représentés"
+    [value]="stats.secteursCount.toString()"
+    [variation]="secteurs.length ? (secteurs[0].secteur + (secteurs[1] ? ', ' + secteurs[1].secteur + '...' : '')) : ''"
+    icon="badge"
+    tone="info">
+  </app-stat-card>
+</div>
+
+<section class="filters-row">
+  <label class="search-field">
+    <span class="sr-only">Rechercher une entreprise</span>
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input
+      type="text"
+      placeholder="Rechercher une entreprise, un secteur..."
+      [(ngModel)]="texteRecherche"
+      (ngModelChange)="surChangementRecherche()">
+  </label>
+
+  <select [(ngModel)]="secteurChoisi" (ngModelChange)="surChangementFiltre()">
+    <option value="">Secteur</option>
+    <option *ngFor="let secteur of secteurs" [value]="secteur.secteur">{{ secteur.secteur }} ({{ secteur.nombre }})</option>
+  </select>
+
+  <select [(ngModel)]="tailleChoisie" (ngModelChange)="surChangementFiltre()">
+    <option value="">Taille de l'entreprise</option>
+    <option *ngFor="let taille of tailles" [value]="taille">{{ taille }}</option>
+  </select>
+
+  <select [(ngModel)]="statutChoisi" (ngModelChange)="surChangementFiltre()">
+    <option value="">Statut</option>
+    <option value="ACTIVE">Active</option>
+    <option value="INACTIVE">Inactive</option>
+  </select>
+
+  <button
+    type="button"
+    class="btn-reset"
+    *ngIf="filtresActifsCount > 0 || texteRecherche"
+    (click)="reinitialiserFiltres()">
+    Réinitialiser {{ filtresActifsCount > 0 ? '(' + filtresActifsCount + ')' : '' }}
+  </button>
+</section>
+
+<div class="toolbar-row">
+  <p class="results-count">{{ totalItems }} entreprise{{ totalItems > 1 ? 's' : '' }} trouvée{{ totalItems > 1 ? 's' : '' }}</p>
+
+  <div class="toolbar-right">
+    <select class="tri-select" [(ngModel)]="tri" (ngModelChange)="surChangementFiltre()">
+      <option value="recentes">Trier par : Plus récentes</option>
+      <option value="anciennes">Trier par : Plus anciennes</option>
+      <option value="offres">Trier par : Plus d'offres</option>
+      <option value="nom-asc">Trier par : Nom A-Z</option>
+      <option value="nom-desc">Trier par : Nom Z-A</option>
+    </select>
+
+    <div class="view-toggle">
+      <button type="button" [class.active]="vue === 'grille'" (click)="changerVue('grille')" aria-label="Vue grille">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </button>
+      <button type="button" [class.active]="vue === 'liste'" (click)="changerVue('liste')" aria-label="Vue liste">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="chargementInitial" class="skeleton-grid">
+  <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+</div>
+
+<div *ngIf="!chargementInitial && erreur" class="error-state">
+  <p>Impossible de charger les entreprises.</p>
+  <button type="button" class="btn btn-primary" (click)="charger()">Réessayer</button>
+</div>
+
+<ng-container *ngIf="!chargementInitial && !erreur">
+  <div *ngIf="entreprises.length === 0" class="empty-state">
+    <span aria-hidden="true">🏢</span>
+    <h2>Aucune entreprise trouvée</h2>
+    <p>Essayez de modifier vos filtres.</p>
+    <button type="button" class="btn btn-primary" (click)="reinitialiserFiltres()">Réinitialiser les filtres</button>
+  </div>
+
+  <div class="entreprises-grid" [class.liste]="vue === 'liste'" *ngIf="entreprises.length > 0" [class.updating]="chargement">
+    <article class="entreprise-card" *ngFor="let entreprise of entreprises; trackBy: trackByEntreprise">
+      <span class="entreprise-logo" aria-hidden="true">
+        <img
+          *ngIf="logoDisponible(entreprise)"
+          [src]="logoUrl(entreprise)"
+          (error)="logoEchoue(entreprise.id)"
+          referrerpolicy="no-referrer"
+          loading="lazy"
+          [alt]="entreprise.nom">
+        <span *ngIf="!logoDisponible(entreprise)" class="entreprise-logo-fallback">{{ initiale(entreprise.nom) }}</span>
+      </span>
+
+      <div class="entreprise-main">
+        <div class="entreprise-title-row">
+          <h3>{{ entreprise.nom }}</h3>
+          <span class="badge-verifie" *ngIf="entreprise.verified" title="Entreprise vérifiée">✓</span>
+        </div>
+        <p class="entreprise-secteur">{{ entreprise.secteur || 'Secteur non précisé' }}</p>
+
+        <p class="entreprise-meta">
+          <span *ngIf="entreprise.taille">{{ entreprise.taille }}</span>
+          <span *ngIf="entreprise.localisation">📍 {{ entreprise.localisation }}</span>
+        </p>
+
+        <p class="entreprise-statut">
+          <span class="statut-dot" [class.inactive]="!entreprise.active"></span>
+          {{ entreprise.active ? 'Active' : 'Inactive' }}
+        </p>
+
+        <p class="entreprise-offres">{{ entreprise.activeOffersCount }} offre{{ entreprise.activeOffersCount > 1 ? 's' : '' }} active{{ entreprise.activeOffersCount > 1 ? 's' : '' }}</p>
+
+        <p class="entreprise-date">Ajoutée le {{ ilYA(entreprise.createdAt) }}</p>
+      </div>
+
+      <div class="entreprise-actions">
+        <a [routerLink]="['/candidat/entreprises', entreprise.id]" class="btn btn-outline-primary btn-sm">Voir l'entreprise</a>
+        <a [routerLink]="['/candidat/offres']" [queryParams]="{ entreprise: entreprise.nom }" class="btn btn-primary btn-sm">Voir les offres</a>
+      </div>
+    </article>
+  </div>
+
+  <footer class="pagination-bar" *ngIf="entreprises.length > 0">
+    <p>Affichage de {{ startIndex }} à {{ endIndex }} sur {{ totalItems }} entreprises</p>
+
+    <div class="pagination-controls">
+      <label>
+        <span>Éléments par page</span>
+        <select [(ngModel)]="pageSize" (ngModelChange)="changerTaillePage()">
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+          <option [ngValue]="50">50</option>
+        </select>
+      </label>
+
+      <button type="button" [disabled]="page === 0" (click)="allerPage(page - 1)" aria-label="Page précédente">‹</button>
+      <button
+        *ngFor="let numero of pagesAffichees"
+        type="button"
+        [class.active]="numero === page"
+        (click)="allerPage(numero)">
+        {{ numero + 1 }}
+      </button>
+      <button type="button" [disabled]="page >= totalPages - 1" (click)="allerPage(page + 1)" aria-label="Page suivante">›</button>
+    </div>
+  </footer>
+</ng-container>
